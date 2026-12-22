@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { GuidedSetup } from "@/components/editor/GuidedSetup";
+import { Intro } from "@/components/Intro";
 import { ScenarioEditor } from "@/components/editor/ScenarioEditor";
 import {
   Button,
@@ -29,7 +30,7 @@ export default function NewScenario() {
 
   if (start) {
     return (
-      <Screen title="New scenario">
+      <Screen title="New scenario" tip="scenario">
         <ScenarioEditor
           initial={{ ...start, description: "" }}
           saving={save.isPending}
@@ -44,10 +45,11 @@ export default function NewScenario() {
     );
   }
   return (
-    <Screen
-      title="New scenario"
-      subtitle="You can change every detail afterwards."
-    >
+    <Screen title="New scenario" tip="scenario">
+      <Intro id="new-scenario">
+        Describe the city and see it on the map as you change it. Then you can
+        adjust every server and user one by one.
+      </Intro>
       <Choice<Source>
         options={[
           { value: "guided", label: "Describe a city" },
@@ -95,7 +97,9 @@ function FromFile({
 
   return (
     <Panel>
-      <Text>Use an EdgeSimPy dataset in JSON.</Text>
+      <Text>
+        If you already use EdgeSimPy, bring one of its datasets, in JSON.
+      </Text>
       <Row>
         <Button
           icon="upload"

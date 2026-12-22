@@ -1,21 +1,25 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ReactNode, useMemo, useState } from "react";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { AskForMore, isAboutLimits } from "@/components/AskForMore";
+import { Intro } from "@/components/Intro";
 import { OutcomeBar, RunStatusText } from "@/components/RunResult";
 import {
   Button,
   ConfirmSheet,
   Fetched,
+  Label,
   Notice,
   Panel,
   Row,
   Screen,
   Text,
+  Tip,
 } from "@/components/ui";
 import { Transport } from "@/components/viewer/Transport";
 import { Viewer } from "@/components/viewer/Viewer";
 import { usePlayer } from "@/components/viewer/usePlayer";
-import { RunInfo, queries } from "@/lib/api";
+import { RunInfo, RunSummary, queries } from "@/lib/api";
 import {
   useAlgorithms,
   useDeleteRun,
@@ -25,7 +29,8 @@ import {
 } from "@/lib/data";
 import { downloadText, saveTextFile } from "@/lib/files";
 import { useSession } from "@/lib/session";
-import { useTheme } from "@/lib/theme";
+import type { TermName } from "@/lib/glossary";
+import { useIsWide, useTheme } from "@/lib/theme";
 import { Trace, findNotableSteps } from "@/lib/trace";
 
 export default function RunScreen() {
@@ -42,11 +47,11 @@ export default function RunScreen() {
   );
   return (
     <Screen
-      title={run.data?.scenarioName ?? "Run"}
+      title={run.data?.scenarioName ?? "Simulation"}
       subtitle={algorithm?.name}
       actions={run.data && <RunActions run={run.data} />}
     >
-      <Fetched query={run} loading="Loading the run">
+      <Fetched query={run} loading="Loading the simulation">
         {(data) =>
           data.status === "succeeded" ? (
             <Fetched query={trace} loading="Loading every step">
@@ -65,7 +70,11 @@ function UnfinishedRun({ run }: { run: RunInfo }) {
   const theme = useTheme();
   const start = useStartRun();
   if (run.status === "failed") {
-    return <Notice>{run.error ?? "The run failed without saying why."}</Notice>;
+    return (
+      <Notice>
+        {run.error ?? "The simulation failed without saying why."}
+      </Notice>
+    );
   }
   return (
     <Panel>
@@ -76,18 +85,20 @@ function UnfinishedRun({ run }: { run: RunInfo }) {
       <Text tone="muted">
         {run.status === "created"
           ? "If it doesn't start by itself in a few seconds, start it here."
-          : "You can leave this page. The run continues, and appears in your list."}
+          : "You can leave this page. The simulation continues, and appears in your list."}
       </Text>
       {run.status === "created" && (
         <Row>
           <Button
             icon="play"
-            label="Start run"
+            label="Start simulation"
             busy={start.isPending}
             onPress={() => start.mutate(run.id)}
           />
         </Row>
       )}
+      {start.error && <Notice>{start.error.message}</Notice>}
+      {isAboutLimits(start.error) && <AskForMore what="limits" />}
     </Panel>
   );
 }
@@ -103,7 +114,6 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
   return (
     <Screen
       title={`${name} on ${run.scenarioName}`}
-      subtitle={`${summary.placedServices} of ${summary.services} services placed, ${summary.moves} moves, ${summary.averageDelay ?? "no"} ms average delay`}
       actions={<RunActions run={run} />}
       footer={
         <Transport
@@ -114,15 +124,64 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
         />
       }
     >
-      <Panel>
-        <OutcomeBar summary={summary} />
-      </Panel>
+      <Intro id="viewer">
+        Press play to watch the city. Blue users got their answers on time,
+        orange ones too late. Tap a user or a server to follow it, and the
+        question marks to know what something is.
+      </Intro>
+      <Summary summary={summary} />
       <Viewer trace={trace} player={player} />
     </Screen>
   );
 }
 
+function Summary({ summary }: { summary: RunSummary }) {
+  const wide = useIsWide();
+  const numbers: [string, string, TermName][] = [
+    [
+      "Average delay",
+      summary.averageDelay === null ? "None" : `${summary.averageDelay} ms`,
+      "delay",
+    ],
+    [
+      wide ? "Services placed" : "Placed",
+      `${summary.placedServices} of ${summary.services}`,
+      "placed",
+    ],
+    ["Moves", String(summary.moves), "moves"],
+    ["Power", `${Math.round(summary.averagePower)} W`, "power"],
+  ];
+  return (
+    <Panel
+      style={{
+        flexDirection: wide ? "row" : "column",
+        alignItems: wide ? "center" : undefined,
+        gap: wide ? 24 : 8,
+        paddingVertical: 8,
+      }}
+    >
+      <Row gap={6} style={{ flex: wide ? 1 : undefined }}>
+        <View style={{ flex: 1 }}>
+          <OutcomeBar summary={summary} />
+        </View>
+        <Tip about="outcomes" />
+      </Row>
+      <Row gap={wide ? 24 : 8} style={{ justifyContent: "space-between" }}>
+        {numbers.map(([label, value, tip]) => (
+          <View key={label}>
+            <Text kind="strong">{value}</Text>
+            <Label kind="small" tone="muted" tip={tip}>
+              {label}
+            </Label>
+          </View>
+        ))}
+      </Row>
+    </Panel>
+  );
+}
+
 function RunActions({ run }: { run: RunInfo }): ReactNode {
+  const wide = useIsWide();
   const { request } = useSession();
   const remove = useDeleteRun();
   const [asking, setAsking] = useState(false);
@@ -153,15 +212,17 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
       {error && <Notice>{error}</Notice>}
       {run.status === "succeeded" && (
         <Button
+          iconOnly={!wide}
           icon="download"
-          label="Raw metrics"
+          label="Raw data"
           busy={saving}
           onPress={save}
         />
       )}
       <Button
+        iconOnly={!wide}
         icon="repeat"
-        label="Run again"
+        label="Simulate again"
         onPress={() =>
           router.push({
             pathname: "/runs/new",
@@ -172,16 +233,16 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
       <Button
         iconOnly
         icon="trash-2"
-        label="Delete run"
+        label="Delete simulation"
         onPress={() => setAsking(true)}
       />
       <ConfirmSheet
-        title="Delete this run?"
+        title="Delete this simulation?"
         message={
           remove.error?.message ??
-          "Its results will be gone for good. The scenario stays."
+          "Its results will be gone for good. The scenario stays, and the credit it used doesn't come back."
         }
-        action="Delete run"
+        action="Delete simulation"
         open={asking}
         busy={remove.isPending}
         onClose={() => setAsking(false)}

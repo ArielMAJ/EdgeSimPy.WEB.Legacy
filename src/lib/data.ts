@@ -1,13 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   PAGE_SIZE,
   AccountUsage,
   Algorithm,
   ApiError,
+  CreditChange,
   CurrentUser,
   Grant,
   Limits,
   LimitsInUse,
+  Person,
   RunInfo,
   RunStatus,
   ScenarioInfo,
@@ -141,6 +149,54 @@ export function useUsage() {
     queryKey: ["usage"],
     queryFn: async () =>
       (await request<{ usage: AccountUsage }>(queries.usage)).usage,
+  });
+}
+
+/** Of the account or, for admins, of someone else */
+export function useCreditHistory(personId?: string) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["creditHistory", personId ?? "own"],
+    queryFn: async () =>
+      (
+        await request<{ creditHistory: CreditChange[] }>(
+          personId ? queries.creditHistoryOf : queries.creditHistory,
+          personId ? { personId } : {}
+        )
+      ).creditHistory,
+  });
+}
+
+const PEOPLE_AT_ONCE = 50;
+
+/** Accounts found by name, email or number, for admins */
+export function usePeople(search: string) {
+  const { request } = useSession();
+  return useInfiniteQuery({
+    queryKey: ["people", search],
+    placeholderData: keepPreviousData,
+    initialPageParam: 0,
+    getNextPageParam: (last: Person[], pages: Person[][]) =>
+      last.length < PEOPLE_AT_ONCE ? null : pages.length * PEOPLE_AT_ONCE,
+    queryFn: async ({ pageParam: offset }) =>
+      (await request<{ people: Person[] }>(queries.people, { search, offset }))
+        .people,
+  });
+}
+
+export function useGiveCredits() {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (gift: { personId: string; amount: number }) =>
+      (await request<{ giveCredits: number }>(mutations.giveCredits, gift))
+        .giveCredits,
+    onSuccess: () =>
+      Promise.all(
+        ["people", "creditHistory", "usage"].map((name) =>
+          queryClient.invalidateQueries({ queryKey: [name] })
+        )
+      ),
   });
 }
 
@@ -283,13 +339,18 @@ export function useStartRuns() {
       if (refused) throw refused;
       return ids;
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["runs"] }),
+    onSettled: () =>
+      Promise.all(
+        ["runs", "usage", "creditHistory"].map((name) =>
+          queryClient.invalidateQueries({ queryKey: [name] })
+        )
+      ),
   });
 }
 
 const isRefusal = (error: Error | null) =>
   error instanceof ApiError &&
-  ["LIMIT_REACHED", "TOO_MANY_REQUESTS"].includes(error.code);
+  ["LIMIT_REACHED", "NO_CREDITS", "TOO_MANY_REQUESTS"].includes(error.code);
 
 export function useStartRun() {
   const { request } = useSession();

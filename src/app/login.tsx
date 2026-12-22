@@ -6,6 +6,7 @@ import Svg, { Circle, Line } from "react-native-svg";
 import { Button, Choice, Field, Notice, Panel, Screen } from "@/components/ui";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { graphql, queries } from "@/lib/api";
+import { missingInPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 
@@ -32,8 +33,11 @@ export default function Login() {
 
   if (session.token) return <Redirect href="/" />;
 
+  const missing = registering ? missingInPassword(password) : [];
   const incomplete =
-    !email.trim() || !password || (registering && !name.trim());
+    !email.trim() ||
+    !password ||
+    (registering && (!/\S\s+\S/.test(name) || missing.length > 0));
 
   const submit = async () => {
     if (incomplete || busy) return;
@@ -57,7 +61,7 @@ export default function Login() {
       <Screen
         narrow
         title="EdgeSimPy"
-        subtitle="Build a city network, run a placement algorithm and watch what it decides at every step."
+        subtitle="Design a city with servers and users, choose the algorithm that decides where services run, and watch every decision it makes."
       >
         <Network />
         <Panel>
@@ -75,6 +79,11 @@ export default function Login() {
           {registering && (
             <Field
               label="Name and surname"
+              hint={
+                name.trim() && !/\S\s+\S/.test(name)
+                  ? "Add your surname too"
+                  : undefined
+              }
               autoComplete="name"
               value={name}
               onChangeText={setName}
@@ -93,9 +102,11 @@ export default function Login() {
             secureTextEntry
             autoComplete={registering ? "new-password" : "current-password"}
             hint={
-              registering
-                ? "At least 8 characters, with a letter, a number and one of @$!%*?&"
-                : undefined
+              !registering
+                ? undefined
+                : missing.length
+                  ? `Still needs ${missing.join(", ")}`
+                  : "This password is good"
             }
             value={password}
             onChangeText={setPassword}

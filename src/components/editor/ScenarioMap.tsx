@@ -16,6 +16,7 @@ interface ScenarioMapProps {
   onSelect?: (selection: Selection | null) => void;
   chosenPlace?: Point | null;
   onChoosePlace?: (at: Point) => void;
+  height?: number;
 }
 
 /** The starting point of a scenario, before any simulation. */

@@ -1,6 +1,7 @@
 import { Href, Redirect, Slot, router, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CreditsLeft } from "@/components/Credits";
 import { Icon, IconName, Text } from "@/components/ui";
 import { useCurrentUser } from "@/lib/data";
 import { useSession } from "@/lib/session";
@@ -15,7 +16,7 @@ const SECTIONS: {
 }[] = [
   {
     href: "/",
-    label: "Runs",
+    label: "Simulations",
     icon: "activity",
     matches: (path) => path === "/" || /^\/(runs|compare)/.test(path),
   },
@@ -24,6 +25,12 @@ const SECTIONS: {
     label: "Scenarios",
     icon: "map",
     matches: (path) => path.startsWith("/scenarios"),
+  },
+  {
+    href: "/guide",
+    label: "Guide",
+    icon: "help-circle",
+    matches: (path) => path.startsWith("/guide"),
   },
   {
     href: "/admin",
@@ -70,11 +77,11 @@ function Navigation({ wide }: { wide: boolean }) {
         flexDirection: wide ? "column" : "row",
         ...(wide
           ? {
-              width: 184,
+              width: 168,
               borderRightWidth: 1,
-              padding: 12,
-              paddingTop: 20 + insets.top,
-              gap: 4,
+              padding: 8,
+              paddingTop: 14 + insets.top,
+              gap: 2,
             }
           : { borderTopWidth: 1, paddingBottom: insets.bottom }),
       }}
@@ -82,7 +89,7 @@ function Navigation({ wide }: { wide: boolean }) {
       {wide && (
         <Text
           kind="heading"
-          style={{ paddingHorizontal: 12, marginBottom: 16 }}
+          style={{ paddingHorizontal: 10, marginBottom: 10 }}
         >
           EdgeSimPy
         </Text>
@@ -99,9 +106,9 @@ function Navigation({ wide }: { wide: boolean }) {
               flex: wide ? undefined : 1,
               flexDirection: wide ? "row" : "column",
               alignItems: "center",
-              gap: wide ? 12 : 2,
-              minHeight: wide ? 44 : 56,
-              paddingHorizontal: 12,
+              gap: wide ? 10 : 1,
+              minHeight: wide ? 36 : 50,
+              paddingHorizontal: wide ? 10 : 2,
               justifyContent: wide ? "flex-start" : "center",
               borderRadius: wide ? 6 : 0,
               backgroundColor: current && wide ? theme.ground : "transparent",
@@ -110,17 +117,23 @@ function Navigation({ wide }: { wide: boolean }) {
             <Icon
               name={section.icon}
               color={current ? theme.ink : theme.muted}
-              size={20}
+              size={18}
             />
             <Text
               kind={wide ? "strong" : "small"}
               tone={current ? "ink" : "muted"}
+              numberOfLines={1}
             >
               {section.label}
             </Text>
           </Pressable>
         );
       })}
+      {wide && (
+        <View style={{ marginTop: "auto", padding: 6 }}>
+          <CreditsLeft />
+        </View>
+      )}
     </View>
   );
 }

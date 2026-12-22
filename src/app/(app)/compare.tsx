@@ -1,13 +1,23 @@
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { OutcomeBar, percent } from "@/components/RunResult";
-import { Empty, Fetched, Notice, Panel, Screen, Text } from "@/components/ui";
+import {
+  Empty,
+  Fetched,
+  Label,
+  Notice,
+  Panel,
+  Screen,
+  Text,
+} from "@/components/ui";
 import type { RunInfo, RunSummary } from "@/lib/api";
 import { useAlgorithms, useRuns } from "@/lib/data";
+import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
 
 interface Measure {
   label: string;
+  tip?: TermName;
   value: (summary: RunSummary) => number | null;
   show: (value: number, summary: RunSummary) => string;
   best?: "high" | "low";
@@ -19,38 +29,49 @@ const share = (value: number, { requests }: RunSummary) =>
 
 const MEASURES: Measure[] = [
   {
-    label: "Answered on time",
+    label: "On time",
+    tip: "onTime",
     value: (s) => s.answeredRequests - s.lateRequests,
     show: share,
     best: "high",
   },
-  { label: "Late", value: (s) => s.lateRequests, show: share, best: "low" },
+  {
+    label: "Late",
+    tip: "late",
+    value: (s) => s.lateRequests,
+    show: share,
+    best: "low",
+  },
   {
     label: "Waiting",
+    tip: "waiting",
     value: (s) => s.waitingRequests,
     show: share,
     best: "low",
   },
   {
-    label: "Average delay of answers",
+    label: "Average delay",
+    tip: "delay",
     value: (s) => s.averageDelay,
     show: (value) => `${value} ms`,
     best: "low",
   },
   {
     label: "Services placed",
+    tip: "placed",
     value: (s) => s.placedServices,
     show: (value, s) => `${value} of ${s.services}`,
     best: "high",
   },
-  { label: "Moves between servers", value: (s) => s.moves, show: plain },
+  { label: "Moves", tip: "moves", value: (s) => s.moves, show: plain },
   {
     label: "Average power",
+    tip: "power",
     value: (s) => s.averagePower,
     show: (value) => `${Math.round(value)} W`,
     best: "low",
   },
-  { label: "Steps", value: (s) => s.steps, show: plain },
+  { label: "Steps", tip: "steps", value: (s) => s.steps, show: plain },
 ];
 
 const COLUMN = 200;
@@ -63,8 +84,8 @@ export default function Compare() {
   const nameOf = (id: string) =>
     algorithms.data?.find((algorithm) => algorithm.id === id)?.name ?? id;
   return (
-    <Screen title="Compare runs">
-      <Fetched query={runs} loading="Loading your runs">
+    <Screen title="Compare simulations">
+      <Fetched query={runs} loading="Loading your simulations">
         {(items) => {
           const chosen = ids
             .split(",")
@@ -74,8 +95,8 @@ export default function Compare() {
             );
           return chosen.length < 2 ? (
             <Empty
-              title="Choose at least two runs"
-              message="Mark finished runs in your list, then compare them."
+              title="Choose at least two simulations"
+              message="Mark finished simulations in your list, then compare them."
             />
           ) : (
             <Table runs={chosen} nameOf={nameOf} />
@@ -104,8 +125,8 @@ function Table({
     <>
       {!comparable && (
         <Notice tone="late">
-          These runs used different scenarios or numbers of steps, so their
-          numbers can&apos;t be compared directly.
+          These simulations used different scenarios or numbers of steps, so
+          their numbers can&apos;t be compared directly.
         </Notice>
       )}
       <Panel>
@@ -142,18 +163,14 @@ function Table({
                     flexDirection: wide ? "row" : "column",
                     borderTopWidth: 1,
                     borderColor: theme.line,
-                    paddingVertical: 10,
+                    paddingVertical: 6,
                   }}
                 >
-                  <Text
-                    style={{
-                      width: wide ? column : undefined,
-                      paddingRight: 12,
-                    }}
-                    tone="muted"
-                  >
-                    {measure.label}
-                  </Text>
+                  <View style={{ width: wide ? column : undefined }}>
+                    <Label tone="muted" tip={measure.tip}>
+                      {measure.label}
+                    </Label>
+                  </View>
                   <View style={{ flexDirection: "row" }}>
                     {runs.map((run, index) => {
                       const value = values[index];

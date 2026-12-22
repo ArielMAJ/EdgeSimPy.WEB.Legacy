@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { Intro } from "@/components/Intro";
+import { StartHere } from "@/components/StartHere";
 import {
   Button,
   ConfirmSheet,
-  Empty,
   Fetched,
   Panel,
   Row,
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui";
 import type { ScenarioInfo } from "@/lib/api";
 import { useDeleteScenario, useScenarios } from "@/lib/data";
+import { summarize } from "@/lib/scenario/summary";
 import { useTheme } from "@/lib/theme";
 
 const create = () => router.push("/scenarios/new");
@@ -25,6 +27,7 @@ export default function Scenarios() {
   return (
     <Screen
       title="Scenarios"
+      tip="scenario"
       actions={
         <Button kind="main" icon="plus" label="New scenario" onPress={create} />
       }
@@ -32,67 +35,60 @@ export default function Scenarios() {
       <Fetched query={scenarios} loading="Loading your scenarios">
         {(items) =>
           items.length === 0 ? (
-            <Empty
-              title="Create your first scenario"
-              message="Answer a few questions to get a city that is ready to run, or bring an EdgeSimPy file you already have."
-            >
-              <Button
-                kind="main"
-                icon="plus"
-                label="New scenario"
-                onPress={create}
-              />
-            </Empty>
+            <StartHere />
           ) : (
-            <Panel style={{ paddingVertical: 4, gap: 0 }}>
-              {items.map((scenario) => (
-                <Row
-                  key={scenario.id}
-                  wrap
-                  gap={12}
-                  style={{
-                    borderBottomWidth: 1,
-                    borderColor: theme.line,
-                    paddingVertical: 12,
-                  }}
-                >
-                  <Pressable
-                    accessibilityRole="link"
-                    onPress={() => router.push(`/scenarios/${scenario.id}`)}
-                    style={{ flexGrow: 1, flexBasis: 240, flexShrink: 1 }}
+            <>
+              <Intro id="scenarios">
+                Each scenario is a city to test algorithms on. Open one to
+                change it, or simulate it.
+              </Intro>
+              <Panel style={{ paddingVertical: 2, gap: 0 }}>
+                {items.map((scenario, index) => (
+                  <Row
+                    key={scenario.id}
+                    gap={8}
+                    style={{
+                      borderTopWidth: index ? 1 : 0,
+                      borderColor: theme.line,
+                      paddingVertical: 6,
+                    }}
                   >
-                    <Text kind="strong">{scenario.name}</Text>
-                    <Text kind="small" tone="muted">
-                      {summarize(scenario)}
-                    </Text>
-                    {scenario.description !== "" && (
-                      <Text kind="small" numberOfLines={2}>
-                        {scenario.description}
+                    <Pressable
+                      accessibilityRole="link"
+                      onPress={() => router.push(`/scenarios/${scenario.id}`)}
+                      style={{ flex: 1 }}
+                    >
+                      <Text kind="strong" numberOfLines={1}>
+                        {scenario.name}
                       </Text>
-                    )}
-                  </Pressable>
-                  <Row>
-                    <Button
-                      icon="play"
-                      label="Run"
-                      disabled={!scenario.ready}
-                      onPress={() =>
-                        router.push({
-                          pathname: "/runs/new",
-                          params: { scenarioId: scenario.id },
-                        })
-                      }
-                    />
-                    <Button
-                      iconOnly
-                      icon="trash-2"
-                      label={`Delete ${scenario.name}`}
-                      onPress={() => setRemoving(scenario)}
-                    />
+                      <Text kind="small" tone="muted" numberOfLines={1}>
+                        {summarize(scenario)}
+                        {scenario.description && `. ${scenario.description}`}
+                      </Text>
+                    </Pressable>
+                    <Row>
+                      <Button
+                        icon="play"
+                        label="Simulate"
+                        disabled={!scenario.ready}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/runs/new",
+                            params: { scenarioId: scenario.id },
+                          })
+                        }
+                      />
+                      <Button
+                        iconOnly
+                        icon="trash-2"
+                        label={`Delete ${scenario.name}`}
+                        onPress={() => setRemoving(scenario)}
+                      />
+                    </Row>
                   </Row>
-                </Row>
-              ))}
-            </Panel>
+                ))}
+              </Panel>
+            </>
           )
         }
       </Fetched>
@@ -101,7 +97,7 @@ export default function Scenarios() {
           title={`Delete ${removing?.name ?? "scenario"}?`}
           message={
             remove.error?.message ??
-            "It will be gone for good. Runs you already made with it stay."
+            "It will be gone for good. Simulations you already made with it stay."
           }
           action="Delete scenario"
           open={!!removing}
@@ -114,11 +110,4 @@ export default function Scenarios() {
       </View>
     </Screen>
   );
-}
-
-function summarize({ counts, ready }: ScenarioInfo): string {
-  if (!ready) return "Its file was never uploaded";
-  const count = (type: string) =>
-    counts.find((item) => item.type === type)?.count ?? 0;
-  return `${count("EdgeServer")} servers, ${count("User")} users, ${count("Service")} services`;
 }

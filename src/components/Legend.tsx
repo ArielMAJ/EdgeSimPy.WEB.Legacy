@@ -22,8 +22,8 @@ export function OutcomeDot({ outcome }: { outcome: Outcome }) {
   return (
     <View
       style={{
-        width: 12,
-        height: 12,
+        width: 10,
+        height: 10,
         borderRadius: 6,
         borderWidth: outcome === "waiting" || outcome === "idle" ? 2 : 0,
         borderColor: outcome === "idle" ? theme.line : theme.waiting,
@@ -35,7 +35,7 @@ export function OutcomeDot({ outcome }: { outcome: Outcome }) {
 
 export function OutcomeLegend() {
   return (
-    <Row wrap gap={16}>
+    <Row wrap gap={12}>
       {(["onTime", "late", "waiting"] as const).map((outcome) => (
         <Row key={outcome} gap={6}>
           <OutcomeDot outcome={outcome} />

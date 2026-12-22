@@ -49,6 +49,8 @@ interface CityMapProps {
   onSelect?: (selection: Selection | null) => void;
   chosenPlace?: Point | null;
   onChoosePlace?: (at: Point) => void;
+  /** To fit in this height, as long as the places don't get too close */
+  height?: number;
 }
 
 const SERVER = 28;
@@ -57,6 +59,9 @@ const USER = 4.5;
 const MARGIN = 44;
 /** Smallest distance between two neighbouring columns */
 const MIN_COLUMN = 34;
+const MIN_ROW = 58;
+/** Room for the users of the last row */
+const BELOW = 56;
 const MAX_USERS_DRAWN = 40;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
@@ -76,13 +81,14 @@ export const CityMap = memo(function CityMap({
   onSelect,
   chosenPlace,
   onChoosePlace,
+  height,
 }: CityMapProps) {
   const theme = useTheme();
   const [available, setAvailable] = useState(0);
 
   const layout = useMemo(
-    () => (available ? createLayout(places, servers, available) : null),
-    [places, servers, available]
+    () => (available ? createLayout(places, servers, available, height) : null),
+    [places, servers, available, height]
   );
 
   const crowds = useMemo(() => {
@@ -363,7 +369,8 @@ interface Position {
 function createLayout(
   places: MapPlace[],
   servers: MapServer[],
-  available: number
+  available: number,
+  height?: number
 ) {
   const cloudServers = servers.filter((server) => server.cloud);
   const cloudSwitches = new Set(cloudServers.map((server) => server.switch));
@@ -378,8 +385,10 @@ function createLayout(
 
   const width = Math.max(available, columns * MIN_COLUMN + MARGIN * 2);
   const column = (width - MARGIN * 2) / columns;
-  const row = Math.min(118, Math.max(84, 460 / rows));
-  const cityTop = MARGIN + (cloudServers.length ? 64 : 0);
+  const cityTop = (height ? 26 : MARGIN) + (cloudServers.length ? 52 : 0);
+  const row = height
+    ? Math.min(118, Math.max(MIN_ROW, (height - cityTop - BELOW) / rows))
+    : Math.min(100, Math.max(72, 420 / rows));
 
   const of = ([x, y]: Point): Position => ({
     x: right === left ? width / 2 : MARGIN + (x - left) * column,
@@ -390,7 +399,7 @@ function createLayout(
   cloudServers.forEach((server, index) => {
     serverPositions.set(server.id, {
       x: width / 2 + (index - (cloudServers.length - 1) / 2) * SERVER * 2.8,
-      y: 30,
+      y: 20,
     });
   });
   const cohabiting = new Map<string, MapServer[]>();
@@ -420,10 +429,10 @@ function createLayout(
 
   return {
     width,
-    height: cityTop + (bottom - top) * row + 72,
+    height: cityTop + (bottom - top) * row + BELOW,
     cityPlaces,
     /** Users stand below the place, so they don't cover its server */
-    crowdOffset: 34,
+    crowdOffset: 30,
     of,
     ofServer: (id: number) => serverPositions.get(id),
     ofSwitch: (id: number) => positionOfSwitch.get(id),

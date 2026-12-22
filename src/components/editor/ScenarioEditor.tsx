@@ -1,6 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
-import { Button, Choice, Field, Notice, Panel, Row, Select, Text } from "../ui";
+import {
+  Button,
+  Choice,
+  Field,
+  Label,
+  Notice,
+  Panel,
+  Row,
+  Select,
+  Text,
+  Tip,
+} from "../ui";
+import { Intro } from "../Intro";
 import { AskForMore, isAboutLimits } from "../AskForMore";
 import { saveTextFile } from "@/lib/files";
 import { createRandom } from "@/lib/scenario/random";
@@ -88,7 +100,13 @@ export function ScenarioEditor({
   return (
     <>
       <Panel>
-        <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+        <View
+          style={{
+            flexDirection: wide ? "row" : "column",
+            alignItems: wide ? "flex-end" : undefined,
+            gap: 10,
+          }}
+        >
           <View style={{ flex: wide ? 1 : undefined }}>
             <Field
               label="Name"
@@ -106,34 +124,36 @@ export function ScenarioEditor({
               onChangeText={setDescription}
             />
           </View>
+          <Row>
+            <Button
+              kind="main"
+              icon="save"
+              label="Save"
+              disabled={!name.trim() || errors > 0}
+              busy={saving}
+              onPress={() => onSave({ name, description, content })}
+            />
+            <Button
+              iconOnly
+              icon="corner-up-left"
+              label="Undo"
+              disabled={!past.length}
+              onPress={undo}
+            />
+            <Button
+              iconOnly
+              icon="download"
+              label="Download as JSON"
+              onPress={() =>
+                saveTextFile(
+                  `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
+                  JSON.stringify(content, null, 2)
+                )
+              }
+            />
+          </Row>
         </View>
         {saveError && <Notice>{saveError.message}</Notice>}
-        <Row wrap>
-          <Button
-            kind="main"
-            icon="save"
-            label="Save scenario"
-            disabled={!name.trim() || errors > 0}
-            busy={saving}
-            onPress={() => onSave({ name, description, content })}
-          />
-          <Button
-            icon="corner-up-left"
-            label="Undo"
-            disabled={!past.length}
-            onPress={undo}
-          />
-          <Button
-            icon="download"
-            label="Download JSON"
-            onPress={() =>
-              saveTextFile(
-                `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
-                JSON.stringify(content, null, 2)
-              )
-            }
-          />
-        </Row>
         {errors > 0 && (
           <Text kind="small" tone="danger">
             Fix {errors === 1 ? "the error" : `the ${errors} errors`} under
@@ -143,52 +163,70 @@ export function ScenarioEditor({
       </Panel>
       {isAboutLimits(saveError) && <AskForMore what="limits" />}
 
-      <Choice<Tab>
-        options={[
-          { value: "map", label: "Map" },
-          { value: "items", label: "All items" },
-          {
-            value: "problems",
-            label: problems.length
-              ? `Problems (${problems.length})`
-              : "Problems",
-          },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <Row>
+        <View style={{ flex: 1 }}>
+          <Choice<Tab>
+            options={[
+              { value: "map", label: "Map" },
+              { value: "items", label: "List" },
+              {
+                value: "problems",
+                label: problems.length
+                  ? `Problems (${problems.length})`
+                  : "Problems",
+              },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+        </View>
+        <Tip about={tab === "problems" ? "problems" : "mapHelp"} />
+      </Row>
 
       {tab === "map" && (
-        <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
-          <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
-            <Text tone="muted">
-              Tap a place to add servers and users to it. Tap a server or user
-              to change it.
-            </Text>
-            <ScenarioMap
-              scenario={content}
-              chosenPlace={place}
-              onChoosePlace={setPlace}
-              onSelect={select}
-            />
-          </Panel>
-          {place && (
-            <View style={{ width: wide ? 340 : undefined }}>
-              <PlacePanel
+        <>
+          <Intro id="editor">
+            Tap a place (a circle) to add servers and users to it. Tap a server
+            or a user to change it.
+          </Intro>
+          <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+            <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
+              <ScenarioMap
                 scenario={content}
-                at={place}
-                onChange={change}
-                onOpen={open}
+                chosenPlace={place}
+                onChoosePlace={setPlace}
+                onSelect={select}
               />
-            </View>
-          )}
-        </View>
+            </Panel>
+            {(place || wide) && (
+              <View style={{ width: wide ? 320 : undefined }}>
+                {place ? (
+                  <PlacePanel
+                    scenario={content}
+                    at={place}
+                    onChange={change}
+                    onOpen={open}
+                  />
+                ) : (
+                  <Panel>
+                    <Label kind="heading" tip="place">
+                      No place chosen
+                    </Label>
+                    <Text tone="muted">
+                      Tap a place on the map to see what it has and add to it.
+                    </Text>
+                  </Panel>
+                )}
+              </View>
+            )}
+          </View>
+        </>
       )}
       {tab === "items" && <Items scenario={content} onOpen={open} />}
       {tab === "problems" && (
         <Panel>
           {problems.length === 0 && (
-            <Text>No problems. This scenario is ready to run.</Text>
+            <Text>No problems. This scenario is ready to simulate.</Text>
           )}
           {problems.map((problem, index) => (
             <View key={index} style={{ gap: 8 }}>
@@ -248,6 +286,7 @@ function UserMovement({
     <>
       <Select
         label="Starts at"
+        tip="place"
         value={places.findIndex((at) => samePoint(at, coordinates))}
         options={places.map((at, index) => ({
           value: index,
@@ -257,6 +296,7 @@ function UserMovement({
       />
       <Choice
         label="During the simulation"
+        tip="walking"
         value={isWalking(user) ? "walks" : "stays"}
         options={[
           { value: "stays", label: "Stays there" },

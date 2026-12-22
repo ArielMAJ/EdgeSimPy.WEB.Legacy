@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Row, Text } from "../ui";
+import { Button, Row, Text, Tip } from "../ui";
 import { useIsWide, useTheme } from "@/lib/theme";
 import { Player, SPEEDS } from "./usePlayer";
 
@@ -24,9 +24,9 @@ export function Transport({ player, step, lastStep, notable }: TransportProps) {
         backgroundColor: theme.surface,
         borderTopWidth: 1,
         borderColor: theme.line,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        gap: 4,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        gap: 2,
       }}
     >
       <Track player={player} notable={notable} />
@@ -67,10 +67,11 @@ export function Transport({ player, step, lastStep, notable }: TransportProps) {
             disabled={next === undefined}
             onPress={() => player.goTo(next!)}
           />
+          <Tip about="changes" />
         </Row>
         {wide && (
           <Text kind="small" tone="muted">
-            Arrow keys move one step, space plays
+            Arrow keys move one step, and the space bar plays
           </Text>
         )}
         <Row gap={10}>
@@ -117,7 +118,7 @@ function Track({ player, notable }: { player: Player; notable: number[] }) {
       onResponderTerminationRequest={() => false}
       onResponderGrant={(event) => follow(event.nativeEvent.locationX)}
       onResponderMove={(event) => follow(event.nativeEvent.locationX)}
-      style={{ height: 32, justifyContent: "center" }}
+      style={{ height: 26, justifyContent: "center" }}
     >
       {/* Children ignore touches, so positions are always relative to the track */}
       <View pointerEvents="none">
