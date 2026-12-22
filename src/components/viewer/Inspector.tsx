@@ -1,7 +1,8 @@
 import { ReactNode, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { OUTCOME_LABEL, OutcomeDot } from "../Legend";
-import { Button, Field, Panel, Row, Text } from "../ui";
+import { Button, Field, Label, Row, Text } from "../ui";
+import { TermName } from "@/lib/glossary";
 import { useTheme } from "@/lib/theme";
 import {
   EVENT_TEXT,
@@ -26,11 +27,11 @@ export function Inspector(props: InspectorProps) {
   if (!selection) return <StepDetails {...props} />;
   const names = { server: "Server", service: "Service", user: "User" };
   return (
-    <Panel>
+    <View style={{ gap: 8 }}>
       <Row style={{ justifyContent: "space-between" }}>
-        <Text kind="heading">
+        <Label kind="heading" tip={selection.kind}>
           {names[selection.kind]} {selection.id}
-        </Text>
+        </Label>
         <Button
           iconOnly
           icon="x"
@@ -47,7 +48,7 @@ export function Inspector(props: InspectorProps) {
       {selection.kind === "user" && (
         <UserDetails {...props} id={selection.id} />
       )}
-    </Panel>
+    </View>
   );
 }
 
@@ -55,13 +56,10 @@ type DetailsProps = InspectorProps & { id: number };
 
 function StepDetails({ frame, onSelect }: InspectorProps) {
   return (
-    <Panel>
-      <View>
-        <Text kind="heading">This step</Text>
-        <Text kind="small" tone="muted">
-          Tap a server or user on the map, or a service below, to follow it.
-        </Text>
-      </View>
+    <View style={{ gap: 6 }}>
+      <Label kind="heading" tip="step">
+        What happened in step {frame.step}
+      </Label>
       {frame.events.length ? (
         <EventList
           events={frame.events}
@@ -70,7 +68,10 @@ function StepDetails({ frame, onSelect }: InspectorProps) {
       ) : (
         <Text>No service was placed or moved.</Text>
       )}
-    </Panel>
+      <Text kind="small" tone="muted">
+        Tap a server, a user or a service to follow it.
+      </Text>
+    </View>
   );
 }
 
@@ -90,7 +91,12 @@ function ServerDetails({ trace, frame, id, onSelect }: DetailsProps) {
         {server.name}, using {Math.round(power)} W
       </Text>
       <Usage label="CPU" used={cpu} total={server.cpu} />
-      <Usage label="Memory (MB)" used={memory} total={server.memory} />
+      <Usage
+        label="Memory (MB)"
+        tip="memory"
+        used={memory}
+        total={server.memory}
+      />
       <Chips
         title={`Running ${hosted.length} services`}
         ids={hosted.map((service) => service.id)}
@@ -142,7 +148,7 @@ function ServiceDetails({ trace, frame, id, onSelect, onStep }: DetailsProps) {
       />
       <Text kind="strong">History</Text>
       {history.length === 0 && (
-        <Text tone="muted">It was never placed in this run.</Text>
+        <Text tone="muted">It was never placed in this simulation.</Text>
       )}
       <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
         {history.map(({ event, index, step }, position) => (
@@ -184,7 +190,8 @@ function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
             ) : (
               <>
                 <Usage
-                  label="Delay (ms), up to its limit"
+                  label="Delay (ms), up to what they accept"
+                  tip="acceptedDelay"
                   used={delay}
                   total={limit}
                 />
@@ -209,10 +216,12 @@ function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
 
 function Usage({
   label,
+  tip,
   used,
   total,
 }: {
   label: string;
+  tip?: TermName;
   used: number;
   total: number;
 }) {
@@ -221,7 +230,9 @@ function Usage({
   return (
     <View style={{ gap: 4 }}>
       <Row style={{ justifyContent: "space-between" }}>
-        <Text kind="small">{label}</Text>
+        <Label kind="small" tip={tip}>
+          {label}
+        </Label>
         <Text kind="small">
           {used} of {total}
           {over ? ", over the limit" : ""}
@@ -262,8 +273,8 @@ function Chips({
             accessibilityLabel={`Follow ${id}`}
             onPress={() => onPress(id)}
             style={{
-              minWidth: 40,
-              minHeight: 36,
+              minWidth: 34,
+              minHeight: 30,
               paddingHorizontal: 8,
               alignItems: "center",
               justifyContent: "center",
@@ -294,7 +305,7 @@ function LinkRow({
       accessibilityRole="button"
       onPress={onPress}
       style={{
-        minHeight: 36,
+        minHeight: 28,
         justifyContent: "center",
         borderBottomWidth: 1,
         borderColor: theme.line,
@@ -338,15 +349,15 @@ export function Decisions({ frame }: { frame: Frame }) {
     line.toLowerCase().includes(search.trim().toLowerCase())
   );
   return (
-    <Panel>
-      <Text kind="heading">What the algorithm said</Text>
+    <View style={{ gap: 8 }}>
       <Field
-        label="Filter"
+        label="Find in this step"
+        tip="notes"
         placeholder="For example: Agent 3"
         value={search}
         onChangeText={setSearch}
       />
-      <ScrollView nestedScrollEnabled style={{ maxHeight: 260 }}>
+      <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }}>
         {found.map((line, index) => (
           <Text key={index} kind="small" selectable>
             {line}
@@ -368,6 +379,6 @@ export function Decisions({ frame }: { frame: Frame }) {
           {frame.omittedDecisions} more lines were not kept.
         </Text>
       )}
-    </Panel>
+    </View>
   );
 }

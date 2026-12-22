@@ -3,9 +3,11 @@
 The app of the EdgeSimPy web system, for browsers, Android and iOS. Written in React Native with Expo.
 
 - **Scenarios**: describe a city in a few questions or bring an EdgeSimPy dataset. Then change it on a map, in forms or as JSON.
-- **Runs**: apply one or more placement algorithms to a scenario, follow their progress and keep the results in your account.
-- **Step by step**: replay a run on the map. Tap a server, user or service to follow it, and read what the algorithm wrote while deciding.
-- **Compare**: put finished runs side by side.
+- **Simulations**: apply one or more placement algorithms to a scenario, follow their progress and keep the results in your account. Each one uses a credit.
+- **Step by step**: replay a simulation on the map. Tap a server, user or service to follow it, and read what the algorithm wrote while deciding.
+- **Compare**: put finished simulations side by side.
+- **Guide and tips**: question marks next to every term. Their texts are all in `src/lib/glossary.ts`.
+- **Admin**: find people, give credits and change the limits of the system.
 
 It only talks to [EdgeSimPy.WEB.BFF](https://github.com/ArielMAJ/EdgeSimPy.WEB.BFF). Scenario files and results go straight to and from the storage, through links that expire.
 

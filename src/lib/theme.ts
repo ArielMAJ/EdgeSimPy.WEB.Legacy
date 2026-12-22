@@ -40,6 +40,9 @@ export const useTheme = (): Theme =>
 export const WIDE = 900;
 export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;
 
+/** Height of buttons and fields: fingers need more than a mouse. */
+export const useControlHeight = (): number => (useIsWide() ? 34 : 42);
+
 export const font = {
   regular: "SchibstedGrotesk_400Regular",
   medium: "SchibstedGrotesk_500Medium",

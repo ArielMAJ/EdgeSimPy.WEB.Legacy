@@ -97,9 +97,12 @@ const SUMMARY =
 const RUN = `id scenarioId scenarioName algorithm maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
 const LIMITS =
-  "maxAccounts maxScenarios maxSavedRuns maxRunsPerDay maxRunsAtOnce maxRunsPerDayOverall";
+  "maxAccounts maxScenarios maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
 const LIMITS_IN_USE = `limits { ${LIMITS} } defaults { ${LIMITS} } accounts runsToday changedAt`;
-const GRANT = "id email maxScenarios maxSavedRuns maxRunsPerDay maxRunsAtOnce";
+const GRANT = "id email maxScenarios maxSavedRuns maxRunsAtOnce";
+
+const PERSON = "id name email credits scenarios savedRuns runsStarted joinedAt";
+const CREDIT_CHANGE = "id amount reason createdAt";
 
 /** The most the services give at once */
 export const PAGE_SIZE = 100;
@@ -114,9 +117,12 @@ export const queries = {
   runs: `query ($offset: Int!) { runs(limit: ${PAGE_SIZE}, offset: $offset) { ${RUN} } }`,
   run: `query ($id: ID!) { run(id: $id) { ${RUN} } }`,
   runFiles: "query ($id: ID!) { run(id: $id) { traceUrl metricsUrl } }",
-  usage: `{ usage { ${["scenarios", "savedRuns", "runsToday", "runsAtOnce"]
+  usage: `{ usage { credits ${["scenarios", "savedRuns", "runsAtOnce"]
     .map((name) => `${name} { used limit }`)
     .join(" ")} } }`,
+  creditHistory: `{ creditHistory { ${CREDIT_CHANGE} } }`,
+  people: `query ($search: String!, $offset: Int!) { people(search: $search, offset: $offset) { ${PERSON} } }`,
+  creditHistoryOf: `query ($personId: ID!) { creditHistory: creditHistoryOf(personId: $personId) { ${CREDIT_CHANGE} } }`,
   algorithms: "{ algorithms { id name description } }",
 };
 
@@ -130,9 +136,9 @@ export interface Limits {
   maxAccounts: number;
   maxScenarios: number;
   maxSavedRuns: number;
-  maxRunsPerDay: number;
   maxRunsAtOnce: number;
   maxRunsPerDayOverall: number;
+  startingCredits: number;
 }
 
 export interface LimitsInUse {
@@ -147,7 +153,6 @@ export interface LimitsInUse {
 export interface OwnLimits {
   maxScenarios: number | null;
   maxSavedRuns: number | null;
-  maxRunsPerDay: number | null;
   maxRunsAtOnce: number | null;
 }
 
@@ -172,8 +177,27 @@ export interface CurrentUser {
 export interface AccountUsage {
   scenarios: Usage;
   savedRuns: Usage;
-  runsToday: Usage;
   runsAtOnce: Usage;
+  /** What is left. null for admins, who don't use them */
+  credits: number | null;
+}
+
+export interface CreditChange {
+  id: string;
+  amount: number;
+  reason: "welcome" | "gift" | "run" | "refund";
+  createdAt: string;
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  email: string;
+  credits: number;
+  scenarios: number;
+  savedRuns: number;
+  runsStarted: number;
+  joinedAt: string;
 }
 
 export const mutations = {
@@ -196,6 +220,8 @@ export const mutations = {
     changeLimits(limits: $limits) { ${LIMITS_IN_USE} } }`,
   saveGrant: `mutation ($grant: GrantInput!) {
     saveGrant(grant: $grant) { ${GRANT} } }`,
+  giveCredits: `mutation ($personId: ID!, $amount: Int!) {
+    giveCredits(personId: $personId, amount: $amount) }`,
   deleteGrant: "mutation ($id: ID!) { deleteGrant(id: $id) }",
   deleteRun: "mutation ($id: ID!) { deleteRun(id: $id) }",
 };

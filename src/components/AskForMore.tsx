@@ -6,9 +6,9 @@ import { Button, Panel, Row, Text } from "./ui";
 /** Whether an error is about a limit someone can ask to be raised. */
 export const isAboutLimits = (error: unknown): boolean =>
   error instanceof ApiError &&
-  ["LIMIT_REACHED", "ACCOUNTS_FULL"].includes(error.code);
+  ["LIMIT_REACHED", "NO_CREDITS", "ACCOUNTS_FULL"].includes(error.code);
 
-/** How to get an account when there is no room, or higher limits. */
+/** How to get an account when there is no room, or more credits and limits. */
 export function AskForMore({ what }: { what: "account" | "limits" }) {
   // Without the session, as it also shows to people who have no account
   const owner = useQuery({
@@ -20,8 +20,8 @@ export function AskForMore({ what }: { what: "account" | "limits" }) {
   });
   if (!owner.data) return null;
   const { name, email, donationUrl } = owner.data;
-  const title = what === "account" ? "Get an account" : "Get higher limits";
-  const subject = `EdgeSimPy: ${what === "account" ? "new account" : "higher limits"}`;
+  const title = what === "account" ? "Get an account" : "Get more credits";
+  const subject = `EdgeSimPy: ${what === "account" ? "new account" : "more credits"}`;
   return (
     <Panel>
       <Text kind="heading">{title}</Text>
@@ -30,7 +30,7 @@ export function AskForMore({ what }: { what: "account" | "limits" }) {
           ? `Donate to ${name} on GitHub, then send an email saying ${
               what === "account"
                 ? "which address you want to use."
-                : "what you need."
+                : "how many credits you need, or which limit is too low."
             }`
           : `Talk to ${name}.`}
       </Text>

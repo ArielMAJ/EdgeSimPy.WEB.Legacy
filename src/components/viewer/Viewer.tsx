@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { CityMap, MapServer, MapUser } from "../CityMap";
 import { OutcomeLegend } from "../Legend";
-import { Panel } from "../ui";
+import { Choice, Label, Panel, Row } from "../ui";
 import { useIsWide } from "@/lib/theme";
 import {
   Selection,
@@ -16,9 +16,18 @@ import { Ribbons } from "./Ribbons";
 import { StepCharts } from "./StepCharts";
 import type { Player } from "./usePlayer";
 
+type Details = "step" | "notes";
+type Tab = "map" | "timeline" | "charts" | "notes";
+/** Height of the title, summary and buttons that stay around it */
+const AROUND = 208;
+const AROUND_PHONE = 470;
+
 /** Everything about one step, with the whole run around it. */
 export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
   const wide = useIsWide();
+  const screen = useWindowDimensions();
+  const [side, setSide] = useState<Details>("step");
+  const [tab, setTab] = useState<Tab>("map");
   const [selection, setSelection] = useState<Selection | null>(null);
   const { entities, frames } = trace;
   const frame = frames[player.index];
@@ -55,51 +64,121 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
     return [...unique.values()];
   }, [frame]);
 
-  const details = (
-    <>
-      <Inspector
-        trace={trace}
-        frame={frame}
+  const follow = {
+    trace,
+    frame,
+    selection,
+    onSelect: setSelection,
+    onStep: player.goTo,
+  };
+  const map = (height: number) => (
+    <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0, gap: 6 }}>
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <OutcomeLegend />
+        <Label kind="small" tone="muted" tip="mapHelp">
+          How to read it
+        </Label>
+      </Row>
+      <CityMap
+        height={height}
+        places={entities.switches}
+        links={entities.links}
+        servers={servers}
+        users={users}
+        moves={moves}
         selection={selection}
+        related={related}
         onSelect={setSelection}
-        onStep={player.goTo}
       />
-      <Decisions frame={frame} />
-    </>
+    </Panel>
+  );
+  const timeline = (height: number) => (
+    <Ribbons
+      height={height}
+      ribbons={ribbons}
+      servers={entities.servers}
+      length={frames.length}
+      index={player.index}
+      selected={selection?.kind === "service" ? selection.id : null}
+      related={related}
+      onStep={player.goTo}
+      onSelect={(id) => setSelection({ kind: "service", id })}
+    />
+  );
+  const charts = (height: number) => (
+    <StepCharts
+      height={height}
+      trace={trace}
+      index={player.index}
+      onStep={player.goTo}
+    />
+  );
+  const details = (
+    <Panel>
+      {wide && (
+        <Choice<Details>
+          options={[
+            { value: "step", label: "This step" },
+            { value: "notes", label: "Algorithm's notes" },
+          ]}
+          value={side}
+          onChange={setSide}
+        />
+      )}
+      {wide && side === "notes" ? (
+        <Decisions frame={frame} />
+      ) : (
+        <Inspector {...follow} />
+      )}
+    </Panel>
   );
 
-  return (
-    <View style={{ gap: 16 }}>
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
-        <View style={{ flex: wide ? 1 : undefined, gap: 16, minWidth: 0 }}>
-          <Panel>
-            <CityMap
-              places={entities.switches}
-              links={entities.links}
-              servers={servers}
-              users={users}
-              moves={moves}
-              selection={selection}
-              related={related}
-              onSelect={setSelection}
-            />
-            <OutcomeLegend />
-          </Panel>
-          {!wide && details}
-          <Ribbons
-            ribbons={ribbons}
-            servers={entities.servers}
-            length={frames.length}
-            index={player.index}
-            selected={selection?.kind === "service" ? selection.id : null}
-            related={related}
-            onStep={player.goTo}
-            onSelect={(id) => setSelection({ kind: "service", id })}
-          />
+  if (wide) {
+    // Everything at once: the map and its details above, the whole run below
+    const room = Math.max(560, screen.height - AROUND);
+    const above = Math.round(room * 0.56);
+    const below = room - above;
+    return (
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          {map(above - 46)}
+          <ScrollView
+            style={{ flexGrow: 0, width: 320, maxHeight: above }}
+            nestedScrollEnabled
+          >
+            {details}
+          </ScrollView>
         </View>
-        {wide && <View style={{ width: 340, gap: 16 }}>{details}</View>}
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>{timeline(below - 66)}</View>
+          <View style={{ width: "40%" }}>{charts(below)}</View>
+        </View>
       </View>
-      <StepCharts trace={trace} index={player.index} onStep={player.goTo} />
+    );
+  }
+  return (
+    <View style={{ gap: 10 }}>
+      <Choice<Tab>
+        options={[
+          { value: "map", label: "Map" },
+          { value: "timeline", label: "Services" },
+          { value: "charts", label: "Charts" },
+          { value: "notes", label: "Notes" },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === "map" && map(Math.max(300, screen.height - AROUND_PHONE))}
+      {tab === "timeline" &&
+        timeline(Math.max(260, screen.height - AROUND_PHONE - 20))}
+      {tab === "charts" && charts(400)}
+      {tab === "notes" ? (
+        <Panel>
+          <Decisions frame={frame} />
+        </Panel>
+      ) : (
+        tab !== "charts" && details
+      )}
     </View>
   );
 }
