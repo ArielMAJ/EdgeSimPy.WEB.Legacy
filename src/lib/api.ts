@@ -2,6 +2,12 @@ export const BFF_URL = (
   process.env.EXPO_PUBLIC_BFF_URL ?? "http://localhost:5001"
 ).replace(/\/$/, "");
 
+/**
+ * Opens Vercel's protection of the BFF. Everyone who can open the page can read it,
+ * so it is only for previews, which Vercel already closes to other people.
+ */
+const BFF_BYPASS_SECRET = process.env.EXPO_PUBLIC_BFF_BYPASS_SECRET;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -22,6 +28,9 @@ export async function graphql<T>(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(BFF_BYPASS_SECRET
+          ? { "x-vercel-protection-bypass": BFF_BYPASS_SECRET }
+          : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query, variables }),
