@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  PAGE_SIZE,
   Algorithm,
   RunInfo,
   RunStatus,
@@ -17,13 +18,30 @@ const REFRESH_MS = 2000;
 export const isActive = (status: RunStatus) =>
   status === "queued" || status === "running";
 
+/** Lists come in pages, as the services limit the size of an answer. */
+async function readAll<T>(
+  readPage: (offset: number) => Promise<T[]>
+): Promise<T[]> {
+  const items: T[] = [];
+  for (;;) {
+    const page = await readPage(items.length);
+    items.push(...page);
+    if (page.length < PAGE_SIZE) return items;
+  }
+}
+
 export function useScenarios() {
   const { request } = useSession();
   return useQuery({
     queryKey: ["scenarios"],
-    queryFn: async () =>
-      (await request<{ scenarios: ScenarioInfo[] }>(queries.scenarios))
-        .scenarios,
+    queryFn: () =>
+      readAll(async (offset) => {
+        const page = await request<{ scenarios: ScenarioInfo[] }>(
+          queries.scenarios,
+          { offset }
+        );
+        return page.scenarios;
+      }),
   });
 }
 
@@ -120,8 +138,11 @@ export function useRuns() {
   const { request } = useSession();
   return useQuery({
     queryKey: ["runs"],
-    queryFn: async () =>
-      (await request<{ runs: RunInfo[] }>(queries.runs)).runs,
+    queryFn: () =>
+      readAll(
+        async (offset) =>
+          (await request<{ runs: RunInfo[] }>(queries.runs, { offset })).runs
+      ),
     refetchInterval: ({ state }) =>
       state.data?.some((run) => isActive(run.status)) ? REFRESH_MS : false,
   });

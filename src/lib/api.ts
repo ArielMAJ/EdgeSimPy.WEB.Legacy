@@ -96,11 +96,14 @@ const SUMMARY =
   "steps servers services users placedServices requests answeredRequests lateRequests waitingRequests onTimeRate averageDelay moves averagePower seconds";
 const RUN = `id scenarioId scenarioName algorithm maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
+/** The most the services give at once */
+export const PAGE_SIZE = 100;
+
 export const queries = {
   currentUser: "{ currentUser { id name email } }",
-  scenarios: `{ scenarios(limit: 100) { ${SCENARIO} } }`,
+  scenarios: `query ($offset: Int!) { scenarios(limit: ${PAGE_SIZE}, offset: $offset) { ${SCENARIO} } }`,
   scenario: `query ($id: ID!) { scenario(id: $id) { ${SCENARIO} downloadUrl } }`,
-  runs: `{ runs(limit: 100) { ${RUN} } }`,
+  runs: `query ($offset: Int!) { runs(limit: ${PAGE_SIZE}, offset: $offset) { ${RUN} } }`,
   run: `query ($id: ID!) { run(id: $id) { ${RUN} } }`,
   runFiles: "query ($id: ID!) { run(id: $id) { traceUrl metricsUrl } }",
   algorithms: "{ algorithms { id name description } }",
