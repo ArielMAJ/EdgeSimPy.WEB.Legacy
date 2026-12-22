@@ -278,9 +278,19 @@ export const CityMap = memo(function CityMap({
             {crowds.map((crowd) => {
               const center = layout.of(crowd[0].at);
               const hidden = crowd.length - MAX_USERS_DRAWN;
+              // The one being followed is never among the ones left out
+              const isFollowed = ({ id }: MapUser) =>
+                selection?.kind === "user" && selection.id === id;
+              const drawn =
+                hidden > 0
+                  ? [
+                      ...crowd.filter(isFollowed),
+                      ...crowd.filter((user) => !isFollowed(user)),
+                    ].slice(0, MAX_USERS_DRAWN)
+                  : crowd;
               return (
                 <G key={String(crowd[0].at)}>
-                  {crowd.slice(0, MAX_USERS_DRAWN).map((user, index) => {
+                  {drawn.map((user, index) => {
                     const distance = USER * 2.5 * Math.sqrt(index);
                     const angle = index * GOLDEN_ANGLE;
                     const chosen =

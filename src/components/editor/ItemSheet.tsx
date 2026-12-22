@@ -12,7 +12,7 @@ import {
   Text,
   Toggle,
 } from "../ui";
-import { quoteInfinity } from "@/lib/scenario/json";
+import { quoteInfinity, wrongShape } from "@/lib/scenario/json";
 import {
   Item,
   Reference,
@@ -88,7 +88,13 @@ export function ItemSheet({
         );
         return null;
       }
-      return { ...parsed, relationships: parsed.relationships ?? {} };
+      const next = { ...parsed, relationships: parsed.relationships ?? {} };
+      const wrong = wrongShape(type, next);
+      if (wrong) {
+        setError(wrong);
+        return null;
+      }
+      return next;
     } catch {
       setError("This is not valid JSON.");
       return null;
@@ -96,6 +102,7 @@ export function ItemSheet({
   };
 
   const changeView = (next: "form" | "json") => {
+    if (next === view) return;
     setError(null);
     if (next === "json") setJson(JSON.stringify(draft, null, 2));
     else {
@@ -322,6 +329,8 @@ function NumberEntry({
 }) {
   const [text, setText] = useState(String(value));
   const valid = text.trim() !== "" && Number.isFinite(Number(text));
+  // Follows changes made somewhere else, but not the "1." of someone writing "1.5"
+  if (valid && Number(text) !== value) setText(String(value));
   return (
     <Field
       label={label}

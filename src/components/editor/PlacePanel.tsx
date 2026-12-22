@@ -62,10 +62,13 @@ export function PlacePanel({
             ServerModel,
             (typeof SERVER_MODELS)[ServerModel],
           ][]
-        ).map(([value, spec]) => ({
-          value,
-          label: `${value}: ${spec.cpu} CPU, ${spec.memory} MB`,
-        }))}
+        )
+          // The cloud is far from every place, so it can't be in one
+          .filter(([value]) => value !== "CLOUD")
+          .map(([value, spec]) => ({
+            value,
+            label: `${value}: ${spec.cpu} CPU, ${spec.memory} MB`,
+          }))}
       />
       <Button
         icon="plus"

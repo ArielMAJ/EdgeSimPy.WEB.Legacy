@@ -360,12 +360,81 @@ export function replaceItem(
   id: number,
   item: Item
 ): Scenario {
-  return {
-    ...original,
-    [type]: itemsOf(original, type).map((current) =>
-      current.attributes.id === id ? item : current
-    ),
-  };
+  const scenario = clone(original);
+  const before = findItem(scenario, type, id);
+  if (!before) return original;
+  scenario[type] = scenario[type].map((current) =>
+    current === before ? item : current
+  );
+  updateOtherSides(scenario, type, before, item);
+  return scenario;
+}
+
+/** Relationships that both items mention, and the name each one gives it. */
+const TWO_SIDED: [string, string, string, string][] = [
+  ["Service", "application", "Application", "services"],
+  ["Service", "server", "EdgeServer", "services"],
+  ["User", "applications", "Application", "users"],
+  ["User", "base_station", "BaseStation", "users"],
+  ["EdgeServer", "base_station", "BaseStation", "edge_servers"],
+  ["EdgeServer", "network_switch", "NetworkSwitch", "edge_servers"],
+  ["BaseStation", "network_switch", "NetworkSwitch", "base_station"],
+];
+
+const referencesIn = (item: Item, field: string): Reference[] =>
+  [item.relationships[field] ?? []].flat().filter(isReference);
+
+/** When an item stops or starts mentioning another, the other one does the same. */
+function updateOtherSides(
+  scenario: Scenario,
+  type: string,
+  before: Item,
+  after: Item
+) {
+  const self = ref(type, after.attributes.id);
+  const isSelf = (value: any) =>
+    isReference(value) && value.class === type && value.id === self.id;
+  const sides = TWO_SIDED.flatMap(([a, aField, b, bField]) => [
+    [a, aField, b, bField],
+    [b, bField, a, aField],
+  ]).filter(([owner]) => owner === type);
+
+  for (const [, field, otherType, otherField] of sides) {
+    const had = referencesIn(before, field);
+    const has = referencesIn(after, field);
+    const isIn = (list: Reference[], { id }: Reference) =>
+      list.some((reference) => reference.id === id);
+    for (const gone of had.filter((reference) => !isIn(has, reference))) {
+      const other = findItem(scenario, otherType, gone.id);
+      if (!other) continue;
+      const value = other.relationships[otherField];
+      if (Array.isArray(value)) {
+        other.relationships[otherField] = value.filter((x) => !isSelf(x));
+      } else if (isSelf(value)) other.relationships[otherField] = null;
+    }
+    for (const added of has.filter((reference) => !isIn(had, reference))) {
+      const other = findItem(scenario, otherType, added.id);
+      if (!other) continue;
+      const value = other.relationships[otherField];
+      if (Array.isArray(value)) {
+        if (!value.some(isSelf)) value.push(self);
+      } else if (value === undefined && otherField.endsWith("s")) {
+        other.relationships[otherField] = [self];
+      } else if (!isSelf(value)) {
+        // It can only have one, so the one it had loses it
+        const previous = isReference(value)
+          ? findItem(scenario, value.class, value.id)
+          : undefined;
+        const list = previous?.relationships[field];
+        if (previous && Array.isArray(list)) {
+          previous.relationships[field] = list.filter(
+            (x) => !(isReference(x) && x.id === added.id)
+          );
+        }
+        other.relationships[otherField] = self;
+      }
+    }
+  }
 }
 
 /** Removes an item, what only existed because of it, and mentions of them. */

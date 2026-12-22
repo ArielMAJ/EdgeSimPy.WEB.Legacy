@@ -6,9 +6,10 @@ import {
   moveUser,
   placesForUsers,
   removeItem,
+  replaceItem,
 } from "../src/lib/scenario/edit";
 import { parseScenario } from "../src/lib/scenario/json";
-import { Item, itemsOf } from "../src/lib/scenario/types";
+import { Item, findItem, itemsOf, ref } from "../src/lib/scenario/types";
 import { findProblems } from "../src/lib/scenario/validate";
 
 const scenario = buildScenario(DEFAULT_SETTINGS);
@@ -90,5 +91,56 @@ describe("Files", () => {
 
   it.each(["[]", "{", '{"User":{}}', '{"User":[{}]}'])("refuses %s", (text) => {
     expect(() => parseScenario(text)).toThrow();
+  });
+});
+
+describe("Changing connections", () => {
+  it("updates the item on the other side", () => {
+    const service = findItem(scenario, "Service", 1)!;
+    const changed = replaceItem(scenario, "Service", 1, {
+      ...service,
+      relationships: {
+        ...service.relationships,
+        application: ref("Application", 2),
+      },
+    });
+    const servicesOf = (id: number) =>
+      findItem(changed, "Application", id)!.relationships.services;
+    expect(servicesOf(1)).toEqual([]);
+    expect(servicesOf(2)).toContainEqual(ref("Service", 1));
+    // The original stays as it was, for undo
+    expect(
+      findItem(scenario, "Application", 1)!.relationships.services
+    ).toEqual([ref("Service", 1)]);
+  });
+
+  it("takes an item from the one that had it", () => {
+    const app = findItem(scenario, "Application", 2)!;
+    const changed = replaceItem(scenario, "Application", 2, {
+      ...app,
+      relationships: {
+        ...app.relationships,
+        services: [ref("Service", 2), ref("Service", 1)],
+      },
+    });
+    expect(findItem(changed, "Service", 1)!.relationships.application).toEqual(
+      ref("Application", 2)
+    );
+    expect(findItem(changed, "Application", 1)!.relationships.services).toEqual(
+      []
+    );
+  });
+});
+
+describe("Broken files", () => {
+  it.each([
+    [{ coordinates: [0, 0], coordinates_trace: null }, {}],
+    [{ coordinates: null }, {}],
+    [{ coordinates: [0, 0] }, { applications: {} }],
+  ])("are explained instead of breaking the app (%#)", (attributes, links) => {
+    const file = {
+      User: [{ attributes: { id: 7, ...attributes }, relationships: links }],
+    };
+    expect(() => parseScenario(JSON.stringify(file))).toThrow(/User 7/);
   });
 });
