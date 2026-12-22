@@ -1,8 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
 import { Button, Choice, Field, Notice, Panel, Screen } from "@/components/ui";
+import { AskForMore, isAboutLimits } from "@/components/AskForMore";
+import { graphql, queries } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 
@@ -14,12 +17,21 @@ export default function Login() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const registering = mode === "register";
+  const accepts = useQuery({
+    queryKey: ["acceptsAccounts"],
+    enabled: registering,
+    queryFn: async () =>
+      (await graphql<{ acceptsAccounts: boolean }>(queries.acceptsAccounts))
+        .acceptsAccounts,
+  });
+  const full = registering && accepts.data === false;
 
   if (session.token) return <Redirect href="/" />;
 
-  const registering = mode === "register";
   const incomplete =
     !email.trim() || !password || (registering && !name.trim());
 
@@ -31,7 +43,7 @@ export default function Login() {
       if (registering) await session.register(name, email, password);
       else await session.login(email, password);
     } catch (problem) {
-      setError((problem as Error).message);
+      setError(problem as Error);
     } finally {
       setBusy(false);
     }
@@ -89,7 +101,13 @@ export default function Login() {
             onChangeText={setPassword}
             onSubmitEditing={submit}
           />
-          {error && <Notice>{error}</Notice>}
+          {error && <Notice>{error.message}</Notice>}
+          {full && !error && (
+            <Notice tone="late">
+              All the accounts are taken. You can only create one if you were
+              given a place.
+            </Notice>
+          )}
           <Button
             kind="main"
             label={registering ? "Create account" : "Log in"}
@@ -98,6 +116,7 @@ export default function Login() {
             onPress={submit}
           />
         </Panel>
+        {(full || isAboutLimits(error)) && <AskForMore what="account" />}
       </Screen>
     </KeyboardAvoidingView>
   );

@@ -33,7 +33,7 @@ export default function NewScenario() {
         <ScenarioEditor
           initial={{ ...start, description: "" }}
           saving={save.isPending}
-          saveError={save.error?.message}
+          saveError={save.error}
           onSave={(draft) =>
             save.mutate(draft, {
               onSuccess: () => router.replace("/scenarios"),

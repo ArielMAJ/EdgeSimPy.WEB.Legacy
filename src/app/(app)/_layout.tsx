@@ -2,6 +2,7 @@ import { Href, Redirect, Slot, router, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, IconName, Text } from "@/components/ui";
+import { useCurrentUser } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 
@@ -10,6 +11,7 @@ const SECTIONS: {
   label: string;
   icon: IconName;
   matches: (path: string) => boolean;
+  onlyAdmins?: boolean;
 }[] = [
   {
     href: "/",
@@ -22,6 +24,13 @@ const SECTIONS: {
     label: "Scenarios",
     icon: "map",
     matches: (path) => path.startsWith("/scenarios"),
+  },
+  {
+    href: "/admin",
+    label: "Admin",
+    icon: "sliders",
+    matches: (path) => path.startsWith("/admin"),
+    onlyAdmins: true,
   },
   {
     href: "/account",
@@ -50,6 +59,8 @@ function Navigation({ wide }: { wide: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
+  const isAdmin = useCurrentUser().data?.isAdmin;
+  const sections = SECTIONS.filter(({ onlyAdmins }) => !onlyAdmins || isAdmin);
   return (
     <View
       accessibilityRole="tablist"
@@ -76,7 +87,7 @@ function Navigation({ wide }: { wide: boolean }) {
           EdgeSimPy
         </Text>
       )}
-      {SECTIONS.map((section) => {
+      {sections.map((section) => {
         const current = section.matches(path);
         return (
           <Pressable
