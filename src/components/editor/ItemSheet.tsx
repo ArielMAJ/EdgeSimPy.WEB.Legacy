@@ -5,11 +5,13 @@ import {
   Choice,
   Field,
   Icon,
+  Label,
   Notice,
   Row,
   Select,
   Sheet,
   Text,
+  Tip,
   Toggle,
 } from "../ui";
 import { quoteInfinity, wrongShape } from "@/lib/scenario/json";
@@ -21,6 +23,7 @@ import {
   itemsOf,
   ref,
 } from "@/lib/scenario/types";
+import { FIELDS, Term } from "@/lib/glossary";
 import { font, useTheme } from "@/lib/theme";
 
 interface ItemSheetProps {
@@ -124,6 +127,7 @@ export function ItemSheet({
       open
       title={`${type} ${id}`}
       onClose={onClose}
+      scrolls={false}
       footer={
         <Row style={{ justifyContent: "space-between" }}>
           <Button
@@ -185,26 +189,38 @@ export function ItemSheet({
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({
+  title,
+  tip,
+  children,
+}: {
+  title: string;
+  tip?: Term;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   return (
     <View style={{ borderWidth: 1, borderColor: theme.line, borderRadius: 6 }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(!open)}
-        style={{
-          minHeight: 44,
-          paddingHorizontal: 12,
-          justifyContent: "center",
-        }}
-      >
-        <Row>
-          <Icon name={open ? "chevron-down" : "chevron-right"} />
-          <Text kind="strong">{title}</Text>
-        </Row>
-      </Pressable>
+      <Row style={{ paddingRight: 12 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(!open)}
+          style={{
+            flex: 1,
+            minHeight: 38,
+            paddingHorizontal: 12,
+            justifyContent: "center",
+          }}
+        >
+          <Row>
+            <Icon name={open ? "chevron-down" : "chevron-right"} />
+            <Text kind="strong">{title}</Text>
+          </Row>
+        </Pressable>
+        {tip && <Tip about={tip} />}
+      </Row>
       {open && (
         <View style={{ padding: 12, paddingTop: 4, gap: 12 }}>{children}</View>
       )}
@@ -229,6 +245,11 @@ function Entries({
         <Entry
           key={key}
           label={asLabel(key)}
+          tip={
+            key in FIELDS
+              ? { title: asLabel(key), text: FIELDS[key] }
+              : undefined
+          }
           value={entry}
           scenario={scenario}
           onChange={(next) => onChange({ ...value, [key]: next })}
@@ -240,25 +261,30 @@ function Entries({
 
 function Entry({
   label,
+  tip,
   value,
   scenario,
   onChange,
 }: {
   label: string;
+  tip?: Term;
   value: any;
   scenario: Scenario;
   onChange: (value: any) => void;
 }) {
   if (typeof value === "boolean") {
-    return <Toggle label={label} value={value} onChange={onChange} />;
+    return <Toggle label={label} tip={tip} value={value} onChange={onChange} />;
   }
   if (typeof value === "number") {
-    return <NumberEntry label={label} value={value} onChange={onChange} />;
+    return (
+      <NumberEntry label={label} tip={tip} value={value} onChange={onChange} />
+    );
   }
   if (typeof value === "string") {
     return (
       <Field
         label={label}
+        tip={tip}
         value={value}
         autoCapitalize="none"
         onChangeText={onChange}
@@ -269,6 +295,7 @@ function Entry({
     return (
       <ReferenceEntry
         label={label}
+        tip={tip}
         value={value}
         scenario={scenario}
         onChange={onChange}
@@ -279,7 +306,9 @@ function Entry({
     if (value.length > MAX_LISTED) {
       return (
         <View>
-          <Text kind="strong">{label}</Text>
+          <Label kind="strong" tip={tip}>
+            {label}
+          </Label>
           <Text tone="muted">
             {value.length} entries. Change them in the JSON view.
           </Text>
@@ -287,7 +316,7 @@ function Entry({
       );
     }
     return (
-      <Group title={`${label} (${value.length})`}>
+      <Group title={`${label} (${value.length})`} tip={tip}>
         {value.map((entry, index) => (
           <Entry
             key={index}
@@ -305,7 +334,7 @@ function Entry({
   }
   if (value && typeof value === "object") {
     return (
-      <Group title={label}>
+      <Group title={label} tip={tip}>
         <Entries value={value} scenario={scenario} onChange={onChange} />
       </Group>
     );
@@ -320,10 +349,12 @@ function Entry({
 
 function NumberEntry({
   label,
+  tip,
   value,
   onChange,
 }: {
   label: string;
+  tip?: Term;
   value: number;
   onChange: (value: number) => void;
 }) {
@@ -334,6 +365,7 @@ function NumberEntry({
   return (
     <Field
       label={label}
+      tip={tip}
       keyboardType="numeric"
       value={text}
       error={valid ? undefined : "Write a number"}
@@ -350,11 +382,13 @@ function NumberEntry({
 
 function ReferenceEntry({
   label,
+  tip,
   value,
   scenario,
   onChange,
 }: {
   label: string;
+  tip?: Term;
   value: Reference;
   scenario: Scenario;
   onChange: (value: Reference) => void;
@@ -373,6 +407,7 @@ function ReferenceEntry({
   return (
     <Select
       label={label}
+      tip={tip}
       options={options}
       value={value.id}
       placeholder={`${value.class} ${value.id}, which doesn't exist`}

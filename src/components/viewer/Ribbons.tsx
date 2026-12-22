@@ -1,14 +1,13 @@
 import { memo, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
-import { OutcomeLegend } from "../Legend";
-import { Choice, Panel, Row, Text } from "../ui";
+import { Choice, Label, Panel, Row } from "../ui";
 import { font, useTheme } from "@/lib/theme";
 import type { Related, Ribbon, ServerInfo } from "@/lib/trace";
 
-const ROW = 22;
-const BAR = 16;
-const LABEL = 40;
+const ROW = 20;
+const BAR = 15;
+const LABEL = 30;
 
 interface RibbonsProps {
   ribbons: Ribbon[];
@@ -19,6 +18,8 @@ interface RibbonsProps {
   related: Related | null;
   onStep: (index: number) => void;
   onSelect: (service: number) => void;
+  /** Of the lines, which scroll */
+  height: number;
 }
 
 /** One ribbon per service: where it ran, and how its users were served. */
@@ -31,6 +32,7 @@ export function Ribbons({
   related,
   onStep,
   onSelect,
+  height,
 }: RibbonsProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -52,14 +54,10 @@ export function Ribbons({
   return (
     <Panel>
       <Row wrap style={{ justifyContent: "space-between" }}>
-        <View style={{ flexShrink: 1 }}>
-          <Text kind="heading">Where each service ran</Text>
-          <Text kind="small" tone="muted">
-            Numbers are servers, C is the cloud. Colours show how its users were
-            served.
-          </Text>
-        </View>
-        <View style={{ minWidth: 220 }}>
+        <Label kind="heading" tip="timeline">
+          Where each service ran
+        </Label>
+        <View style={{ minWidth: 190 }}>
           <Choice
             options={[
               { value: "trouble", label: "Worst first" },
@@ -70,10 +68,9 @@ export function Ribbons({
           />
         </View>
       </Row>
-      <OutcomeLegend />
       <ScrollView
         nestedScrollEnabled
-        style={{ maxHeight: 420 }}
+        style={{ maxHeight: height }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
         {width > 0 && (
@@ -154,8 +151,8 @@ const Rows = memo(
               />
             )}
             <SvgText
-              x={LABEL - 10}
-              y={row * ROW + 15}
+              x={LABEL - 8}
+              y={row * ROW + 14}
               fontSize={12}
               fontFamily={font.medium}
               fill={theme.ink}
@@ -204,7 +201,7 @@ const Rows = memo(
                   {label !== "" && size > label.length * 8 + 6 && (
                     <SvgText
                       x={x + 5}
-                      y={row * ROW + 15}
+                      y={row * ROW + 14}
                       fontSize={12}
                       fontFamily={font.bold}
                       fill={solid ? "#FFFFFF" : theme.muted}

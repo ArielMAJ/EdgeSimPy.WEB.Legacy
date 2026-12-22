@@ -1,5 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
-import { ComponentProps, ReactNode, useState } from "react";
+import {
+  ComponentProps,
+  ComponentRef,
+  ReactNode,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -14,15 +20,23 @@ import {
   TextStyle,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Theme, font, useTheme } from "@/lib/theme";
+import { GLOSSARY, Term, TermName } from "@/lib/glossary";
+import {
+  Theme,
+  font,
+  useControlHeight,
+  useIsWide,
+  useTheme,
+} from "@/lib/theme";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
 export function Icon({
   name,
-  size = 18,
+  size = 16,
   color,
 }: {
   name: IconName;
@@ -34,11 +48,11 @@ export function Icon({
 }
 
 const TEXT_STYLES = {
-  title: { fontFamily: font.bold, fontSize: 28, lineHeight: 34 },
-  heading: { fontFamily: font.bold, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 22 },
-  strong: { fontFamily: font.medium, fontSize: 15, lineHeight: 22 },
-  small: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
+  title: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
+  heading: { fontFamily: font.bold, fontSize: 15, lineHeight: 20 },
+  body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  strong: { fontFamily: font.medium, fontSize: 14, lineHeight: 20 },
+  small: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
 } satisfies Record<string, TextStyle>;
 
 export interface TextProps extends NativeTextProps {
@@ -58,6 +72,93 @@ export function Text({
       {...props}
       style={[TEXT_STYLES[kind], { color: theme[tone] }, style]}
     />
+  );
+}
+
+const TIP_WIDTH = 288;
+
+/** A small question mark that explains the word next to it. */
+export function Tip({ about }: { about: TermName | Term }) {
+  const { title, text } = typeof about === "string" ? GLOSSARY[about] : about;
+  const theme = useTheme();
+  const screen = useWindowDimensions();
+  const button = useRef<ComponentRef<typeof View>>(null);
+  const [at, setAt] = useState<{ x: number; y: number; size: number } | null>(
+    null
+  );
+  const open = () =>
+    button.current?.measureInWindow((x, y, width, height) =>
+      setAt({ x: x + width / 2, y, size: height })
+    );
+  const below = at !== null && at.y < screen.height * 0.6;
+  return (
+    <>
+      <Pressable
+        ref={button}
+        accessibilityRole="button"
+        accessibilityLabel={`What is this? ${title}`}
+        hitSlop={12}
+        onPress={open}
+        style={{ alignSelf: "center" }}
+      >
+        <Icon name="help-circle" size={14} color={theme.muted} />
+      </Pressable>
+      <Modal
+        visible={at !== null}
+        transparent
+        animationType="none"
+        onRequestClose={() => setAt(null)}
+      >
+        <Pressable
+          accessibilityLabel="Close"
+          onPress={() => setAt(null)}
+          style={{ flex: 1 }}
+        >
+          {at && (
+            <View
+              accessibilityLiveRegion="polite"
+              style={{
+                position: "absolute",
+                left: Math.max(
+                  8,
+                  Math.min(at.x - TIP_WIDTH / 2, screen.width - TIP_WIDTH - 8)
+                ),
+                ...(below
+                  ? { top: at.y + at.size + 6 }
+                  : { bottom: screen.height - at.y + 6 }),
+                width: TIP_WIDTH,
+                padding: 12,
+                gap: 4,
+                borderRadius: 8,
+                backgroundColor: theme.action,
+              }}
+            >
+              <Text kind="strong" tone="onAction">
+                {title}
+              </Text>
+              <Text tone="onAction">{text}</Text>
+            </View>
+          )}
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
+/** A piece of text followed by its explanation. */
+export function Label({
+  children,
+  tip,
+  ...props
+}: TextProps & { tip?: TermName | Term }) {
+  if (!tip) return <Text {...props}>{children}</Text>;
+  return (
+    <Row gap={5} style={{ flexShrink: 1 }}>
+      <Text {...props} style={[{ flexShrink: 1 }, props.style]}>
+        {children}
+      </Text>
+      <Tip about={tip} />
+    </Row>
   );
 }
 
@@ -108,6 +209,7 @@ export function Button({
   iconOnly?: boolean;
 }) {
   const theme = useTheme();
+  const height = useControlHeight();
   const inactive = disabled || busy;
   const color =
     kind === "main"
@@ -123,13 +225,13 @@ export function Button({
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 44,
-        minWidth: 44,
-        paddingHorizontal: iconOnly ? 10 : 16,
+        minHeight: height,
+        minWidth: height,
+        paddingHorizontal: iconOnly ? 8 : 12,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: 8,
+        gap: 6,
         borderRadius: 6,
         borderWidth: kind === "main" ? 0 : 1,
         borderColor: theme.line,
@@ -165,8 +267,8 @@ export function Panel({
         {
           backgroundColor: theme.surface,
           borderRadius: 8,
-          padding: 16,
-          gap: 12,
+          padding: 12,
+          gap: 10,
         },
         style,
       ]}
@@ -178,16 +280,25 @@ export function Panel({
 
 export function Field({
   label,
+  tip,
   hint,
   error,
   style,
   ...props
-}: TextInputProps & { label: string; hint?: string; error?: string }) {
+}: TextInputProps & {
+  label: string;
+  tip?: TermName | Term;
+  hint?: string;
+  error?: string;
+}) {
   const theme = useTheme();
+  const height = useControlHeight();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>
-      <Text kind="strong">{label}</Text>
+      <Label kind="strong" tip={tip}>
+        {label}
+      </Label>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.muted}
@@ -212,9 +323,9 @@ export function Field({
                 ? theme.onTime
                 : theme.line,
             borderRadius: 6,
-            minHeight: 44,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
+            minHeight: height,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
           },
           style,
         ]}
@@ -228,65 +339,100 @@ export function Field({
   );
 }
 
+/** The name on the left and the number on the right, so many fit in a screen. */
 export function NumberField({
+  label,
+  tip,
+  hint,
   value,
   onChange,
   min = 0,
   max = Number.MAX_SAFE_INTEGER,
   step = 1,
-  hint,
-  ...props
+  width = 64,
 }: {
   label: string;
+  tip?: TermName | Term;
   hint?: string;
   value: number;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
+  /** Of the number, for the ones with many digits */
+  width?: number;
 }) {
+  const theme = useTheme();
+  const height = useControlHeight();
   const [draft, setDraft] = useState<string | null>(null);
   const change = (next: number) =>
     onChange(Math.min(max, Math.max(min, Math.round(next / step) * step)));
+  const button = (icon: IconName, name: string, next: number, off: boolean) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}: ${label}`}
+      accessibilityState={{ disabled: off }}
+      disabled={off}
+      onPress={() => change(next)}
+      style={{
+        width: height,
+        height: height - 2,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: off ? 0.3 : 1,
+      }}
+    >
+      <Icon name={icon} />
+    </Pressable>
+  );
   return (
-    <View style={{ gap: 4 }}>
-      <Row gap={8} style={{ alignItems: "flex-end" }}>
-        <View style={{ flex: 1 }}>
-          <Field
-            {...props}
-            keyboardType="number-pad"
-            value={draft ?? String(value)}
-            onChangeText={setDraft}
-            onBlur={() => {
-              const number = Number(draft);
-              if (draft !== null && draft.trim() && Number.isFinite(number)) {
-                change(number);
-              }
-              setDraft(null);
-            }}
-          />
-        </View>
-        <Button
-          iconOnly
-          icon="minus"
-          label={`Less: ${props.label}`}
-          disabled={value <= min}
-          onPress={() => change(value - step)}
+    <Row gap={12}>
+      <View style={{ flex: 1 }}>
+        <Label kind="strong" tip={tip}>
+          {label}
+        </Label>
+        {hint && (
+          <Text kind="small" tone="muted">
+            {hint}
+          </Text>
+        )}
+      </View>
+      <Row
+        gap={0}
+        style={{
+          borderWidth: 1,
+          borderColor: draft === null ? theme.line : theme.onTime,
+          borderRadius: 6,
+          backgroundColor: theme.sunken,
+        }}
+      >
+        {button("minus", "Less", value - step, value <= min)}
+        <TextInput
+          accessibilityLabel={label}
+          keyboardType="number-pad"
+          selectTextOnFocus
+          value={draft ?? String(value)}
+          onFocus={() => setDraft(String(value))}
+          onChangeText={setDraft}
+          onBlur={() => {
+            const number = Number(draft);
+            if (draft?.trim() && Number.isFinite(number)) change(number);
+            setDraft(null);
+          }}
+          style={[
+            TEXT_STYLES.strong,
+            {
+              width,
+              height: height - 2,
+              padding: 0,
+              textAlign: "center",
+              color: theme.ink,
+            },
+          ]}
         />
-        <Button
-          iconOnly
-          icon="plus"
-          label={`More: ${props.label}`}
-          disabled={value >= max}
-          onPress={() => change(value + step)}
-        />
+        {button("plus", "More", value + step, value >= max)}
       </Row>
-      {hint && (
-        <Text kind="small" tone="muted">
-          {hint}
-        </Text>
-      )}
-    </View>
+    </Row>
   );
 }
 
@@ -298,19 +444,26 @@ export interface Option<T extends string | number> {
 /** A few options, all visible. */
 export function Choice<T extends string | number>({
   label,
+  tip,
   options,
   value,
   onChange,
 }: {
   label?: string;
+  tip?: TermName | Term;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
 }) {
   const theme = useTheme();
+  const height = useControlHeight();
   return (
     <View style={{ gap: 4 }}>
-      {label && <Text kind="strong">{label}</Text>}
+      {label && (
+        <Label kind="strong" tip={tip}>
+          {label}
+        </Label>
+      )}
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
@@ -320,7 +473,7 @@ export function Choice<T extends string | number>({
           borderRadius: 6,
           borderWidth: 1,
           borderColor: theme.line,
-          padding: 3,
+          padding: 2,
         }}
       >
         {options.map((option) => {
@@ -333,7 +486,7 @@ export function Choice<T extends string | number>({
               onPress={() => onChange(option.value)}
               style={{
                 flex: 1,
-                minHeight: 38,
+                minHeight: height - 6,
                 paddingHorizontal: 8,
                 alignItems: "center",
                 justifyContent: "center",
@@ -359,23 +512,28 @@ export function Choice<T extends string | number>({
 /** Many options, chosen from a list. */
 export function Select<T extends string | number>({
   label,
+  tip,
   options,
   value,
   onChange,
   placeholder = "Choose one",
 }: {
   label: string;
+  tip?: TermName | Term;
   options: Option<T>[];
   value: T | null | undefined;
   onChange: (value: T) => void;
   placeholder?: string;
 }) {
   const theme = useTheme();
+  const height = useControlHeight();
   const [open, setOpen] = useState(false);
   const chosen = options.find((option) => option.value === value);
   return (
     <View style={{ gap: 4 }}>
-      <Text kind="strong">{label}</Text>
+      <Label kind="strong" tip={tip}>
+        {label}
+      </Label>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${chosen?.label ?? placeholder}`}
@@ -384,8 +542,8 @@ export function Select<T extends string | number>({
           flexDirection: "row",
           alignItems: "center",
           gap: 8,
-          minHeight: 44,
-          paddingHorizontal: 12,
+          minHeight: height,
+          paddingHorizontal: 10,
           borderRadius: 6,
           borderWidth: 1,
           borderColor: theme.line,
@@ -401,7 +559,12 @@ export function Select<T extends string | number>({
         </Text>
         <Icon name="chevron-down" />
       </Pressable>
-      <Sheet title={label} open={open} onClose={() => setOpen(false)}>
+      <Sheet
+        title={label}
+        open={open}
+        onClose={() => setOpen(false)}
+        scrolls={false}
+      >
         <FlatList
           data={options}
           keyExtractor={(option) => String(option.value)}
@@ -413,7 +576,7 @@ export function Select<T extends string | number>({
                 setOpen(false);
               }}
               style={{
-                minHeight: 48,
+                minHeight: height + 4,
                 flexDirection: "row",
                 alignItems: "center",
                 borderBottomWidth: 1,
@@ -432,52 +595,66 @@ export function Select<T extends string | number>({
 
 export function Toggle({
   label,
+  tip,
   hint,
   value,
   onChange,
 }: {
   label: string;
+  tip?: TermName | Term;
   hint?: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const theme = useTheme();
+  const height = useControlHeight();
   return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
-      onPress={() => onChange(!value)}
-      style={{
-        flexDirection: "row",
-        gap: 12,
-        minHeight: 44,
-        alignItems: "center",
-      }}
-    >
-      <View
+    <Row gap={5}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={label}
+        accessibilityState={{ checked: value }}
+        onPress={() => onChange(!value)}
         style={{
-          width: 22,
-          height: 22,
-          borderRadius: 4,
-          borderWidth: 2,
-          borderColor: theme.ink,
-          backgroundColor: value ? theme.action : "transparent",
+          flexDirection: "row",
+          flexShrink: 1,
+          gap: 10,
+          minHeight: height,
+          paddingVertical: 3,
           alignItems: "center",
-          justifyContent: "center",
         }}
       >
-        {value && <Icon name="check" size={16} color={theme.onAction} />}
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text kind="strong">{label}</Text>
-        {hint && (
-          <Text kind="small" tone="muted">
-            {hint}
-          </Text>
-        )}
-      </View>
-    </Pressable>
+        <Checkbox on={value} />
+        <View style={{ flexShrink: 1 }}>
+          <Text kind="strong">{label}</Text>
+          {hint && (
+            <Text kind="small" tone="muted">
+              {hint}
+            </Text>
+          )}
+        </View>
+      </Pressable>
+      {tip && <Tip about={tip} />}
+    </Row>
+  );
+}
+
+export function Checkbox({ on }: { on: boolean }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        width: 18,
+        height: 18,
+        borderRadius: 4,
+        borderWidth: 1.5,
+        borderColor: theme.ink,
+        backgroundColor: on ? theme.action : "transparent",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {on && <Icon name="check" size={13} color={theme.onAction} />}
+    </View>
   );
 }
 
@@ -487,14 +664,18 @@ export function Sheet({
   onClose,
   children,
   footer,
+  scrolls = true,
 }: {
   title: string;
   open: boolean;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** False when what is inside already scrolls */
+  scrolls?: boolean;
 }) {
   const theme = useTheme();
+  const wide = useIsWide();
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -504,7 +685,11 @@ export function Sheet({
       onRequestClose={onClose}
     >
       <View
-        style={{ flex: 1, justifyContent: "flex-end", alignItems: "center" }}
+        style={{
+          flex: 1,
+          justifyContent: wide ? "center" : "flex-end",
+          alignItems: "center",
+        }}
       >
         <Pressable
           accessibilityLabel="Close"
@@ -522,11 +707,13 @@ export function Sheet({
           accessibilityViewIsModal
           style={{
             width: "100%",
-            maxWidth: 640,
+            maxWidth: 560,
             maxHeight: "88%",
             backgroundColor: theme.surface,
             borderTopLeftRadius: 12,
             borderTopRightRadius: 12,
+            borderBottomLeftRadius: wide ? 12 : 0,
+            borderBottomRightRadius: wide ? 12 : 0,
             padding: 16,
             paddingBottom: 16 + insets.bottom,
             gap: 12,
@@ -538,7 +725,17 @@ export function Sheet({
             </Text>
             <Button iconOnly icon="x" label="Close" onPress={onClose} />
           </Row>
-          <View style={{ flexShrink: 1 }}>{children}</View>
+          {scrolls ? (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{ gap: 12 }}
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={{ flexShrink: 1 }}>{children}</View>
+          )}
           {footer}
         </View>
       </View>
@@ -598,8 +795,8 @@ export function Notice({
       accessibilityLiveRegion="polite"
       style={{
         flexDirection: "row",
-        gap: 10,
-        padding: 12,
+        gap: 8,
+        padding: 10,
         borderRadius: 6,
         borderWidth: 1,
         borderColor: theme[tone],
@@ -625,7 +822,7 @@ export function Empty({
   children?: ReactNode;
 }) {
   return (
-    <Panel style={{ paddingVertical: 32, alignItems: "flex-start" }}>
+    <Panel style={{ padding: 20, alignItems: "flex-start" }}>
       <Text kind="heading">{title}</Text>
       <Text tone="muted" style={{ maxWidth: 520 }}>
         {message}
@@ -679,6 +876,7 @@ export function Fetched<T>({
 
 export function Screen({
   title,
+  tip,
   subtitle,
   actions,
   children,
@@ -686,6 +884,7 @@ export function Screen({
   narrow,
 }: {
   title: string;
+  tip?: TermName | Term;
   subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;
@@ -700,21 +899,25 @@ export function Screen({
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          padding: 16,
-          paddingTop: 16 + insets.top,
-          paddingBottom: 32,
+          padding: 12,
+          paddingTop: 12 + insets.top,
+          paddingBottom: 20,
           alignItems: "center",
         }}
       >
-        <View style={{ width: "100%", maxWidth: narrow ? 640 : 1360, gap: 16 }}>
-          <Row wrap gap={12} style={{ justifyContent: "space-between" }}>
-            <View style={{ flexShrink: 1 }}>
-              <Text kind="title" accessibilityRole="header">
+        <View style={{ width: "100%", maxWidth: narrow ? 640 : 1600, gap: 12 }}>
+          <Row gap={8}>
+            <View style={{ flex: 1 }}>
+              <Label kind="title" accessibilityRole="header" tip={tip}>
                 {title}
-              </Text>
+              </Label>
               {subtitle && <Text tone="muted">{subtitle}</Text>}
             </View>
-            {actions && <Row wrap>{actions}</Row>}
+            {actions && (
+              <Row wrap gap={6}>
+                {actions}
+              </Row>
+            )}
           </Row>
           {children}
         </View>

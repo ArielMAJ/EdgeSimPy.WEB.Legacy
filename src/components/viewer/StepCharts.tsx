@@ -1,12 +1,11 @@
 import { memo, useState } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
-import { OutcomeLegend } from "../Legend";
-import { Panel, Row, Text } from "../ui";
-import { font, useIsWide, useTheme } from "@/lib/theme";
+import type { TermName } from "@/lib/glossary";
+import { Label, Panel, Row, Text } from "../ui";
+import { font, useTheme } from "@/lib/theme";
 import type { Frame, Trace } from "@/lib/trace";
 
-const HEIGHT = 120;
 const LEFT = 40;
 const BOTTOM = 6;
 const TOP = 10;
@@ -20,17 +19,28 @@ interface ChartsProps {
 const round = (value: number | null, unit: string) =>
   value === null ? "no answers" : `${Math.round(value * 10) / 10}${unit}`;
 
-export function StepCharts({ trace, index, onStep }: ChartsProps) {
-  const wide = useIsWide();
+/** How each thing changed along the simulation, one below the other. */
+export function StepCharts({
+  trace,
+  index,
+  onStep,
+  height,
+}: ChartsProps & { height: number }) {
   const { stats } = trace.frames[index];
-  const shared = { frames: trace.frames, index, onStep };
+  const shared = {
+    frames: trace.frames,
+    index,
+    onStep,
+    // Without the titles and what separates the three
+    height: Math.max(44, Math.floor((height - 24) / 3 - 34)),
+  };
   return (
-    <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
+    <Panel style={{ gap: 6 }}>
       <Chart
         {...shared}
         title="Requests"
+        tip="request"
         now={`${stats.answered - stats.late} on time, ${stats.late} late, ${stats.waiting} waiting`}
-        legend
         highest={Math.max(
           1,
           ...trace.frames.map((f) => f.stats.answered + f.stats.waiting)
@@ -40,6 +50,7 @@ export function StepCharts({ trace, index, onStep }: ChartsProps) {
       <Chart
         {...shared}
         title="Average delay"
+        tip="delay"
         now={round(stats.averageDelay, " ms")}
         value={(frame) => frame.stats.averageDelay}
         unit=" ms"
@@ -47,11 +58,12 @@ export function StepCharts({ trace, index, onStep }: ChartsProps) {
       <Chart
         {...shared}
         title="CPU in use at the edge"
+        tip="cpuUse"
         now={round(stats.edgeCpuUse * 100, "%")}
         value={(frame) => frame.stats.edgeCpuUse * 100}
         unit="%"
       />
-    </View>
+    </Panel>
   );
 }
 
@@ -59,25 +71,27 @@ interface ChartProps {
   frames: Frame[];
   index: number;
   onStep: (index: number) => void;
+  height: number;
   title: string;
+  tip: TermName;
   now: string;
   unit: string;
   /** A line. Without it, bars split by outcome */
   value?: (frame: Frame) => number | null;
   highest?: number;
-  legend?: boolean;
 }
 
 function Chart({
   frames,
   index,
   onStep,
+  height,
   title,
+  tip,
   now,
   unit,
   value,
   highest,
-  legend,
 }: ChartProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -86,11 +100,15 @@ function Chart({
   );
   const step = (width - LEFT) / frames.length;
   return (
-    <Panel style={{ flex: 1, minWidth: 0 }}>
-      <View>
-        <Text kind="heading">{title}</Text>
-        <Text tone="muted">{now}</Text>
-      </View>
+    <View style={{ gap: 4 }}>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Label kind="strong" tip={tip}>
+          {title}
+        </Label>
+        <Text kind="small" tone="muted" numberOfLines={1}>
+          {now}
+        </Text>
+      </Row>
       <Pressable
         accessibilityLabel={`${title}: ${now}. Tap to go to a step.`}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -106,13 +124,14 @@ function Chart({
               top={top}
               unit={unit}
               width={width}
+              height={height}
             />
-            <Svg width={width} height={HEIGHT} style={{ position: "absolute" }}>
+            <Svg width={width} height={height} style={{ position: "absolute" }}>
               <Line
                 x1={LEFT + (index + 0.5) * step}
                 x2={LEFT + (index + 0.5) * step}
                 y1={0}
-                y2={HEIGHT}
+                y2={height}
                 stroke={theme.ink}
                 strokeWidth={2}
               />
@@ -120,12 +139,7 @@ function Chart({
           </View>
         )}
       </Pressable>
-      {legend && (
-        <Row>
-          <OutcomeLegend />
-        </Row>
-      )}
-    </Panel>
+    </View>
   );
 }
 
@@ -136,19 +150,21 @@ const Marks = memo(
     top,
     unit,
     width,
+    height,
   }: {
     frames: Frame[];
     value?: (frame: Frame) => number | null;
     top: number;
     unit: string;
     width: number;
+    height: number;
   }) {
     const theme = useTheme();
     const step = (width - LEFT) / frames.length;
     const y = (amount: number) =>
-      HEIGHT - BOTTOM - (amount / top) * (HEIGHT - BOTTOM - TOP);
+      height - BOTTOM - (amount / top) * (height - BOTTOM - TOP);
     return (
-      <Svg width={width} height={HEIGHT}>
+      <Svg width={width} height={height}>
         {[0, top / 2, top].map((tick) => (
           <Line
             key={tick}
@@ -208,7 +224,9 @@ const Marks = memo(
     );
   },
   (before, after) =>
-    before.frames === after.frames && before.width === after.width
+    before.frames === after.frames &&
+    before.width === after.width &&
+    before.height === after.height
 );
 
 /** Breaks the line where there is no value. */

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import { Button, Choice, NumberField, Panel, Row, Text, Toggle } from "../ui";
+import { Button, Choice, Label, NumberField, Panel, Row, Toggle } from "../ui";
 import {
   DEFAULT_SETTINGS,
   ScenarioSettings,
@@ -26,10 +26,12 @@ export function GuidedSetup({
   const places = settings.columns * settings.rows;
 
   return (
-    <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
-      <View style={{ width: wide ? 400 : undefined, gap: 16 }}>
+    <View style={{ flexDirection: wide ? "row" : "column-reverse", gap: 12 }}>
+      <View style={{ width: wide ? 340 : undefined, gap: 12 }}>
         <Panel>
-          <Text kind="heading">City</Text>
+          <Label kind="heading" tip="place">
+            City
+          </Label>
           <NumberField
             label="Places across"
             value={settings.columns}
@@ -46,7 +48,8 @@ export function GuidedSetup({
           />
           <NumberField
             label="Servers"
-            hint={`Each one in a different place, so up to ${places}`}
+            tip="server"
+            hint={`Up to ${places}, one in each place`}
             value={Math.min(settings.servers, places)}
             onChange={set("servers")}
             min={1}
@@ -54,13 +57,14 @@ export function GuidedSetup({
           />
           <Toggle
             label="Has a cloud"
-            hint="Room for everything, but far away"
+            tip="cloud"
             value={settings.cloud}
             onChange={set("cloud")}
           />
           {settings.cloud && (
             <NumberField
               label="Delay to the cloud (ms)"
+              tip="delay"
               value={settings.cloudDelay}
               onChange={set("cloudDelay")}
               min={10}
@@ -70,10 +74,13 @@ export function GuidedSetup({
           )}
         </Panel>
         <Panel>
-          <Text kind="heading">Users</Text>
+          <Label kind="heading" tip="user">
+            Users
+          </Label>
           <NumberField
             label="Users"
-            hint="Each one uses a service of their own"
+            tip="service"
+            hint="Each one with their own service"
             value={settings.users}
             onChange={set("users")}
             min={1}
@@ -81,6 +88,7 @@ export function GuidedSetup({
           />
           <Choice
             label="How many walk around"
+            tip="walking"
             value={settings.walking}
             onChange={set("walking")}
             options={[
@@ -92,6 +100,7 @@ export function GuidedSetup({
           {settings.walking > 0 && (
             <NumberField
               label="Steps they rest in each place"
+              tip="pause"
               value={settings.pause}
               onChange={set("pause")}
               min={1}
@@ -100,6 +109,7 @@ export function GuidedSetup({
           )}
           <Choice
             label="Size of their services"
+            tip="serviceSize"
             value={settings.serviceSize}
             onChange={set("serviceSize")}
             options={[
@@ -110,6 +120,10 @@ export function GuidedSetup({
           />
           <Choice
             label="Delay they accept"
+            tip={{
+              title: "Delay they accept",
+              text: "Answers slower than this count as late. Low is 30 to 45 ms, which the cloud usually can't meet. High is enough for the cloud.",
+            }}
             value={settings.tolerance}
             onChange={set("tolerance")}
             options={[
@@ -118,29 +132,28 @@ export function GuidedSetup({
               { value: "relaxed", label: "High" },
             ]}
           />
-          {settings.cloud && (
-            <Text kind="small" tone="muted">
-              Low is 30 to 45 ms, which the cloud usually can&apos;t meet. High
-              is enough for the cloud.
-            </Text>
-          )}
         </Panel>
       </View>
-      <View style={{ flex: wide ? 1 : undefined, gap: 16, minWidth: 0 }}>
+      <View style={{ flex: wide ? 1 : undefined, gap: 12, minWidth: 0 }}>
         <Panel>
-          <ScenarioMap scenario={scenario} />
           <Row wrap style={{ justifyContent: "space-between" }}>
-            <Button
-              icon="shuffle"
-              label="Mix it up"
-              onPress={() => set("seed")(settings.seed + 1)}
-            />
-            <Button
-              kind="main"
-              label="Use this city"
-              onPress={() => onReady(scenario)}
-            />
+            <Label kind="heading" tip="mapHelp">
+              Your city
+            </Label>
+            <Row>
+              <Button
+                icon="shuffle"
+                label="Mix it up"
+                onPress={() => set("seed")(settings.seed + 1)}
+              />
+              <Button
+                kind="main"
+                label="Use this city"
+                onPress={() => onReady(scenario)}
+              />
+            </Row>
           </Row>
+          <ScenarioMap scenario={scenario} height={wide ? undefined : 270} />
         </Panel>
       </View>
     </View>

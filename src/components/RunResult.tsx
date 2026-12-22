@@ -6,7 +6,7 @@ import { useTheme } from "@/lib/theme";
 const STATUS: Record<RunInfo["status"], string> = {
   created: "Not started",
   queued: "Waiting for its turn",
-  running: "Running",
+  running: "Simulating",
   succeeded: "Finished",
   failed: "Failed",
 };
@@ -27,7 +27,14 @@ export function RunStatusText({ run }: { run: RunInfo }) {
 }
 
 /** All the requests of a run, split by how they ended. */
-export function OutcomeBar({ summary }: { summary: RunSummary }) {
+export function OutcomeBar({
+  summary,
+  short,
+}: {
+  summary: RunSummary;
+  /** Only says how much was on time. The colours show the rest */
+  short?: boolean;
+}) {
   const theme = useTheme();
   const onTime = summary.answeredRequests - summary.lateRequests;
   const parts = [
@@ -37,7 +44,10 @@ export function OutcomeBar({ summary }: { summary: RunSummary }) {
   ];
   return (
     <View style={{ gap: 4 }}>
-      <View aria-hidden style={{ flexDirection: "row", height: 12, gap: 2 }}>
+      <View
+        aria-hidden
+        style={{ flexDirection: "row", height: short ? 8 : 10, gap: 2 }}
+      >
         {parts
           .filter((part) => part.amount > 0)
           .map((part) => (
@@ -52,7 +62,7 @@ export function OutcomeBar({ summary }: { summary: RunSummary }) {
           ))}
       </View>
       <Text kind="small">
-        {parts
+        {(short ? parts.slice(0, 1) : parts)
           .map(
             (part) => `${percent(part.amount, summary.requests)} ${part.label}`
           )
