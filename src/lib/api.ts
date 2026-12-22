@@ -8,6 +8,12 @@ export const BFF_URL = (
  */
 const BFF_BYPASS_SECRET = process.env.EXPO_PUBLIC_BFF_BYPASS_SECRET;
 
+// In the address and not in a header, because browsers first send an OPTIONS request,
+// which has no custom headers and would be refused
+const GRAPHQL_URL = `${BFF_URL}/graphql${
+  BFF_BYPASS_SECRET ? `?x-vercel-protection-bypass=${BFF_BYPASS_SECRET}` : ""
+}`;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -24,13 +30,10 @@ export async function graphql<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${BFF_URL}/graphql`, {
+    response = await fetch(GRAPHQL_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(BFF_BYPASS_SECRET
-          ? { "x-vercel-protection-bypass": BFF_BYPASS_SECRET }
-          : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query, variables }),
