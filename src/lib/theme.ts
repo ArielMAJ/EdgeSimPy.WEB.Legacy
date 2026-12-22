@@ -1,0 +1,47 @@
+import { useColorScheme, useWindowDimensions } from "react-native";
+
+const light = {
+  ground: "#E6EDF2",
+  surface: "#FFFFFF",
+  sunken: "#F2F6F9",
+  ink: "#132A3E",
+  muted: "#52677A",
+  line: "#C9D5DE",
+  action: "#132A3E",
+  onAction: "#FFFFFF",
+  onTime: "#1F6FD1",
+  late: "#D4500F",
+  waiting: "#8496A5",
+  highlight: "#F2B705",
+  danger: "#B3261E",
+};
+
+const dark: typeof light = {
+  ground: "#0D1924",
+  surface: "#162736",
+  sunken: "#11202D",
+  ink: "#E8F0F6",
+  muted: "#A2B4C2",
+  line: "#2F475A",
+  action: "#E8F0F6",
+  onAction: "#132A3E",
+  onTime: "#4A90E2",
+  late: "#E0662A",
+  waiting: "#7F93A3",
+  highlight: "#F2B705",
+  danger: "#FF8A80",
+};
+
+export type Theme = typeof light;
+
+export const useTheme = (): Theme =>
+  useColorScheme() === "dark" ? dark : light;
+
+export const WIDE = 900;
+export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;
+
+export const font = {
+  regular: "SchibstedGrotesk_400Regular",
+  medium: "SchibstedGrotesk_500Medium",
+  bold: "SchibstedGrotesk_700Bold",
+};

@@ -1,0 +1,239 @@
+import { memo, useState } from "react";
+import { Pressable, View } from "react-native";
+import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import { OutcomeLegend } from "../Legend";
+import { Panel, Row, Text } from "../ui";
+import { font, useIsWide, useTheme } from "@/lib/theme";
+import type { Frame, Trace } from "@/lib/trace";
+
+const HEIGHT = 120;
+const LEFT = 40;
+const BOTTOM = 6;
+const TOP = 10;
+
+interface ChartsProps {
+  trace: Trace;
+  index: number;
+  onStep: (index: number) => void;
+}
+
+const round = (value: number | null, unit: string) =>
+  value === null ? "no answers" : `${Math.round(value * 10) / 10}${unit}`;
+
+export function StepCharts({ trace, index, onStep }: ChartsProps) {
+  const wide = useIsWide();
+  const { stats } = trace.frames[index];
+  const shared = { frames: trace.frames, index, onStep };
+  return (
+    <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
+      <Chart
+        {...shared}
+        title="Requests"
+        now={`${stats.answered - stats.late} on time, ${stats.late} late, ${stats.waiting} waiting`}
+        legend
+        highest={Math.max(
+          1,
+          ...trace.frames.map((f) => f.stats.answered + f.stats.waiting)
+        )}
+        unit=""
+      />
+      <Chart
+        {...shared}
+        title="Average delay"
+        now={round(stats.averageDelay, " ms")}
+        value={(frame) => frame.stats.averageDelay}
+        unit=" ms"
+      />
+      <Chart
+        {...shared}
+        title="CPU in use at the edge"
+        now={round(stats.edgeCpuUse * 100, "%")}
+        value={(frame) => frame.stats.edgeCpuUse * 100}
+        unit="%"
+      />
+    </View>
+  );
+}
+
+interface ChartProps {
+  frames: Frame[];
+  index: number;
+  onStep: (index: number) => void;
+  title: string;
+  now: string;
+  unit: string;
+  /** A line. Without it, bars split by outcome */
+  value?: (frame: Frame) => number | null;
+  highest?: number;
+  legend?: boolean;
+}
+
+function Chart({
+  frames,
+  index,
+  onStep,
+  title,
+  now,
+  unit,
+  value,
+  highest,
+  legend,
+}: ChartProps) {
+  const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const top = niceCeiling(
+    highest ?? Math.max(1, ...frames.map((frame) => value!(frame) ?? 0))
+  );
+  const step = (width - LEFT) / frames.length;
+  return (
+    <Panel style={{ flex: 1, minWidth: 0 }}>
+      <View>
+        <Text kind="heading">{title}</Text>
+        <Text tone="muted">{now}</Text>
+      </View>
+      <Pressable
+        accessibilityLabel={`${title}: ${now}. Tap to go to a step.`}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        onPress={(event) =>
+          onStep(Math.floor((event.nativeEvent.locationX - LEFT) / step))
+        }
+      >
+        {width > 0 && (
+          <View pointerEvents="none">
+            <Marks
+              frames={frames}
+              value={value}
+              top={top}
+              unit={unit}
+              width={width}
+            />
+            <Svg width={width} height={HEIGHT} style={{ position: "absolute" }}>
+              <Line
+                x1={LEFT + (index + 0.5) * step}
+                x2={LEFT + (index + 0.5) * step}
+                y1={0}
+                y2={HEIGHT}
+                stroke={theme.ink}
+                strokeWidth={2}
+              />
+            </Svg>
+          </View>
+        )}
+      </Pressable>
+      {legend && (
+        <Row>
+          <OutcomeLegend />
+        </Row>
+      )}
+    </Panel>
+  );
+}
+
+const Marks = memo(
+  function Marks({
+    frames,
+    value,
+    top,
+    unit,
+    width,
+  }: {
+    frames: Frame[];
+    value?: (frame: Frame) => number | null;
+    top: number;
+    unit: string;
+    width: number;
+  }) {
+    const theme = useTheme();
+    const step = (width - LEFT) / frames.length;
+    const y = (amount: number) =>
+      HEIGHT - BOTTOM - (amount / top) * (HEIGHT - BOTTOM - TOP);
+    return (
+      <Svg width={width} height={HEIGHT}>
+        {[0, top / 2, top].map((tick) => (
+          <Line
+            key={tick}
+            x1={LEFT}
+            x2={width}
+            y1={y(tick)}
+            y2={y(tick)}
+            stroke={theme.line}
+          />
+        ))}
+        {[0, top].map((tick) => (
+          <SvgText
+            key={tick}
+            x={LEFT - 6}
+            y={y(tick) + 4}
+            fontSize={11}
+            fontFamily={font.regular}
+            fill={theme.muted}
+            textAnchor="end"
+          >
+            {`${tick}${tick ? unit.trim() : ""}`}
+          </SvgText>
+        ))}
+        {value ? (
+          <Path
+            d={linePath(frames.map(value), (i) => LEFT + (i + 0.5) * step, y)}
+            stroke={theme.onTime}
+            strokeWidth={2}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            fill="none"
+          />
+        ) : (
+          frames.flatMap(({ stats }, i) => {
+            const onTime = stats.answered - stats.late;
+            const x = LEFT + i * step;
+            const barWidth = Math.max(1, step - (step > 4 ? 1 : 0));
+            return [
+              { from: 0, size: onTime, fill: theme.onTime },
+              { from: onTime, size: stats.late, fill: theme.late },
+              { from: stats.answered, size: stats.waiting, fill: theme.line },
+            ]
+              .filter(({ size }) => size > 0)
+              .map(({ from, size, fill }) => (
+                <Rect
+                  key={`${i}-${from}`}
+                  x={x}
+                  y={y(from + size)}
+                  width={barWidth}
+                  height={Math.max(1, y(from) - y(from + size))}
+                  fill={fill}
+                />
+              ));
+          })
+        )}
+      </Svg>
+    );
+  },
+  (before, after) =>
+    before.frames === after.frames && before.width === after.width
+);
+
+/** Breaks the line where there is no value. */
+function linePath(
+  values: (number | null)[],
+  x: (index: number) => number,
+  y: (value: number) => number
+): string {
+  let path = "";
+  let drawing = false;
+  values.forEach((value, index) => {
+    if (value === null) {
+      drawing = false;
+      return;
+    }
+    path += `${drawing ? "L" : "M"}${x(index)} ${y(value)}`;
+    drawing = true;
+  });
+  return path;
+}
+
+function niceCeiling(value: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  return (
+    [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((m) => m >= value) ??
+    value
+  );
+}
