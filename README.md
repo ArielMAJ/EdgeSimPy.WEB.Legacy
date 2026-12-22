@@ -1,54 +1,41 @@
-# React + TypeScript + Vite
+# EdgeSimPy.WEB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The app of the EdgeSimPy web system, for browsers, Android and iOS. Written in React Native with Expo.
 
-Currently, two official plugins are available:
+- **Scenarios**: describe a city in a few questions or bring an EdgeSimPy dataset. Then change it on a map, in forms or as JSON.
+- **Runs**: apply one or more placement algorithms to a scenario, follow their progress and keep the results in your account.
+- **Step by step**: replay a run on the map. Tap a server, user or service to follow it, and read what the algorithm wrote while deciding.
+- **Compare**: put finished runs side by side.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+It only talks to [EdgeSimPy.WEB.BFF](https://github.com/ArielMAJ/EdgeSimPy.WEB.BFF). Scenario files and results go straight to and from the storage, through links that expire.
 
-## Expanding the ESLint configuration
+## Run it
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+To run the whole system with one command, use [EdgeSimPy.WEB.Sys](https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys). For the app alone, with a BFF already running:
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+cp .env.example .env
+npm install
+npm run web       # browser
+npm start         # shows a QR code to open it on a phone with Expo Go
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+On a phone, `EXPO_PUBLIC_BFF_URL` needs the IP of your computer instead of `localhost`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Check it
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```sh
+npm test
+npm run typecheck
 ```
+
+## Where things are
+
+| Folder | What it has |
+| --- | --- |
+| `src/app` | Screens. The path of the file is the path in the app |
+| `src/components/editor` | Scenario editor |
+| `src/components/viewer` | Step by step viewer |
+| `src/lib/scenario` | Creates, changes and checks scenarios. No interface here |
+| `src/lib/trace.ts` | Reads the recording of a run |
+| `src/lib/api.ts`, `data.ts` | GraphQL requests and their cache |

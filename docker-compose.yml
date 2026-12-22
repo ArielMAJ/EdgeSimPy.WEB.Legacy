@@ -2,8 +2,7 @@ services:
   web:
     build:
       context: ./
-      dockerfile: Dockerfile
-    env_file:
-      - .env
+      args:
+        EXPO_PUBLIC_BFF_URL: ${EXPO_PUBLIC_BFF_URL:-http://localhost:5001}
     ports:
-      - "5173:5173"
+      - "${WEB_PORT:-5173}:5173"
