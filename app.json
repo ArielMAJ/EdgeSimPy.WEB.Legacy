@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "EdgeSimPy",
+    "slug": "edgesimpy",
+    "scheme": "edgesimpy",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "tech.artadevs.edgesimpy" },
+    "android": {
+      "package": "tech.artadevs.edgesimpy",
+      "adaptiveIcon": { "backgroundColor": "#132A3E", "foregroundImage": "./assets/android-icon-foreground.png" }
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "experiments": { "typedRoutes": false }
+  }
+}

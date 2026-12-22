@@ -1,0 +1,342 @@
+import { useCallback, useMemo, useState } from "react";
+import { FlatList, View } from "react-native";
+import { Button, Choice, Field, Notice, Panel, Row, Select, Text } from "../ui";
+import { AskForMore, isAboutLimits } from "../AskForMore";
+import { saveTextFile } from "@/lib/files";
+import { createRandom } from "@/lib/scenario/random";
+import {
+  isWalking,
+  moveUser,
+  placesForUsers,
+  removeItem,
+  replaceItem,
+  setMovement,
+} from "@/lib/scenario/edit";
+import {
+  Item,
+  Point,
+  Scenario,
+  findItem,
+  itemsOf,
+  samePoint,
+} from "@/lib/scenario/types";
+import { findProblems } from "@/lib/scenario/validate";
+import { useIsWide } from "@/lib/theme";
+import type { Selection } from "@/lib/trace";
+import { ItemSheet } from "./ItemSheet";
+import { ItemRow, PlacePanel } from "./PlacePanel";
+import { ScenarioMap } from "./ScenarioMap";
+
+export interface Draft {
+  name: string;
+  description: string;
+  content: Scenario;
+}
+
+interface ScenarioEditorProps {
+  initial: Draft;
+  saving: boolean;
+  saveError?: Error | null;
+  onSave: (draft: Draft) => void;
+}
+
+type Tab = "map" | "items" | "problems";
+const MAX_UNDO = 50;
+const PAGE = 50;
+
+export function ScenarioEditor({
+  initial,
+  saving,
+  saveError,
+  onSave,
+}: ScenarioEditorProps) {
+  const wide = useIsWide();
+  const [name, setName] = useState(initial.name);
+  const [description, setDescription] = useState(initial.description);
+  const [content, setContent] = useState(initial.content);
+  const [past, setPast] = useState<Scenario[]>([]);
+  const [tab, setTab] = useState<Tab>("map");
+  const [place, setPlace] = useState<Point | null>(null);
+  const [editing, setEditing] = useState<{ type: string; id: number } | null>(
+    null
+  );
+  const problems = useMemo(() => findProblems(content), [content]);
+  const errors = problems.filter((problem) => problem.level === "error").length;
+
+  const change = useCallback(
+    (next: Scenario) => {
+      if (next === content) return;
+      setPast((current) => [...current.slice(-MAX_UNDO + 1), content]);
+      setContent(next);
+    },
+    [content]
+  );
+  const undo = () => {
+    setContent(past[past.length - 1]);
+    setPast(past.slice(0, -1));
+  };
+  const open = (type: string, id: number) => setEditing({ type, id });
+  const select = (selection: Selection | null) => {
+    if (!selection) return;
+    const type = selection.kind === "server" ? "EdgeServer" : "User";
+    const item = findItem(content, type, selection.id);
+    if (item) setPlace(item.attributes.coordinates);
+    open(type, selection.id);
+  };
+  const item = editing && findItem(content, editing.type, editing.id);
+
+  return (
+    <>
+      <Panel>
+        <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+          <View style={{ flex: wide ? 1 : undefined }}>
+            <Field
+              label="Name"
+              maxLength={120}
+              value={name}
+              onChangeText={setName}
+            />
+          </View>
+          <View style={{ flex: wide ? 2 : undefined }}>
+            <Field
+              label="Description"
+              maxLength={2000}
+              placeholder="What do you want to find out with it?"
+              value={description}
+              onChangeText={setDescription}
+            />
+          </View>
+        </View>
+        {saveError && <Notice>{saveError.message}</Notice>}
+        <Row wrap>
+          <Button
+            kind="main"
+            icon="save"
+            label="Save scenario"
+            disabled={!name.trim() || errors > 0}
+            busy={saving}
+            onPress={() => onSave({ name, description, content })}
+          />
+          <Button
+            icon="corner-up-left"
+            label="Undo"
+            disabled={!past.length}
+            onPress={undo}
+          />
+          <Button
+            icon="download"
+            label="Download JSON"
+            onPress={() =>
+              saveTextFile(
+                `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
+                JSON.stringify(content, null, 2)
+              )
+            }
+          />
+        </Row>
+        {errors > 0 && (
+          <Text kind="small" tone="danger">
+            Fix {errors === 1 ? "the error" : `the ${errors} errors`} under
+            Problems to save it.
+          </Text>
+        )}
+      </Panel>
+      {isAboutLimits(saveError) && <AskForMore what="limits" />}
+
+      <Choice<Tab>
+        options={[
+          { value: "map", label: "Map" },
+          { value: "items", label: "All items" },
+          {
+            value: "problems",
+            label: problems.length
+              ? `Problems (${problems.length})`
+              : "Problems",
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === "map" && (
+        <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
+          <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
+            <Text tone="muted">
+              Tap a place to add servers and users to it. Tap a server or user
+              to change it.
+            </Text>
+            <ScenarioMap
+              scenario={content}
+              chosenPlace={place}
+              onChoosePlace={setPlace}
+              onSelect={select}
+            />
+          </Panel>
+          {place && (
+            <View style={{ width: wide ? 340 : undefined }}>
+              <PlacePanel
+                scenario={content}
+                at={place}
+                onChange={change}
+                onOpen={open}
+              />
+            </View>
+          )}
+        </View>
+      )}
+      {tab === "items" && <Items scenario={content} onOpen={open} />}
+      {tab === "problems" && (
+        <Panel>
+          {problems.length === 0 && (
+            <Text>No problems. This scenario is ready to run.</Text>
+          )}
+          {problems.map((problem, index) => (
+            <View key={index} style={{ gap: 8 }}>
+              <Notice tone={problem.level === "error" ? "danger" : "late"}>
+                {problem.message}
+              </Notice>
+              {problem.item && (
+                <Row>
+                  <Button
+                    label={`Open ${problem.item.class} ${problem.item.id}`}
+                    onPress={() => open(problem.item!.class, problem.item!.id)}
+                  />
+                </Row>
+              )}
+            </View>
+          ))}
+        </Panel>
+      )}
+
+      {editing && item && (
+        <ItemSheet
+          key={`${editing.type}-${editing.id}`}
+          type={editing.type}
+          item={item}
+          scenario={content}
+          onClose={() => setEditing(null)}
+          onSave={(next) => {
+            change(replaceItem(content, editing.type, editing.id, next));
+            setEditing(null);
+          }}
+          onRemove={() => {
+            change(removeItem(content, editing.type, editing.id));
+            setEditing(null);
+          }}
+        >
+          {editing.type === "User" && (
+            <UserMovement scenario={content} user={item} onChange={change} />
+          )}
+        </ItemSheet>
+      )}
+    </>
+  );
+}
+
+function UserMovement({
+  scenario,
+  user,
+  onChange,
+}: {
+  scenario: Scenario;
+  user: Item;
+  onChange: (scenario: Scenario) => void;
+}) {
+  const { id, coordinates } = user.attributes;
+  const places = placesForUsers(scenario);
+  return (
+    <>
+      <Select
+        label="Starts at"
+        value={places.findIndex((at) => samePoint(at, coordinates))}
+        options={places.map((at, index) => ({
+          value: index,
+          label: `Place ${at.join(", ")}`,
+        }))}
+        onChange={(index) => onChange(moveUser(scenario, id, places[index]))}
+      />
+      <Choice
+        label="During the simulation"
+        value={isWalking(user) ? "walks" : "stays"}
+        options={[
+          { value: "stays", label: "Stays there" },
+          { value: "walks", label: "Walks around" },
+        ]}
+        onChange={(value) =>
+          onChange(
+            setMovement(scenario, id, value === "walks", createRandom(id))
+          )
+        }
+      />
+    </>
+  );
+}
+
+function Items({
+  scenario,
+  onOpen,
+}: {
+  scenario: Scenario;
+  onOpen: (type: string, id: number) => void;
+}) {
+  const types = Object.keys(scenario).filter((type) => scenario[type].length);
+  const [type, setType] = useState(types.includes("User") ? "User" : types[0]);
+  const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(PAGE);
+  const found = itemsOf(scenario, type).filter((item) =>
+    describe(item).toLowerCase().includes(search.trim().toLowerCase())
+  );
+  if (!type)
+    return (
+      <Panel>
+        <Text>This scenario is empty.</Text>
+      </Panel>
+    );
+  return (
+    <Panel>
+      <Select
+        label="Type"
+        value={type}
+        onChange={(next) => {
+          setType(next);
+          setShown(PAGE);
+        }}
+        options={types.map((value) => ({
+          value,
+          label: `${value} (${scenario[value].length})`,
+        }))}
+      />
+      <Field label="Search" value={search} onChangeText={setSearch} />
+      <FlatList
+        scrollEnabled={false}
+        data={found.slice(0, shown)}
+        keyExtractor={(item) => String(item.attributes.id)}
+        renderItem={({ item }) => (
+          <ItemRow
+            title={`${type} ${item.attributes.id}`}
+            detail={describe(item)}
+            onPress={() => onOpen(type, item.attributes.id)}
+          />
+        )}
+        ListEmptyComponent={<Text tone="muted">Nothing matches.</Text>}
+      />
+      {found.length > shown && (
+        <Button
+          label={`Show more (${found.length - shown} left)`}
+          onPress={() => setShown(shown + PAGE)}
+        />
+      )}
+    </Panel>
+  );
+}
+
+const describe = ({ attributes }: Item): string =>
+  Object.entries(attributes)
+    .filter(
+      ([, value]) => typeof value === "number" || typeof value === "string"
+    )
+    .map(
+      ([key, value]) =>
+        `${key.replace(/_/g, " ")} ${String(value).slice(0, 24)}`
+    )
+    .join(", ");
