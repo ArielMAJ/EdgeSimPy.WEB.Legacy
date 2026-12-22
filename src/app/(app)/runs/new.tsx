@@ -12,6 +12,7 @@ import {
   Text,
   Toggle,
 } from "@/components/ui";
+import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import type { Algorithm, ScenarioInfo } from "@/lib/api";
 import { useAlgorithms, useScenarios, useStartRuns } from "@/lib/data";
 
@@ -133,6 +134,7 @@ function Form({
         />
       </Panel>
       {start.error && <Notice>{start.error.message}</Notice>}
+      {isAboutLimits(start.error) && <AskForMore what="limits" />}
       <Button
         kind="main"
         icon="play"

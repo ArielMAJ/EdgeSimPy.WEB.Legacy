@@ -1,30 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
 import { View } from "react-native";
 import { Button, Fetched, Panel, Row, Screen, Text } from "@/components/ui";
-import { type Usage, queries } from "@/lib/api";
-import { useUsage } from "@/lib/data";
+import { AskForMore } from "@/components/AskForMore";
+import type { Usage } from "@/lib/api";
+import { useCurrentUser, useUsage } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 
 export default function Account() {
-  const { request, logout } = useSession();
+  const { logout } = useSession();
   const usage = useUsage();
-  const user = useQuery({
-    queryKey: ["currentUser"],
-    queryFn: async () =>
-      (
-        await request<{ currentUser: { name: string; email: string } }>(
-          queries.currentUser
-        )
-      ).currentUser,
-  });
+  const user = useCurrentUser();
   return (
     <Screen narrow title="Account">
       <Fetched query={user} loading="Loading your account">
-        {({ name, email }) => (
+        {({ id, name, email }) => (
           <Panel>
             <Text kind="heading">{name}</Text>
             <Text tone="muted">{email}</Text>
+            <Text kind="small" tone="muted">
+              Account number {id}
+            </Text>
           </Panel>
         )}
       </Fetched>
@@ -45,6 +40,7 @@ export default function Account() {
           </Panel>
         )}
       </Fetched>
+      {user.data && !user.data.isAdmin && <AskForMore what="limits" />}
       <Row>
         <Button icon="log-out" label="Log out" onPress={logout} />
       </Row>

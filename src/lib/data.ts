@@ -4,6 +4,10 @@ import {
   AccountUsage,
   Algorithm,
   ApiError,
+  CurrentUser,
+  Grant,
+  Limits,
+  LimitsInUse,
   RunInfo,
   RunStatus,
   ScenarioInfo,
@@ -139,6 +143,43 @@ export function useUsage() {
       (await request<{ usage: AccountUsage }>(queries.usage)).usage,
   });
 }
+
+export function useCurrentUser() {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["currentUser"],
+    queryFn: async () =>
+      (await request<{ currentUser: CurrentUser }>(queries.currentUser))
+        .currentUser,
+  });
+}
+
+/** Limits and people, for admins */
+export function useAdmin() {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["admin"],
+    queryFn: () =>
+      request<{ limits: LimitsInUse; grants: Grant[] }>(queries.admin),
+  });
+}
+
+function useAdminMutation<T>(mutation: string) {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (variables: T) =>
+      request(mutation, variables as Record<string, unknown>),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export const useChangeLimits = () =>
+  useAdminMutation<{ limits: Limits }>(mutations.changeLimits);
+export const useSaveGrant = () =>
+  useAdminMutation<{ grant: Omit<Grant, "id"> }>(mutations.saveGrant);
+export const useDeleteGrant = () =>
+  useAdminMutation<{ id: string }>(mutations.deleteGrant);
 
 export function useAlgorithms() {
   const { request } = useSession();

@@ -18,7 +18,7 @@ export default function EditScenario() {
               content,
             }}
             saving={save.isPending}
-            saveError={save.error?.message}
+            saveError={save.error}
             onSave={(draft) =>
               save.mutate(
                 { id, ...draft },

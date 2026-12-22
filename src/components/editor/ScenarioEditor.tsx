@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Button, Choice, Field, Notice, Panel, Row, Select, Text } from "../ui";
+import { AskForMore, isAboutLimits } from "../AskForMore";
 import { saveTextFile } from "@/lib/files";
 import { createRandom } from "@/lib/scenario/random";
 import {
@@ -35,7 +36,7 @@ export interface Draft {
 interface ScenarioEditorProps {
   initial: Draft;
   saving: boolean;
-  saveError?: string;
+  saveError?: Error | null;
   onSave: (draft: Draft) => void;
 }
 
@@ -106,7 +107,7 @@ export function ScenarioEditor({
             />
           </View>
         </View>
-        {saveError && <Notice>{saveError}</Notice>}
+        {saveError && <Notice>{saveError.message}</Notice>}
         <Row wrap>
           <Button
             kind="main"
@@ -140,6 +141,7 @@ export function ScenarioEditor({
           </Text>
         )}
       </Panel>
+      {isAboutLimits(saveError) && <AskForMore what="limits" />}
 
       <Choice<Tab>
         options={[
