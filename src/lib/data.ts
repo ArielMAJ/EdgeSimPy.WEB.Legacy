@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   PAGE_SIZE,
+  AccountUsage,
   Algorithm,
+  ApiError,
   RunInfo,
   RunStatus,
   ScenarioInfo,
@@ -17,6 +19,11 @@ import type { Trace } from "./trace";
 const REFRESH_MS = 2000;
 export const isActive = (status: RunStatus) =>
   status === "queued" || status === "running";
+
+/** A run that was just created is about to start. After a while, it never will. */
+const isChanging = ({ status, createdAt }: RunInfo) =>
+  isActive(status) ||
+  (status === "created" && Date.now() - Date.parse(createdAt) < 60_000);
 
 /** Lists come in pages, as the services limit the size of an answer. */
 async function readAll<T>(
@@ -123,6 +130,16 @@ export function useDeleteScenario() {
   });
 }
 
+/** What the account uses, and how much it can */
+export function useUsage() {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["usage"],
+    queryFn: async () =>
+      (await request<{ usage: AccountUsage }>(queries.usage)).usage,
+  });
+}
+
 export function useAlgorithms() {
   const { request } = useSession();
   return useQuery({
@@ -144,7 +161,7 @@ export function useRuns() {
           (await request<{ runs: RunInfo[] }>(queries.runs, { offset })).runs
       ),
     refetchInterval: ({ state }) =>
-      state.data?.some((run) => isActive(run.status)) ? REFRESH_MS : false,
+      state.data?.some(isChanging) ? REFRESH_MS : false,
   });
 }
 
@@ -155,11 +172,7 @@ export function useRun(id: string) {
     queryFn: async () =>
       (await request<{ run: RunInfo }>(queries.run, { id })).run,
     refetchInterval: ({ state }) =>
-      !state.data ||
-      isActive(state.data.status) ||
-      state.data.status === "created"
-        ? REFRESH_MS
-        : false,
+      !state.data || isChanging(state.data) ? REFRESH_MS : false,
   });
 }
 
@@ -195,27 +208,47 @@ export function useStartRuns() {
       stopWhenPlaced: boolean;
     }) => {
       const ids: string[] = [];
-      for (const algorithm of algorithms) {
-        const { createRun } = await request<{ createRun: { id: string } }>(
-          mutations.createRun,
-          { input: { ...settings, algorithm } }
+      try {
+        for (const algorithm of algorithms) {
+          const { createRun } = await request<{ createRun: { id: string } }>(
+            mutations.createRun,
+            { input: { ...settings, algorithm } }
+          );
+          ids.push(createRun.id);
+        }
+      } catch (error) {
+        // Either all or none, so that trying again doesn't leave copies behind
+        await Promise.allSettled(
+          ids.map((id) => request(mutations.deleteRun, { id }))
         );
-        ids.push(createRun.id);
+        throw error;
       }
-      for (const id of ids) {
-        // Where the server only answers at the end, this can take minutes
-        request(mutations.startRun, { id })
-          .catch(() => null)
-          .finally(() => {
-            queryClient.invalidateQueries({ queryKey: ["runs"] });
-            queryClient.invalidateQueries({ queryKey: ["run", id] });
-          });
-      }
+      // Where the server only answers at the end, this can take minutes. What it
+      // refuses at once, such as when a limit was reached, is worth showing.
+      const refused = await Promise.race([
+        Promise.all(
+          ids.map((id) =>
+            request(mutations.startRun, { id }).then(
+              () => null,
+              (error: Error) => error
+            )
+          )
+        ).then((results) => {
+          queryClient.invalidateQueries();
+          return results.find((result) => isRefusal(result)) ?? null;
+        }),
+        new Promise<null>((resolve) => setTimeout(resolve, 2500, null)),
+      ]);
+      if (refused) throw refused;
       return ids;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["runs"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["runs"] }),
   });
 }
+
+const isRefusal = (error: Error | null) =>
+  error instanceof ApiError &&
+  ["LIMIT_REACHED", "TOO_MANY_REQUESTS"].includes(error.code);
 
 export function useStartRun() {
   const { request } = useSession();

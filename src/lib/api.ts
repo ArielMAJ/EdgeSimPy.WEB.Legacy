@@ -106,8 +106,24 @@ export const queries = {
   runs: `query ($offset: Int!) { runs(limit: ${PAGE_SIZE}, offset: $offset) { ${RUN} } }`,
   run: `query ($id: ID!) { run(id: $id) { ${RUN} } }`,
   runFiles: "query ($id: ID!) { run(id: $id) { traceUrl metricsUrl } }",
+  usage: `{ usage { ${["scenarios", "savedRuns", "runsToday", "runsAtOnce"]
+    .map((name) => `${name} { used limit }`)
+    .join(" ")} } }`,
   algorithms: "{ algorithms { id name description } }",
 };
+
+export interface Usage {
+  used: number;
+  /** null for admins, who have no limits */
+  limit: number | null;
+}
+
+export interface AccountUsage {
+  scenarios: Usage;
+  savedRuns: Usage;
+  runsToday: Usage;
+  runsAtOnce: Usage;
+}
 
 export const mutations = {
   login: `mutation ($input: LoginRequestInput!) {
