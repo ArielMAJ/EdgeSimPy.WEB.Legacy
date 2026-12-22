@@ -1,6 +1,7 @@
-node_modules
-dist
-.expo
-.git
-.env*
-!.env.example
+*
+!package.json
+!package-lock.json
+!app.json
+!tsconfig.json
+!assets
+!src
