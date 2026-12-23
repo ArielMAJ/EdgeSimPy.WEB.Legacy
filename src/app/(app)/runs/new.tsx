@@ -22,6 +22,7 @@ import {
 import type { Algorithm, ScenarioInfo } from "@/lib/api";
 import {
   useAlgorithms,
+  useCurrentUser,
   useScenarios,
   useStartRuns,
   useUsage,
@@ -76,6 +77,7 @@ function Form({
   const [showMore, setShowMore] = useState(false);
   const start = useStartRuns();
   const scenario = scenarios.find(({ id }) => id === scenarioId);
+  const unconfirmed = useCurrentUser().data?.isEmailConfirmed === false;
   // Admins have null, and don't use them
   const tooFew = typeof left === "number" && left < chosen.length;
 
@@ -178,12 +180,17 @@ function Form({
       </Panel>
       {start.error && <Notice>{start.error.message}</Notice>}
       <Row wrap style={{ justifyContent: "space-between" }}>
-        <Text tone={tooFew ? "danger" : "muted"} style={{ flexShrink: 1 }}>
-          {typeof left !== "number"
-            ? ""
-            : tooFew
-              ? `You need ${credits(chosen.length)} and have ${left}.`
-              : `Uses ${chosen.length} of your ${credits(left)}.`}
+        <Text
+          tone={tooFew || unconfirmed ? "danger" : "muted"}
+          style={{ flexShrink: 1 }}
+        >
+          {unconfirmed
+            ? "Confirm your email to start."
+            : typeof left !== "number"
+              ? ""
+              : tooFew
+                ? `You need ${credits(chosen.length)} and have ${left}.`
+                : `Uses ${chosen.length} of your ${credits(left)}.`}
         </Text>
         <Button
           kind="main"
@@ -193,7 +200,7 @@ function Form({
               ? `Start ${chosen.length} simulations`
               : "Start simulation"
           }
-          disabled={!chosen.length || tooFew}
+          disabled={!chosen.length || tooFew || unconfirmed}
           busy={start.isPending}
           onPress={submit}
         />

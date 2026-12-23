@@ -1,6 +1,7 @@
 import { Href, Redirect, Slot, router, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ConfirmEmailNotice } from "@/components/ConfirmEmailNotice";
 import { CreditsLeft } from "@/components/Credits";
 import { Icon, IconName, Text } from "@/components/ui";
 import { useCurrentUser } from "@/lib/data";
@@ -56,6 +57,7 @@ export default function AppLayout() {
     <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
       <Navigation wide={wide} />
       <View style={{ flex: 1 }}>
+        <ConfirmEmailNotice />
         <Slot />
       </View>
     </View>
