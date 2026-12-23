@@ -120,7 +120,7 @@ const CREDIT_CHANGE = "id amount reason createdAt";
 export const PAGE_SIZE = 100;
 
 export const queries = {
-  currentUser: "{ currentUser { id name email isAdmin } }",
+  currentUser: "{ currentUser { id name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
   admin: `{ limits { ${LIMITS_IN_USE} } grants { ${GRANT} } }`,
@@ -184,6 +184,8 @@ export interface CurrentUser {
   name: string;
   email: string;
   isAdmin: boolean;
+  /** Needed to run simulations */
+  isEmailConfirmed: boolean;
 }
 
 export interface AccountUsage {
@@ -217,6 +219,12 @@ export const mutations = {
     loginRequest(input: $input) { accessToken expiresAt } }`,
   register: `mutation ($input: RegisterRequestInput!) {
     registerRequest(input: $input) { email } }`,
+  sendEmailConfirmation: "mutation { sendEmailConfirmation }",
+  confirmEmail: "mutation ($token: String!) { confirmEmail(token: $token) }",
+  requestPasswordReset:
+    "mutation ($email: String!) { requestPasswordReset(email: $email) }",
+  resetPassword: `mutation ($token: String!, $password: String!) {
+    resetPassword(token: $token, password: $password) }`,
   createScenario: `mutation ($input: ScenarioInput!) {
     createScenario(input: $input) { scenario { id } uploadUrl } }`,
   replaceScenarioFile: `mutation ($id: ID!) {

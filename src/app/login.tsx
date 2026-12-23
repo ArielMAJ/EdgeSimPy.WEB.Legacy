@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
@@ -126,6 +126,12 @@ export default function Login() {
             busy={busy}
             onPress={submit}
           />
+          {!registering && (
+            <Button
+              label="Forgot your password?"
+              onPress={() => router.push("/forgot-password")}
+            />
+          )}
         </Panel>
         {(full || isAboutLimits(error)) && <AskForMore what="account" />}
       </Screen>
