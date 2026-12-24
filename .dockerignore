@@ -4,5 +4,6 @@
 !app.json
 !tsconfig.json
 !assets
+!public
 !src
 !nginx.conf
