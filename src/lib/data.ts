@@ -232,15 +232,23 @@ export function useCurrentUser() {
   });
 }
 
-/** Whether some people have a feature, for who didn't log in. Off until it is known. */
-export function useIsOnForSome(feature: "emails"): boolean {
+/** How long a page that stays open takes to notice that a feature was changed */
+const NOTICE_FEATURES_MS = 30_000;
+
+/**
+ * Whether some people have a feature, for who didn't log in. Undefined until it is known,
+ * and off when it can't be.
+ */
+export function useSomeHave(feature: "emails"): boolean | undefined {
   const active = useQuery({
     queryKey: ["activeFeatures"],
+    refetchInterval: NOTICE_FEATURES_MS,
     queryFn: async () =>
       (await graphql<{ activeFeatures: string[] }>(queries.activeFeatures))
         .activeFeatures,
   });
-  return !!active.data?.includes(feature);
+  if (active.data) return active.data.includes(feature);
+  return active.isError ? false : undefined;
 }
 
 /** All of them, for admins */

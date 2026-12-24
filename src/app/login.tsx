@@ -11,7 +11,7 @@ import {
 import { Button, Notice, Text } from "@/components/ui";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { graphql, queries } from "@/lib/api";
-import { useIsOnForSome } from "@/lib/data";
+import { useSomeHave } from "@/lib/data";
 import { missingInPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
@@ -27,7 +27,7 @@ export default function Login() {
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const sendsEmails = useIsOnForSome("emails");
+  const sendsEmails = useSomeHave("emails");
   const registering = mode === "register";
   const accepts = useQuery({
     queryKey: ["acceptsAccounts"],
