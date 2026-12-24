@@ -476,6 +476,8 @@ export function NumberField({
 export interface Option<T extends string | number> {
   value: T;
   label: string;
+  /** In lists, before the label */
+  picture?: ReactNode;
 }
 
 /** A few options, all visible: press one, or drag the chosen one. */
@@ -605,6 +607,7 @@ export function Select<T extends string | number>({
           backgroundColor: theme.sunken,
         }}
       >
+        {chosen?.picture}
         <Text
           style={{ flex: 1 }}
           tone={chosen ? "ink" : "muted"}
@@ -634,10 +637,12 @@ export function Select<T extends string | number>({
                 minHeight: height + 4,
                 flexDirection: "row",
                 alignItems: "center",
+                gap: 10,
                 borderBottomWidth: 1,
                 borderColor: theme.line,
               }}
             >
+              {item.picture}
               <Text style={{ flex: 1 }}>{item.label}</Text>
               {item.value === value && <Icon name="check" />}
             </Pressable>
