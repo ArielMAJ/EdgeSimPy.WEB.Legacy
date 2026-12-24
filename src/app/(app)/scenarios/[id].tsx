@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { ScenarioEditor } from "@/components/editor/ScenarioEditor";
-import { Fetched, Screen } from "@/components/ui";
+import { Fetched, Notice, Screen } from "@/components/ui";
 import { useSaveScenario, useScenarioFile } from "@/lib/data";
 
 export default function EditScenario() {
@@ -17,21 +17,31 @@ export default function EditScenario() {
     >
       <Fetched query={scenario} loading={t("scenarios.loadingOne")}>
         {({ info, content }) => (
-          <ScenarioEditor
-            initial={{
-              name: info.name,
-              description: info.description,
-              content,
-            }}
-            saving={save.isPending}
-            saveError={save.error}
-            onSave={(draft) =>
-              save.mutate(
-                { id, ...draft },
-                { onSuccess: () => router.replace("/scenarios") }
-              )
-            }
-          />
+          <>
+            {!info.mine && (
+              <Notice tone="muted">
+                {t("scenarios.notMine", {
+                  name: info.ownerName || t("hub.someone"),
+                })}
+              </Notice>
+            )}
+            <ScenarioEditor
+              initial={{
+                name: info.name,
+                description: info.description,
+                content,
+              }}
+              saving={save.isPending}
+              saveError={save.error}
+              onSave={(draft) =>
+                save.mutate(
+                  // Of someone else, it becomes a new one
+                  { ...(info.mine && { id }), ...draft },
+                  { onSuccess: () => router.replace("/scenarios") }
+                )
+              }
+            />
+          </>
         )}
       </Fetched>
     </Screen>

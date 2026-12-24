@@ -10,7 +10,12 @@ const translate = (
 
 /** The ones with a singular and a plural, which have a suffix in the file */
 type CountedKey =
-  "waitMinutes" | "waitSeconds" | "scenarioLimit" | "runLimit" | "atOnce";
+  | "waitMinutes"
+  | "waitSeconds"
+  | "scenarioLimit"
+  | "algorithmLimit"
+  | "runLimit"
+  | "atOnce";
 
 const counted = (key: CountedKey) => (count: string) =>
   translate(key, { count: Number(count) });
@@ -53,6 +58,7 @@ const MESSAGES: [RegExp, Translation][] = [
   [/^You have no credits left/, "noCredits"],
   [/^You can't take more credits/, "notEnoughCredits"],
   [/^You can save up to (\d+) scenarios/, counted("scenarioLimit")],
+  [/^You can save up to (\d+) algorithms/, counted("algorithmLimit")],
   [/^You can keep up to (\d+) simulations/, counted("runLimit")],
   [/^You can have (\d+) simulations going/, counted("atOnce")],
   [/^The simulator reached its limit for today/, "dayLimit"],
@@ -63,6 +69,21 @@ const MESSAGES: [RegExp, Translation][] = [
   [/^Someone is in the two lists/, "twoLists"],
   [/^The simulator was restarted/, "restarted"],
   [/^The simulator had an internal problem/, "internal"],
+  [/^There is a newer version of this algorithm/, "newerVersion"],
+  [
+    /^(.+) can't run\. Line (\d+): (.+)$/s,
+    (name, line, message) => translate("cantRun", { name, line, message }),
+  ],
+  [
+    /^Line (\d+): (.+)$/s,
+    (line, message) => translate("atLine", { line, message }),
+  ],
+  [/^The simulation took more than .* a loop that never ends/, "endlessLoop"],
+  [/^The algorithm stopped the simulation/, "algorithmStopped"],
+  [/^The results are too big/, "resultsTooBig"],
+  [/^The place where own algorithms run/, "sandboxBusy"],
+  [/^Own algorithms can't run/, "sandboxOff"],
+  [/^Only its owner can/, "onlyOwner"],
   [/^The simulation took more than/, "tooSlow"],
   [/^The simulation stopped unexpectedly/, "stopped"],
   [

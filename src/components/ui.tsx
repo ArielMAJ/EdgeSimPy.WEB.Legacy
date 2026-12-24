@@ -306,13 +306,16 @@ export function Panel({
 
 export function Field({
   label,
+  name = label,
   tip,
   hint,
   error,
   style,
   ...props
 }: TextInputProps & {
-  label: string;
+  label?: string;
+  /** For screen readers, when there is no label */
+  name?: string;
   tip?: TermName | Term;
   hint?: string;
   error?: string;
@@ -322,11 +325,13 @@ export function Field({
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>
-      <Label kind="strong" tip={tip}>
-        {label}
-      </Label>
+      {label && (
+        <Label kind="strong" tip={tip}>
+          {label}
+        </Label>
+      )}
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={name}
         placeholderTextColor={theme.muted}
         {...props}
         onFocus={(event) => {
@@ -483,12 +488,15 @@ export interface Option<T extends string | number> {
 /** A few options, all visible: press one, or drag the chosen one. */
 export function Choice<T extends string | number>({
   label,
+  name = label,
   tip,
   options,
   value,
   onChange,
 }: {
   label?: string;
+  /** For screen readers, when there is no label */
+  name?: string;
   tip?: TermName | Term;
   options: Option<T>[];
   value: T;
@@ -510,7 +518,7 @@ export function Choice<T extends string | number>({
       )}
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel={label}
+        accessibilityLabel={name}
         {...slide.around}
         style={[
           slide.around.style,
@@ -1004,13 +1012,13 @@ export function Empty({
   message,
   children,
 }: {
-  title: string;
+  title?: string;
   message: string;
   children?: ReactNode;
 }) {
   return (
     <Panel style={{ padding: 20, alignItems: "flex-start" }}>
-      <Text kind="heading">{title}</Text>
+      {title && <Text kind="heading">{title}</Text>}
       <Text tone="muted" style={{ maxWidth: 520 }}>
         {message}
       </Text>

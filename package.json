@@ -1,6 +1,6 @@
 {
   "name": "edgesimpy-web",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -13,10 +13,23 @@
     "test": "jest"
   },
   "dependencies": {
+    "@astral-sh/ruff-wasm-web": "^0.17.8",
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/merge": "^6.13.0",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@expo-google-fonts/schibsted-grotesk": "^0.4.0",
     "@expo/metro-runtime": "~58.0.19",
     "@expo/vector-icons": "^15.0.2",
+    "@lezer/highlight": "^1.2.5",
+    "@replit/codemirror-indentation-markers": "^6.5.3",
     "@tanstack/react-query": "^5.108.9",
+    "codemirror": "^6.0.2",
     "country-flag-icons": "^1.6.20",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",

@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { HubBar, NothingHere, Whose, isNew, useHub } from "@/components/Hub";
+import { ShareButton } from "@/components/Share";
 import { Intro } from "@/components/Intro";
 import { CityPicture } from "@/components/CityPicture";
 import { StartHere } from "@/components/StartHere";
@@ -29,7 +31,8 @@ const create = () => router.push("/scenarios/new");
 export default function Scenarios() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const scenarios = useScenarios();
+  const hub = useHub();
+  const scenarios = useScenarios(hub.listed);
   const remove = useDeleteScenario();
   const [removing, setRemoving] = useState<ScenarioInfo | null>(null);
   return (
@@ -47,11 +50,20 @@ export default function Scenarios() {
     >
       <Fetched query={scenarios} loading={t("scenarios.loading")}>
         {(items) =>
-          items.length === 0 ? (
-            <StartHere />
+          items.length === 0 && isNew(hub) ? (
+            <>
+              <StartHere />
+              <HubBar hub={hub} />
+            </>
+          ) : items.length === 0 ? (
+            <>
+              <HubBar hub={hub} />
+              <NothingHere listed={hub.listed} />
+            </>
           ) : (
             <>
               <Intro id="scenarios">{t("scenarios.intro")}</Intro>
+              <HubBar hub={hub} />
               <View
                 style={{
                   flexDirection: wide ? "row" : "column",
@@ -125,6 +137,7 @@ function ScenarioCard({
           <Text kind="small" tone="muted">
             {summarize(scenario)}
           </Text>
+          <Whose of={scenario} />
           {!!scenario.description && (
             <Text kind="small" tone="muted" numberOfLines={2}>
               {scenario.description}
@@ -146,12 +159,20 @@ function ScenarioCard({
             }
           />
         </View>
-        <Button
+        <ShareButton
           iconOnly
-          icon="trash-2"
-          label={t("scenarios.deleteOne", { name: scenario.name })}
-          onPress={onRemove}
+          kind="scenario"
+          item={scenario}
+          name={scenario.name}
         />
+        {scenario.mine && (
+          <Button
+            iconOnly
+            icon="trash-2"
+            label={t("scenarios.deleteOne", { name: scenario.name })}
+            onPress={onRemove}
+          />
+        )}
       </Row>
     </Panel>
   );

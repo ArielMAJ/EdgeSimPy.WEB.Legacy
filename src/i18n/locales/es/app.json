@@ -33,7 +33,9 @@
     "user_one": "{{count}} usuario",
     "user_other": "{{count}} usuarios",
     "service_one": "{{count}} servicio",
-    "service_other": "{{count}} servicios"
+    "service_other": "{{count}} servicios",
+    "algorithm_one": "{{count}} algoritmo",
+    "algorithm_other": "{{count}} algoritmos"
   },
   "nav": {
     "simulations": "Simulaciones",
@@ -43,7 +45,8 @@
     "account": "Cuenta",
     "about": "Acerca de",
     "logOut": "Salir",
-    "newSimulation": "Nueva simulación"
+    "newSimulation": "Nueva simulación",
+    "algorithms": "Algoritmos"
   },
   "preferences": {
     "title": "Idioma y apariencia",
@@ -192,7 +195,10 @@
     "simulateAgain": "Simular de nuevo",
     "delete": "Borrar simulación",
     "deleteThis": "¿Borrar esta simulación?",
-    "deleteText": "Sus resultados se perderán para siempre. El escenario se queda, y el crédito que usó no vuelve."
+    "deleteText": "Sus resultados se perderán para siempre. El escenario se queda, y el crédito que usó no vuelve.",
+    "openCode": "Abrir el código",
+    "openLine": "Abrir la línea {{line}}",
+    "openScenario": "Abrir el escenario"
   },
   "newRun": {
     "loadingAlgorithms": "Cargando los algoritmos",
@@ -207,11 +213,12 @@
     "stopWhenPlaced": "Parar cuando todos los servicios tengan servidor",
     "confirmFirst": "Confirma tu correo para empezar.",
     "tooFew": "Necesitas {{needed}} y tienes {{left}}.",
-    "uses": "Usa {{amount}} de tus {{left}}."
-  },
-  "algorithms": {
-    "smms": "Un agente por servicio busca el servidor más cercano con espacio.",
-    "thea": "Heurística central que pondera retraso, privacidad y energía."
+    "uses": "Usa {{amount}} de tus {{left}}.",
+    "addAlgorithm": "Agregar otro algoritmo o versión",
+    "chooseAlgorithm": "Elegir uno",
+    "removeAlgorithm": "Quitar {{name}}",
+    "versionOf": "Versión de {{name}}",
+    "tooMany": "Puedes ejecutar hasta {{limit}} al mismo tiempo. Quita algunos, y simúlalos después."
   },
   "compare": {
     "title": "Comparar simulaciones",
@@ -241,7 +248,8 @@
     "fileText": "Si ya usas EdgeSimPy, trae uno de sus conjuntos de datos, en JSON.",
     "chooseFile": "Elegir un archivo",
     "orLink": "O su enlace",
-    "openLink": "Abrir enlace"
+    "openLink": "Abrir enlace",
+    "notMine": "Este escenario es de {{name}}. Guardar hace una copia que es tuya."
   },
   "setup": {
     "city": "Ciudad",
@@ -490,7 +498,8 @@
     "isAdmin": "Eres admin, así que no tienes límites ni usas créditos.",
     "savedScenarios": "Escenarios guardados",
     "savedSimulations": "Simulaciones guardadas",
-    "goingNow": "Simulaciones en curso"
+    "goingNow": "Simulaciones en curso",
+    "savedAlgorithms": "Algoritmos guardados"
   },
   "admin": {
     "checking": "Comprobando tu cuenta",
@@ -572,6 +581,116 @@
     },
     "descriptions": {
       "emails": "Envía correos para confirmar cuentas nuevas y para elegir una nueva contraseña. Las personas tienen que confirmar su correo para hacer simulaciones."
+    }
+  },
+  "hub": {
+    "whose": "De quién",
+    "scopes": {
+      "mine": "Míos",
+      "shared": "Conmigo",
+      "public": "Públicos",
+      "everyone": "De todos"
+    },
+    "search": "Buscar por nombre o persona",
+    "empty": {
+      "mine": "Todavía no tienes nada aquí.",
+      "shared": "Lo que compartan con tu correo aparece aquí.",
+      "public": "Nadie ha hecho nada público todavía.",
+      "everyone": "Nadie tiene nada aquí todavía."
+    },
+    "nothingFound": "No se encontró nada con “{{search}}”.",
+    "by": "de {{name}}",
+    "public": "Público",
+    "someone": "alguien"
+  },
+  "share": {
+    "share": "Compartir",
+    "title": "Compartir {{name}}",
+    "who": "Quién puede verlo",
+    "private": "Solo quien yo elija",
+    "public": "Todos aquí",
+    "privateText": "Solo tú y las personas de abajo. Quien entre con uno de estos correos puede verlo y usarlo, pero no cambiarlo.",
+    "publicText": "Todos los que tienen cuenta aquí pueden verlo, usarlo y copiarlo, con tu nombre. Solo tú puedes cambiarlo.",
+    "runText": "Ven los resultados, pero no el código ni el escenario, a menos que también los compartas.",
+    "email": "Correo de la persona",
+    "add": "Agregar",
+    "remove": "Quitar {{email}}",
+    "save": "Guardar",
+    "moderate": "Esto no es tuyo. Como admin, puedes volver a hacerlo privado.",
+    "makePrivate": "Hacerlo privado"
+  },
+  "algorithms": {
+    "hints": {
+      "ignis": "Un agente por servicio busca el servidor más cercano con espacio.",
+      "thea": "Heurística central que pondera retraso, privacidad y energía."
+    },
+    "new": "Nuevo algoritmo",
+    "loading": "Cargando los algoritmos",
+    "loadingOne": "Cargando el algoritmo",
+    "loadingEditor": "Abriendo el editor",
+    "intro": "Escribe tu propio algoritmo y mira cómo le va contra los otros en la misma ciudad. Cada vez que guardas, se conserva una versión nueva, y nada se pierde.",
+    "examples": "Ejemplos",
+    "examplesText": "Vinieron con el sistema. Léelos, o copia uno para empezar el tuyo.",
+    "isExample": "Ejemplo",
+    "version": "Versión {{number}}",
+    "withVersion": "{{name}} v{{version}}",
+    "basedOn": "Basado en {{name}}",
+    "name": "Nombre",
+    "description": "Descripción",
+    "descriptionHint": "Cómo decide, en una frase",
+    "startFrom": "Empezar con",
+    "blank": "Ejemplo pequeño",
+    "file": "Mi archivo",
+    "fileText": "Un archivo Python con una función llamada algorithm.",
+    "chooseFile": "Elegir el archivo",
+    "create": "Crear y abrir el editor",
+    "code": "Código",
+    "history": "Historial",
+    "save": "Guardar versión",
+    "saveTitle": "Guardar versión {{number}}",
+    "note": "Qué cambió",
+    "noteHint": "Opcional. Ayuda a encontrar esta versión después.",
+    "saveAndSimulate": "Guardar y simular",
+    "simulate": "Simular",
+    "format": "Dar formato",
+    "cantFormat": "Corrige los errores antes de dar formato.",
+    "copy": "Hacer una copia",
+    "copyName": "Copia de {{name}}",
+    "copyToChange": "Puedes leerlo aquí. Para cambiarlo, haz una copia.",
+    "edit": "Nombre y descripción",
+    "delete": "Eliminar algoritmo",
+    "deleteThis": "¿Eliminar {{name}}?",
+    "deleteText": "Se eliminan todas sus versiones. Las simulaciones hechas con él se quedan, pero ya no abren su código.",
+    "saved": "Guardado",
+    "notSaved": "Aún sin guardar",
+    "draft": "Estos son tus cambios de antes, que aún no se guardaron.",
+    "discard": "Descartarlos",
+    "oldVersion": "Esta es la versión {{number}}. La última es la {{last}}.",
+    "openLast": "Abrir la última",
+    "restore": "Recuperar esta versión",
+    "restored": "Versión {{number}} de nuevo",
+    "openVersion": "Abrir esta versión",
+    "compareWith": "Comparar con",
+    "versions": "Versiones",
+    "first": "La primera versión",
+    "inline": "En una columna",
+    "split": "Lado a lado",
+    "changes": "Líneas: +{{added}} −{{removed}}",
+    "noChanges": "Estas dos son iguales.",
+    "unchangedLines": "$ líneas que no cambiaron",
+    "problems": "Problemas",
+    "noProblems": "Ningún problema",
+    "problem_one": "{{count}} problema",
+    "problem_other": "{{count}} problemas",
+    "goToLine": "Ir a la línea {{line}}",
+    "position": "Línea {{line}}, columna {{column}}",
+    "shortcuts": "Ctrl+S guarda, Ctrl+Enter simula, Shift+Alt+F da formato, Ctrl+Espacio completa, Ctrl+F busca",
+    "rules": {
+      "import": "El módulo {{name}} no se puede usar aquí. Prueba math, random, numpy o networkx.",
+      "name": "{{name}} no se puede usar aquí, porque sale de la simulación.",
+      "async": "El código asíncrono no se puede usar aquí.",
+      "entry": "Necesita una función “def algorithm(parameters):”, que se ejecuta en cada paso.",
+      "tooLong": "El código es demasiado largo. Puede tener hasta 100 mil caracteres."
     }
   }
 }

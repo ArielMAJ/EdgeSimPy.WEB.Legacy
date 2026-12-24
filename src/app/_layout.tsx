@@ -12,12 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { SessionProvider } from "@/lib/session";
-import {
-  paintBrowser,
-  themePreference,
-  useMode,
-  useTheme,
-} from "@/lib/theme";
+import { paintBrowser, themePreference, useMode, useTheme } from "@/lib/theme";
 
 /** Trying again only helps when the problem can go away by itself. */
 const shouldRetry = (attempts: number, error: Error) =>

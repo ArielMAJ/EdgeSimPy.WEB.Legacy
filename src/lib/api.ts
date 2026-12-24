@@ -55,7 +55,27 @@ export async function graphql<T>(
 
 // Types
 
-export interface ScenarioInfo {
+/** Whose things a list has */
+export type Scope = "mine" | "shared" | "public" | "available" | "everyone";
+export type Visibility = "private" | "public";
+/** What can be shared */
+export type Shareable = "algorithm" | "scenario" | "run";
+
+export interface Shared {
+  /** Only its owner can change it */
+  mine: boolean;
+  ownerName: string;
+  /** Only for admins */
+  ownerEmail: string | null;
+  visibility: Visibility;
+}
+
+export interface Sharing {
+  visibility: Visibility;
+  emails: string[];
+}
+
+export interface ScenarioInfo extends Shared {
   id: string;
   name: string;
   description: string;
@@ -84,11 +104,17 @@ export interface RunSummary {
   seconds: number;
 }
 
-export interface RunInfo {
+export interface RunInfo extends Shared {
   id: string;
   scenarioId: string;
   scenarioName: string;
+  /** An example, by its id, or `custom` */
   algorithm: string;
+  /** To open it. It may have been deleted, or be private */
+  algorithmId: string;
+  /** null for examples */
+  algorithmName: string | null;
+  algorithmVersion: number;
   maxSteps: number;
   seed: number;
   status: RunStatus;
@@ -97,16 +123,46 @@ export interface RunInfo {
   summary: RunSummary | null;
 }
 
-export interface Algorithm {
+export interface Algorithm extends Shared {
   id: string;
   name: string;
   description: string;
+  /** It came with the system, so nobody changes it */
+  isExample: boolean;
+  latestVersion: number;
+  basedOn: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 
-const SCENARIO = "id name description ready counts { type count } updatedAt";
+export interface AlgorithmVersion {
+  number: number;
+  note: string;
+  createdAt: string | null;
+}
+
+export interface AlgorithmCode extends AlgorithmVersion {
+  code: string;
+}
+
+/** What stops some code from running in the simulator */
+export interface CodeProblem {
+  code: string;
+  message: string;
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+  name: string | null;
+}
+
+const SHARED = "mine ownerName ownerEmail visibility";
+const SCENARIO = `id name description ready counts { type count } updatedAt ${SHARED}`;
 const SUMMARY =
   "steps servers services users placedServices requests answeredRequests lateRequests waitingRequests onTimeRate averageDelay moves averagePower seconds";
-const RUN = `id scenarioId scenarioName algorithm maxSteps seed status error createdAt summary { ${SUMMARY} }`;
+const ALGORITHM = `id name description isExample latestVersion basedOn createdAt updatedAt ${SHARED}`;
+const VERSION = "number note createdAt";
+const RUN = `id scenarioId scenarioName algorithm algorithmId algorithmName algorithmVersion ${SHARED} maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
 const LIMITS =
   "maxAccounts maxScenarios maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
@@ -121,6 +177,9 @@ const CREDIT_CHANGE = "id amount reason createdAt";
 /** The most the services give at once */
 export const PAGE_SIZE = 100;
 
+const LIST = "$offset: Int!, $scope: Scope!, $search: String!";
+const LISTED = `limit: ${PAGE_SIZE}, offset: $offset, scope: $scope, search: $search`;
+
 export const queries = {
   currentUser: "{ currentUser { name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
@@ -129,18 +188,32 @@ export const queries = {
   features: `{ features { ${FEATURE} } }`,
   featureChanges: `query ($key: ID!) { featureChanges(key: $key) { ${FEATURE} } }`,
   admin: `{ limits { ${LIMITS_IN_USE} } grants { ${GRANT} } }`,
-  scenarios: `query ($offset: Int!) { scenarios(limit: ${PAGE_SIZE}, offset: $offset) { ${SCENARIO} } }`,
+  scenarios: `query (${LIST}) { scenarios(${LISTED}) { ${SCENARIO} } }`,
   scenario: `query ($id: ID!) { scenario(id: $id) { ${SCENARIO} downloadUrl } }`,
-  runs: `query ($offset: Int!) { runs(limit: ${PAGE_SIZE}, offset: $offset) { ${RUN} } }`,
+  runs: `query (${LIST}) { runs(${LISTED}) { ${RUN} } }`,
   run: `query ($id: ID!) { run(id: $id) { ${RUN} } }`,
   runFiles: "query ($id: ID!) { run(id: $id) { traceUrl metricsUrl } }",
-  usage: `{ usage { credits ${["scenarios", "savedRuns", "runsAtOnce"]
+  usage: `{ usage { credits ${[
+    "scenarios",
+    "algorithms",
+    "savedRuns",
+    "runsAtOnce",
+  ]
     .map((name) => `${name} { used limit }`)
     .join(" ")} } }`,
   creditHistory: `{ creditHistory { ${CREDIT_CHANGE} } }`,
   people: `query ($search: String!, $offset: Int!) { people(search: $search, offset: $offset) { ${PERSON} } }`,
   creditHistoryOf: `query ($personId: ID!) { creditHistory: creditHistoryOf(personId: $personId) { ${CREDIT_CHANGE} } }`,
-  algorithms: "{ algorithms { id name description } }",
+  /** The examples */
+  algorithms: `{ algorithms { ${ALGORITHM} } }`,
+  savedAlgorithms: `query (${LIST}) { savedAlgorithms(${LISTED}) { ${ALGORITHM} } }`,
+  algorithm: `query ($id: ID!) { algorithm(id: $id) { ${ALGORITHM} } }`,
+  algorithmVersions: `query ($id: ID!) { algorithmVersions(id: $id) { ${VERSION} } }`,
+  algorithmCode: `query ($id: ID!, $version: Int!) { algorithmCode(id: $id, version: $version) { ${VERSION} code } }`,
+  checkAlgorithm:
+    "query ($code: String!) { checkAlgorithm(code: $code) { code message line column endLine endColumn name } }",
+  sharing:
+    "query ($kind: Shareable!, $id: ID!) { sharing(kind: $kind, id: $id) { visibility emails } }",
 };
 
 export interface Usage {
@@ -219,6 +292,7 @@ export interface CurrentUser {
 
 export interface AccountUsage {
   scenarios: Usage;
+  algorithms: Usage;
   savedRuns: Usage;
   runsAtOnce: Usage;
   /** What is left. null for admins, who don't use them */
@@ -263,6 +337,15 @@ export const mutations = {
   updateScenario: `mutation ($id: ID!, $input: ScenarioInput!) {
     updateScenario(id: $id, input: $input) { id } }`,
   deleteScenario: "mutation ($id: ID!) { deleteScenario(id: $id) }",
+  createAlgorithm: `mutation ($input: NewAlgorithmInput!) {
+    createAlgorithm(input: $input) { ${ALGORITHM} } }`,
+  saveAlgorithmVersion: `mutation ($id: ID!, $input: VersionInput!) {
+    saveAlgorithmVersion(id: $id, input: $input) { ${ALGORITHM} } }`,
+  updateAlgorithm: `mutation ($id: ID!, $input: AlgorithmInput!) {
+    updateAlgorithm(id: $id, input: $input) { ${ALGORITHM} } }`,
+  deleteAlgorithm: "mutation ($id: ID!) { deleteAlgorithm(id: $id) }",
+  share: `mutation ($kind: Shareable!, $id: ID!, $input: SharingInput!) {
+    share(kind: $kind, id: $id, input: $input) { visibility emails } }`,
   createRun: "mutation ($input: RunInput!) { createRun(input: $input) { id } }",
   startRun: "mutation ($id: ID!) { startRun(id: $id) { id } }",
   changeLimits: `mutation ($limits: LimitsInput!) {

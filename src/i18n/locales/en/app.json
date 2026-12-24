@@ -33,7 +33,9 @@
     "user_one": "{{count}} user",
     "user_other": "{{count}} users",
     "service_one": "{{count}} service",
-    "service_other": "{{count}} services"
+    "service_other": "{{count}} services",
+    "algorithm_one": "{{count}} algorithm",
+    "algorithm_other": "{{count}} algorithms"
   },
   "nav": {
     "simulations": "Simulations",
@@ -43,7 +45,8 @@
     "account": "Account",
     "about": "About",
     "logOut": "Log out",
-    "newSimulation": "New simulation"
+    "newSimulation": "New simulation",
+    "algorithms": "Algorithms"
   },
   "preferences": {
     "title": "Language and appearance",
@@ -192,7 +195,10 @@
     "simulateAgain": "Simulate again",
     "delete": "Delete simulation",
     "deleteThis": "Delete this simulation?",
-    "deleteText": "Its results will be gone for good. The scenario stays, and the credit it used doesn't come back."
+    "deleteText": "Its results will be gone for good. The scenario stays, and the credit it used doesn't come back.",
+    "openCode": "Open the code",
+    "openLine": "Open line {{line}}",
+    "openScenario": "Open the scenario"
   },
   "newRun": {
     "loadingAlgorithms": "Loading the algorithms",
@@ -207,11 +213,12 @@
     "stopWhenPlaced": "Stop when every service has a server",
     "confirmFirst": "Confirm your email to start.",
     "tooFew": "You need {{needed}} and have {{left}}.",
-    "uses": "Uses {{amount}} of your {{left}}."
-  },
-  "algorithms": {
-    "smms": "One agent per service looks for the closest server with room.",
-    "thea": "Central heuristic that weighs delay, privacy and power."
+    "uses": "Uses {{amount}} of your {{left}}.",
+    "addAlgorithm": "Add another algorithm or version",
+    "chooseAlgorithm": "Choose one",
+    "removeAlgorithm": "Remove {{name}}",
+    "versionOf": "Version of {{name}}",
+    "tooMany": "You can run up to {{limit}} at the same time. Remove some, and simulate them later."
   },
   "compare": {
     "title": "Compare simulations",
@@ -241,7 +248,8 @@
     "fileText": "If you already use EdgeSimPy, bring one of its datasets, in JSON.",
     "chooseFile": "Choose a file",
     "orLink": "Or its link",
-    "openLink": "Open link"
+    "openLink": "Open link",
+    "notMine": "This scenario is by {{name}}. Saving makes a copy that is yours."
   },
   "setup": {
     "city": "City",
@@ -490,7 +498,8 @@
     "isAdmin": "You are an admin, so you have no limits and don't use credits.",
     "savedScenarios": "Saved scenarios",
     "savedSimulations": "Saved simulations",
-    "goingNow": "Simulations going now"
+    "goingNow": "Simulations going now",
+    "savedAlgorithms": "Saved algorithms"
   },
   "admin": {
     "checking": "Checking your account",
@@ -572,6 +581,116 @@
     },
     "descriptions": {
       "emails": "Sends emails to confirm new accounts and to choose a new password. People have to confirm their email to run simulations."
+    }
+  },
+  "hub": {
+    "whose": "Whose",
+    "scopes": {
+      "mine": "Mine",
+      "shared": "Shared with me",
+      "public": "Public",
+      "everyone": "Everyone's"
+    },
+    "search": "Search by name or person",
+    "empty": {
+      "mine": "You have nothing here yet.",
+      "shared": "What people share with your email appears here.",
+      "public": "Nobody made anything public yet.",
+      "everyone": "Nobody has anything here yet."
+    },
+    "nothingFound": "Nothing was found with “{{search}}”.",
+    "by": "by {{name}}",
+    "public": "Public",
+    "someone": "someone"
+  },
+  "share": {
+    "share": "Share",
+    "title": "Share {{name}}",
+    "who": "Who can see it",
+    "private": "Only who I choose",
+    "public": "Everyone here",
+    "privateText": "Only you and the people below. Whoever logs in with one of these emails can see it and use it, but not change it.",
+    "publicText": "Everyone with an account here can see it, use it and copy it, with your name on it. Only you can change it.",
+    "runText": "They see the results, but not the code or the scenario, unless you share those too.",
+    "email": "Email of the person",
+    "add": "Add",
+    "remove": "Remove {{email}}",
+    "save": "Save",
+    "moderate": "This is not yours. As an admin, you can make it private again.",
+    "makePrivate": "Make it private"
+  },
+  "algorithms": {
+    "hints": {
+      "ignis": "One agent per service looks for the closest server with room.",
+      "thea": "Central heuristic that weighs delay, privacy and power."
+    },
+    "new": "New algorithm",
+    "loading": "Loading the algorithms",
+    "loadingOne": "Loading the algorithm",
+    "loadingEditor": "Opening the editor",
+    "intro": "Write your own algorithm and see how it does against the others in the same city. Each time you save, a new version is kept, and nothing is lost.",
+    "examples": "Examples",
+    "examplesText": "They came with the system. Read them, or copy one to start yours.",
+    "isExample": "Example",
+    "version": "Version {{number}}",
+    "withVersion": "{{name}} v{{version}}",
+    "basedOn": "Based on {{name}}",
+    "name": "Name",
+    "description": "Description",
+    "descriptionHint": "How it decides, in a sentence",
+    "startFrom": "Start from",
+    "blank": "Small example",
+    "file": "My file",
+    "fileText": "A Python file with a function called algorithm.",
+    "chooseFile": "Choose the file",
+    "create": "Create and open the editor",
+    "code": "Code",
+    "history": "History",
+    "save": "Save version",
+    "saveTitle": "Save version {{number}}",
+    "note": "What changed",
+    "noteHint": "Optional. It helps to find this version later.",
+    "saveAndSimulate": "Save and simulate",
+    "simulate": "Simulate",
+    "format": "Format",
+    "cantFormat": "Fix the errors before formatting.",
+    "copy": "Make a copy",
+    "copyName": "Copy of {{name}}",
+    "copyToChange": "You can read it here. To change it, make a copy.",
+    "edit": "Name and description",
+    "delete": "Delete algorithm",
+    "deleteThis": "Delete {{name}}?",
+    "deleteText": "All its versions are deleted. The simulations made with it stay, but can't open its code any more.",
+    "saved": "Saved",
+    "notSaved": "Not saved yet",
+    "draft": "These are your changes from before, which weren't saved yet.",
+    "discard": "Discard them",
+    "oldVersion": "This is version {{number}}. The last one is {{last}}.",
+    "openLast": "Open the last one",
+    "restore": "Bring this version back",
+    "restored": "Version {{number}} again",
+    "openVersion": "Open this version",
+    "compareWith": "Compare with",
+    "versions": "Versions",
+    "first": "The first version",
+    "inline": "Inline",
+    "split": "Side by side",
+    "changes": "Lines: +{{added}} −{{removed}}",
+    "noChanges": "These two are the same.",
+    "unchangedLines": "$ lines that didn't change",
+    "problems": "Problems",
+    "noProblems": "No problems",
+    "problem_one": "{{count}} problem",
+    "problem_other": "{{count}} problems",
+    "goToLine": "Go to line {{line}}",
+    "position": "Line {{line}}, column {{column}}",
+    "shortcuts": "Ctrl+S saves, Ctrl+Enter simulates, Shift+Alt+F formats, Ctrl+Space completes, Ctrl+F searches",
+    "rules": {
+      "import": "The module {{name}} can't be used here. Try math, random, numpy or networkx.",
+      "name": "{{name}} can't be used here, as it reaches outside of the simulation.",
+      "async": "Asynchronous code can't be used here.",
+      "entry": "It needs a function “def algorithm(parameters):”, which runs in every step.",
+      "tooLong": "The code is too long. It can have up to 100 thousand characters."
     }
   }
 }
