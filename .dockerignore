@@ -6,5 +6,7 @@
 !tsconfig.json
 !assets
 !public
+!scripts
 !src
 !nginx.conf
+!protection.conf
