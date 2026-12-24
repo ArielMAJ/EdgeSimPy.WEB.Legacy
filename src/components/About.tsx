@@ -1,43 +1,48 @@
+import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 import { APP_NAME, AUTHOR, SIMULATOR } from "@/lib/about";
 import { Button, IconName, Row, Text } from "./ui";
 
 /** Who made this app, and the simulator it uses. */
 export function AboutThisApp() {
+  const { t } = useTranslation();
   return (
     <View style={{ gap: 12 }}>
-      <Text>
-        {APP_NAME} is a place to design cities, simulate them and watch where
-        their services run, without writing code. It was made by {AUTHOR.name}.
-      </Text>
+      <Text>{t("about.app", { app: APP_NAME, author: AUTHOR.name })}</Text>
       <Row wrap>
-        <Open icon="user" label="Portfolio" url={AUTHOR.portfolio} />
+        <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
         <Open icon="github" label="GitHub" url={AUTHOR.github} />
         <Open icon="linkedin" label="LinkedIn" url={AUTHOR.linkedin} />
-        <Open icon="code" label="Code of this app" url={AUTHOR.code} />
+        <Open icon="code" label={t("about.code")} url={AUTHOR.code} />
       </Row>
     </View>
   );
 }
 
 export function AboutTheSimulator() {
+  const { t } = useTranslation();
   return (
     <View style={{ gap: 12 }}>
       <Text>
-        The simulations run on EdgeSimPy, an open source simulator created by{" "}
-        {SIMULATOR.authors}. {APP_NAME} is an independent project, which they
-        didn&apos;t make and don&apos;t endorse.
+        {t("about.simulatorText", {
+          app: APP_NAME,
+          authors: t("about.authors"),
+        })}
       </Text>
       <View style={{ gap: 2 }}>
         <Text kind="strong">{SIMULATOR.paperTitle}</Text>
         <Text tone="muted">
-          {SIMULATOR.authors}. {SIMULATOR.publishedIn}.
+          {t("about.authors")}. {SIMULATOR.publishedIn}.
         </Text>
       </View>
-      <Text>If you use these results in your research, cite their paper.</Text>
+      <Text>{t("about.cite")}</Text>
       <Row wrap>
-        <Open icon="file-text" label="Read the paper" url={SIMULATOR.paper} />
-        <Open icon="github" label="EdgeSimPy on GitHub" url={SIMULATOR.code} />
+        <Open icon="file-text" label={t("about.paper")} url={SIMULATOR.paper} />
+        <Open
+          icon="github"
+          label={t("about.simulatorCode")}
+          url={SIMULATOR.code}
+        />
       </Row>
     </View>
   );

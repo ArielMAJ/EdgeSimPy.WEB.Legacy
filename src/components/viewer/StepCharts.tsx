@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { memo, useState } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import type { TermName } from "@/lib/glossary";
 import { Label, Panel, Row, Text } from "../ui";
+import { number } from "@/lib/format";
 import { font, useTheme } from "@/lib/theme";
 import type { Frame, Trace } from "@/lib/trace";
 
@@ -17,7 +20,9 @@ interface ChartsProps {
 }
 
 const round = (value: number | null, unit: string) =>
-  value === null ? "no answers" : `${Math.round(value * 10) / 10}${unit}`;
+  value === null
+    ? i18n.t("viewer.noAnswers")
+    : `${number(Math.round(value * 10) / 10)}${unit}`;
 
 /** How each thing changed along the simulation, one below the other. */
 export function StepCharts({
@@ -26,6 +31,7 @@ export function StepCharts({
   onStep,
   height,
 }: ChartsProps & { height: number }) {
+  const { t } = useTranslation();
   const { stats } = trace.frames[index];
   const shared = {
     frames: trace.frames,
@@ -38,9 +44,13 @@ export function StepCharts({
     <Panel style={{ gap: 6 }}>
       <Chart
         {...shared}
-        title="Requests"
+        title={t("runs.heads.requests")}
         tip="request"
-        now={`${stats.answered - stats.late} on time, ${stats.late} late, ${stats.waiting} waiting`}
+        now={t("viewer.requestsNow", {
+          onTime: stats.answered - stats.late,
+          late: stats.late,
+          waiting: stats.waiting,
+        })}
         highest={Math.max(
           1,
           ...trace.frames.map((f) => f.stats.answered + f.stats.waiting)
@@ -49,7 +59,7 @@ export function StepCharts({
       />
       <Chart
         {...shared}
-        title="Average delay"
+        title={t("runs.averageDelay")}
         tip="delay"
         now={round(stats.averageDelay, " ms")}
         value={(frame) => frame.stats.averageDelay}
@@ -57,7 +67,7 @@ export function StepCharts({
       />
       <Chart
         {...shared}
-        title="CPU in use at the edge"
+        title={t("viewer.cpuUse")}
         tip="cpuUse"
         now={round(stats.edgeCpuUse * 100, "%")}
         value={(frame) => frame.stats.edgeCpuUse * 100}
@@ -93,6 +103,7 @@ function Chart({
   value,
   highest,
 }: ChartProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const top = niceCeiling(
@@ -110,7 +121,7 @@ function Chart({
         </Text>
       </Row>
       <Pressable
-        accessibilityLabel={`${title}: ${now}. Tap to go to a step.`}
+        accessibilityLabel={t("viewer.chartLabel", { title, now })}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         onPress={(event) =>
           onStep(Math.floor((event.nativeEvent.locationX - LEFT) / step))
@@ -185,7 +196,7 @@ const Marks = memo(
             fill={theme.muted}
             textAnchor="end"
           >
-            {`${tick}${tick ? unit.trim() : ""}`}
+            {`${number(tick)}${tick ? unit.trim() : ""}`}
           </SvgText>
         ))}
         {value ? (

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -26,28 +27,31 @@ const MAX_PICTURES = 12;
 const create = () => router.push("/scenarios/new");
 
 export default function Scenarios() {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const scenarios = useScenarios();
   const remove = useDeleteScenario();
   const [removing, setRemoving] = useState<ScenarioInfo | null>(null);
   return (
     <Screen
-      title="Scenarios"
+      title={t("nav.scenarios")}
       tip="scenario"
       actions={
-        <Button kind="main" icon="plus" label="New scenario" onPress={create} />
+        <Button
+          kind="main"
+          icon="plus"
+          label={t("scenarios.new")}
+          onPress={create}
+        />
       }
     >
-      <Fetched query={scenarios} loading="Loading your scenarios">
+      <Fetched query={scenarios} loading={t("scenarios.loading")}>
         {(items) =>
           items.length === 0 ? (
             <StartHere />
           ) : (
             <>
-              <Intro id="scenarios">
-                Each scenario is a city to test algorithms on. Open one to
-                change it, or simulate it.
-              </Intro>
+              <Intro id="scenarios">{t("scenarios.intro")}</Intro>
               <View
                 style={{
                   flexDirection: wide ? "row" : "column",
@@ -71,12 +75,9 @@ export default function Scenarios() {
       </Fetched>
       <View>
         <ConfirmSheet
-          title={`Delete ${removing?.name ?? "scenario"}?`}
-          message={
-            remove.error?.message ??
-            "It will be gone for good. Simulations you already made with it stay."
-          }
-          action="Delete scenario"
+          title={t("scenarios.deleteThis", { name: removing?.name })}
+          message={remove.error?.message ?? t("scenarios.deleteText")}
+          action={t("scenarios.delete")}
           open={!!removing}
           busy={remove.isPending}
           onClose={() => setRemoving(null)}
@@ -98,6 +99,7 @@ function ScenarioCard({
   drawn: boolean;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const picture = useScenarioPicture(
     drawn && scenario.ready ? scenario : undefined
@@ -134,7 +136,7 @@ function ScenarioCard({
         <View style={{ flex: 1 }}>
           <Button
             icon="play"
-            label="Simulate"
+            label={t("scenarios.simulate")}
             disabled={!scenario.ready}
             onPress={() =>
               router.push({
@@ -147,7 +149,7 @@ function ScenarioCard({
         <Button
           iconOnly
           icon="trash-2"
-          label={`Delete ${scenario.name}`}
+          label={t("scenarios.deleteOne", { name: scenario.name })}
           onPress={onRemove}
         />
       </Row>

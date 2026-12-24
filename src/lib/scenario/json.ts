@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { type Item, type Scenario, isReference } from "./types";
 
 /**
@@ -12,11 +13,11 @@ export function parseScenario(text: string): Scenario {
     try {
       data = JSON.parse(quoteInfinity(text));
     } catch {
-      throw new Error("This file is not valid JSON.");
+      throw new Error(i18n.t("files.notJson"));
     }
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    throw new Error("A scenario must be an object with lists of items.");
+    throw new Error(i18n.t("files.notObject"));
   }
   const scenario: Scenario = {};
   for (const [type, items] of Object.entries(data)) {
@@ -25,9 +26,7 @@ export function parseScenario(text: string): Scenario {
       !Array.isArray(items) ||
       items.some((item) => typeof item?.attributes?.id !== "number")
     ) {
-      throw new Error(
-        `"${type}" is not a list of EdgeSimPy items with an id each.`
-      );
+      throw new Error(i18n.t("files.notList", { type }));
     }
     scenario[type] = items.map((item) => ({
       ...item,
@@ -48,37 +47,41 @@ const isPoint = (value: unknown) =>
 const isObject = (value: unknown) =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
+type Shape = "point" | "points" | "object" | "references";
+
+const mustBe = (field: string, shape: Shape): string =>
+  i18n.t("files.mustBe", { field, what: i18n.t(`files.shapes.${shape}`) });
+
 /** Fields the app reads, and what they must be when they are there. */
-const SHAPES: [string, (value: unknown) => boolean, string][] = [
-  ["attributes.coordinates", isPoint, "two numbers"],
+const SHAPES: [string, (value: unknown) => boolean, Shape][] = [
+  ["attributes.coordinates", isPoint, "point"],
   [
     "attributes.coordinates_trace",
     (value) => Array.isArray(value) && value.every(isPoint),
-    "a list of places, each with two numbers",
+    "points",
   ],
-  ["attributes.delay_slas", isObject, "an object"],
-  ["attributes.making_requests", isObject, "an object"],
-  ["relationships.access_patterns", isObject, "an object"],
+  ["attributes.delay_slas", isObject, "object"],
+  ["attributes.making_requests", isObject, "object"],
+  ["relationships.access_patterns", isObject, "object"],
   ...["applications", "services", "users", "nodes", "edge_servers"].map(
-    (name): [string, (value: unknown) => boolean, string] => [
+    (name): [string, (value: unknown) => boolean, Shape] => [
       `relationships.${name}`,
       (value) => Array.isArray(value) && value.every(isReference),
-      "a list of items, each with class and id",
+      "references",
     ]
   ),
 ];
 
 /** Says what is wrong with an item that would break the app, or null. */
 export function wrongShape(type: string, item: Item): string | null {
-  if (!isObject(item.relationships))
-    return '"relationships" must be an object.';
-  for (const [path, isRight, description] of SHAPES) {
+  if (!isObject(item.relationships)) return mustBe("relationships", "object");
+  for (const [path, isRight, shape] of SHAPES) {
     const [group, field] = path.split(".") as ["attributes", string];
     const value = item[group][field];
     const optional =
       value === undefined || (value === null && !NEEDED.has(type));
     if (!optional && !isRight(value)) {
-      return `"${field}" must be ${description}.`;
+      return mustBe(field, shape);
     }
   }
   return null;

@@ -1,3 +1,6 @@
+import i18n from "@/i18n";
+import { translateServer } from "@/i18n/server-messages";
+
 export const BFF_URL = (
   process.env.EXPO_PUBLIC_BFF_URL ?? "http://localhost:5001"
 ).replace(/\/$/, "");
@@ -39,16 +42,13 @@ export async function graphql<T>(
       body: JSON.stringify({ query, variables }),
     });
   } catch {
-    throw new ApiError(
-      "The server can't be reached. Check your connection.",
-      "OFFLINE"
-    );
+    throw new ApiError(i18n.t("errors:offline"), "OFFLINE");
   }
   const result = await response.json().catch(() => null);
   const error = result?.errors?.[0];
-  if (error) throw new ApiError(error.message, error.code);
+  if (error) throw new ApiError(translateServer(error.message), error.code);
   if (!result?.data) {
-    throw new ApiError("The server gave an unexpected answer.", "BAD_ANSWER");
+    throw new ApiError(i18n.t("errors:badAnswer"), "BAD_ANSWER");
   }
   return result.data;
 }

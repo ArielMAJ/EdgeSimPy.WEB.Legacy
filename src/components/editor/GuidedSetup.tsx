@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { Button, Choice, Label, NumberField, Panel, Row, Toggle } from "../ui";
@@ -16,6 +17,7 @@ export function GuidedSetup({
 }: {
   onReady: (scenario: Scenario) => void;
 }) {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const scenario = useMemo(() => buildScenario(settings), [settings]);
@@ -30,40 +32,40 @@ export function GuidedSetup({
       <View style={{ width: wide ? 340 : undefined, gap: 12 }}>
         <Panel>
           <Label kind="heading" tip="place">
-            City
+            {t("setup.city")}
           </Label>
           <NumberField
-            label="Places across"
+            label={t("setup.across")}
             value={settings.columns}
             onChange={set("columns")}
             min={1}
             max={10}
           />
           <NumberField
-            label="Places down"
+            label={t("setup.down")}
             value={settings.rows}
             onChange={set("rows")}
             min={1}
             max={10}
           />
           <NumberField
-            label="Servers"
+            label={t("setup.servers")}
             tip="server"
-            hint={`Up to ${places}, one in each place`}
+            hint={t("setup.upTo", { places })}
             value={Math.min(settings.servers, places)}
             onChange={set("servers")}
             min={1}
             max={places}
           />
           <Toggle
-            label="Has a cloud"
+            label={t("setup.hasCloud")}
             tip="cloud"
             value={settings.cloud}
             onChange={set("cloud")}
           />
           {settings.cloud && (
             <NumberField
-              label="Delay to the cloud (ms)"
+              label={t("setup.cloudDelay")}
               tip="delay"
               value={settings.cloudDelay}
               onChange={set("cloudDelay")}
@@ -75,31 +77,31 @@ export function GuidedSetup({
         </Panel>
         <Panel>
           <Label kind="heading" tip="user">
-            Users
+            {t("setup.users")}
           </Label>
           <NumberField
-            label="Users"
+            label={t("setup.users")}
             tip="service"
-            hint="Each one with their own service"
+            hint={t("setup.ownService")}
             value={settings.users}
             onChange={set("users")}
             min={1}
             max={300}
           />
           <Choice
-            label="How many walk around"
+            label={t("setup.walking")}
             tip="walking"
             value={settings.walking}
             onChange={set("walking")}
             options={[
-              { value: 0, label: "None" },
-              { value: 0.5, label: "Half" },
-              { value: 1, label: "All" },
+              { value: 0, label: t("setup.nobody") },
+              { value: 0.5, label: t("setup.half") },
+              { value: 1, label: t("setup.all") },
             ]}
           />
           {settings.walking > 0 && (
             <NumberField
-              label="Steps they rest in each place"
+              label={t("setup.pause")}
               tip="pause"
               value={settings.pause}
               onChange={set("pause")}
@@ -108,28 +110,28 @@ export function GuidedSetup({
             />
           )}
           <Choice
-            label="Size of their services"
+            label={t("setup.serviceSize")}
             tip="serviceSize"
             value={settings.serviceSize}
             onChange={set("serviceSize")}
             options={[
-              { value: "light", label: "Light" },
-              { value: "mixed", label: "Mixed" },
-              { value: "heavy", label: "Heavy" },
+              { value: "light", label: t("setup.light") },
+              { value: "mixed", label: t("setup.mixed") },
+              { value: "heavy", label: t("setup.heavy") },
             ]}
           />
           <Choice
-            label="Delay they accept"
+            label={t("setup.tolerance")}
             tip={{
-              title: "Delay they accept",
-              text: "Answers slower than this count as late. Low is 30 to 45 ms, which the cloud usually can't meet. High is enough for the cloud.",
+              title: t("setup.tolerance"),
+              text: t("setup.toleranceTip"),
             }}
             value={settings.tolerance}
             onChange={set("tolerance")}
             options={[
-              { value: "strict", label: "Low" },
-              { value: "mixed", label: "Mixed" },
-              { value: "relaxed", label: "High" },
+              { value: "strict", label: t("setup.low") },
+              { value: "mixed", label: t("setup.medium") },
+              { value: "relaxed", label: t("setup.high") },
             ]}
           />
         </Panel>
@@ -138,17 +140,17 @@ export function GuidedSetup({
         <Panel>
           <Row wrap style={{ justifyContent: "space-between" }}>
             <Label kind="heading" tip="mapHelp">
-              Your city
+              {t("setup.yourCity")}
             </Label>
             <Row>
               <Button
                 icon="shuffle"
-                label="Mix it up"
+                label={t("setup.mixItUp")}
                 onPress={() => set("seed")(settings.seed + 1)}
               />
               <Button
                 kind="main"
-                label="Use this city"
+                label={t("setup.use")}
                 onPress={() => onReady(scenario)}
               />
             </Row>

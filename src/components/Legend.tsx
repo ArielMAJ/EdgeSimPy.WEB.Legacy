@@ -1,14 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Row, Text } from "./ui";
 import { Theme, useTheme } from "@/lib/theme";
 import type { Outcome } from "@/lib/trace";
-
-export const OUTCOME_LABEL: Record<Outcome, string> = {
-  onTime: "On time",
-  late: "Late",
-  waiting: "Waiting",
-  idle: "No request",
-};
 
 export const outcomeFill = (theme: Theme, outcome: Outcome) =>
   outcome === "onTime"
@@ -34,12 +28,13 @@ export function OutcomeDot({ outcome }: { outcome: Outcome }) {
 }
 
 export function OutcomeLegend() {
+  const { t } = useTranslation();
   return (
     <Row wrap gap={12}>
       {(["onTime", "late", "waiting"] as const).map((outcome) => (
         <Row key={outcome} gap={6}>
           <OutcomeDot outcome={outcome} />
-          <Text kind="small">{OUTCOME_LABEL[outcome]}</Text>
+          <Text kind="small">{t(`outcome.${outcome}`)}</Text>
         </Row>
       ))}
     </Row>

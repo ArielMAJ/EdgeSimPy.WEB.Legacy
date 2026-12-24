@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { isCloud } from "./edit";
 import {
   ACCESS_PATTERN,
@@ -48,30 +49,37 @@ export function findProblems(scenario: Scenario): Problem[] {
   const error = report("error");
   const warn = report("warning");
 
-  for (const [type, names] of [
-    ["EdgeServer", "server"],
-    ["User", "user"],
-    ["Service", "service"],
-    ["BaseStation", "base station"],
-    ["ContainerRegistry", "container registry"],
+  for (const [type, message] of [
+    ["EdgeServer", "addServer"],
+    ["User", "addUser"],
+    ["Service", "addService"],
+    ["BaseStation", "addStation"],
+    ["ContainerRegistry", "addRegistry"],
   ] as const) {
-    if (!itemsOf(scenario, type).length) error(`Add at least one ${names}.`);
+    if (!itemsOf(scenario, type).length) error(i18n.t(`problems.${message}`));
   }
 
   for (const [type, items] of Object.entries(scenario)) {
     if (!KNOWN_TYPES.has(type)) {
-      error(`EdgeSimPy doesn't know the type "${type}".`);
+      error(i18n.t("problems.unknownType", { type }));
       continue;
     }
     const seen = new Set<number>();
     for (const item of items) {
       const { id } = item.attributes;
       if (seen.has(id))
-        error(`${type} ${id} appears more than once.`, type, item);
+        error(
+          i18n.t("problems.repeated", { item: `${type} ${id}` }),
+          type,
+          item
+        );
       seen.add(id);
       for (const missing of missingReferences(scenario, item)) {
         error(
-          `${type} ${id} mentions ${missing.class} ${missing.id}, which doesn't exist.`,
+          i18n.t("problems.missing", {
+            item: `${type} ${id}`,
+            other: `${missing.class} ${missing.id}`,
+          }),
           type,
           item
         );
@@ -87,7 +95,7 @@ export function findProblems(scenario: Scenario): Problem[] {
   for (const station of itemsOf(scenario, "BaseStation")) {
     if (!station.relationships.network_switch) {
       error(
-        `Base station ${station.attributes.id} has no network switch.`,
+        i18n.t("problems.stationSwitch", { id: station.attributes.id }),
         "BaseStation",
         station
       );
@@ -96,7 +104,7 @@ export function findProblems(scenario: Scenario): Problem[] {
   for (const server of itemsOf(scenario, "EdgeServer")) {
     if (!server.relationships.base_station) {
       error(
-        `Server ${server.attributes.id} has no base station.`,
+        i18n.t("problems.serverStation", { id: server.attributes.id }),
         "EdgeServer",
         server
       );
@@ -110,7 +118,7 @@ export function findProblems(scenario: Scenario): Problem[] {
     );
     if (lost) {
       error(
-        `User ${id} goes to ${lost}, where there is no base station.`,
+        i18n.t("problems.lostUser", { id, at: String(lost) }),
         "User",
         user
       );
@@ -121,25 +129,21 @@ export function findProblems(scenario: Scenario): Problem[] {
         !user.relationships.access_patterns?.[app.id] ||
         !user.attributes.making_requests?.[app.id];
       if (incomplete) {
-        error(
-          `User ${id} needs a delay limit and an access pattern for application ${app.id}.`,
-          "User",
-          user
-        );
+        error(i18n.t("problems.userNeeds", { id, app: app.id }), "User", user);
       }
     }
     if (!user.relationships.applications?.length) {
-      error(`User ${id} doesn't use any application.`, "User", user);
+      error(i18n.t("problems.userNoApp", { id }), "User", user);
     }
   }
 
   for (const app of itemsOf(scenario, "Application")) {
     const { id } = app.attributes;
     if (!app.relationships.users?.length) {
-      error(`Application ${id} has no users.`, "Application", app);
+      error(i18n.t("problems.appNoUsers", { id }), "Application", app);
     }
     if (!app.relationships.services?.length) {
-      error(`Application ${id} has no services.`, "Application", app);
+      error(i18n.t("problems.appNoServices", { id }), "Application", app);
     }
   }
 
@@ -162,11 +166,7 @@ function checkServices(scenario: Scenario, error: Report, warn: Report) {
     const { id, cpu_demand: cpu, memory_demand: memory } = service.attributes;
     demand += cpu;
     if (!images.has(service.attributes.image_digest)) {
-      error(
-        `Service ${id} uses an image that doesn't exist.`,
-        "Service",
-        service
-      );
+      error(i18n.t("problems.noImage", { id }), "Service", service);
     }
     if (
       servers.length &&
@@ -175,7 +175,7 @@ function checkServices(scenario: Scenario, error: Report, warn: Report) {
           server.attributes.cpu >= cpu && server.attributes.memory >= memory
       )
     ) {
-      warn(`Service ${id} doesn't fit in any server.`, "Service", service);
+      warn(i18n.t("problems.noFit", { id }), "Service", service);
     }
     if (service.attributes._available && !service.relationships.server) {
       pretending.push(id);
@@ -183,17 +183,13 @@ function checkServices(scenario: Scenario, error: Report, warn: Report) {
   }
 
   if (pretending.length) {
-    warn(
-      `${pretending.length} services start as available without a server. EdgeSimPy gives their users a delay anyway, so this app counts them as waiting.`
-    );
+    warn(i18n.t("problems.pretending", { count: pretending.length }));
   }
   const capacity = servers
     .filter((server) => !isCloud(server))
     .reduce((total, server) => total + server.attributes.cpu, 0);
   if (servers.length && demand > capacity && !servers.some(isCloud)) {
-    warn(
-      `The services need ${demand} CPUs and the servers have ${capacity}, so some will never run.`
-    );
+    warn(i18n.t("problems.capacity", { demand, capacity }));
   }
 }
 
@@ -220,7 +216,7 @@ function checkNetwork(scenario: Scenario, error: Report) {
   const alone = switches.find((item) => !reached.has(item.attributes.id));
   if (alone) {
     error(
-      `Network switch ${alone.attributes.id} can't be reached from the others.`,
+      i18n.t("problems.unreachable", { id: alone.attributes.id }),
       "NetworkSwitch",
       alone
     );

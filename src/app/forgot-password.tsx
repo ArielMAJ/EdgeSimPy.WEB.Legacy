@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -21,6 +22,7 @@ export default function ForgotPassword() {
 }
 
 function Page() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const ask = useMutation({
     mutationFn: () => graphql(mutations.requestPasswordReset, { email }),
@@ -29,23 +31,17 @@ function Page() {
     if (email.trim() && !ask.isPending) ask.mutate();
   };
   return (
-    <AuthScreen
-      title="Forgot your password?"
-      subtitle="We send you a link to choose a new one."
-    >
+    <AuthScreen title={t("auth.forgot")} subtitle={t("auth.weSendLink")}>
       <>
         {ask.isSuccess ? (
           <>
-            <Text kind="heading">Look at your email</Text>
-            <Text>
-              If {email.trim()} has an account, a link is on its way. It works
-              once, for 1 hour. Look in the spam folder too.
-            </Text>
+            <Text kind="heading">{t("auth.lookAtEmail")}</Text>
+            <Text>{t("auth.linkOnWay", { email: email.trim() })}</Text>
           </>
         ) : (
           <>
             <AuthField
-              label="Email"
+              label={t("common.email")}
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
@@ -59,7 +55,7 @@ function Page() {
             <Button
               kind="main"
               roomy
-              label="Send link"
+              label={t("auth.sendLink")}
               disabled={!email.trim()}
               busy={ask.isPending}
               onPress={submit}
@@ -67,7 +63,7 @@ function Page() {
           </>
         )}
         <TextLink
-          label="Back to log in"
+          label={t("auth.backToLogIn")}
           onPress={() => router.replace("/login")}
         />
       </>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -31,27 +32,28 @@ import {
   useStartRuns,
   useUsage,
 } from "@/lib/data";
-import { GLOSSARY, TermName } from "@/lib/glossary";
+import { isTerm } from "@/lib/glossary";
 import { summarize } from "@/lib/scenario/summary";
 import { useIsWide } from "@/lib/theme";
 
 export default function NewRun() {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const scenarios = useScenarios();
   const algorithms = useAlgorithms();
   return (
     <Screen
-      title="New simulation"
+      title={t("nav.newSimulation")}
       tip="simulation"
       actions={!wide && <CreditsLeft />}
     >
-      <Fetched query={scenarios} loading="Loading your scenarios">
+      <Fetched query={scenarios} loading={t("scenarios.loading")}>
         {(items) => {
           const ready = items.filter((scenario) => scenario.ready);
           return ready.length === 0 ? (
             <StartHere />
           ) : (
-            <Fetched query={algorithms} loading="Loading the algorithms">
+            <Fetched query={algorithms} loading={t("newRun.loadingAlgorithms")}>
               {(options) => <Form scenarios={ready} algorithms={options} />}
             </Fetched>
           );
@@ -68,6 +70,7 @@ function Form({
   scenarios: ScenarioInfo[];
   algorithms: Algorithm[];
 }) {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     scenarioId?: string;
     algorithm?: string;
@@ -115,7 +118,7 @@ function Form({
     <>
       <Panel>
         <Select
-          label="Scenario"
+          label={t("newRun.scenario")}
           tip="scenario"
           value={scenarioId}
           onChange={setScenarioId}
@@ -127,19 +130,17 @@ function Form({
         {!wide && city}
         <View style={{ gap: 8 }}>
           <Label kind="strong" tip="algorithm">
-            Algorithms
+            {t("newRun.algorithms")}
           </Label>
           <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
             {algorithms.map((algorithm) => (
               <OptionCard
                 key={algorithm.id}
                 label={algorithm.name}
-                hint={algorithm.description}
-                tip={
-                  algorithm.id in GLOSSARY
-                    ? (algorithm.id as TermName)
-                    : undefined
-                }
+                hint={t(`algorithms.${algorithm.id as "smms"}`, {
+                  defaultValue: algorithm.description,
+                })}
+                tip={isTerm(algorithm.id) ? algorithm.id : undefined}
                 value={chosen.includes(algorithm.id)}
                 onChange={(on) =>
                   setChosen((current) =>
@@ -153,9 +154,9 @@ function Form({
           </View>
         </View>
         <NumberField
-          label="Steps"
+          label={t("newRun.steps")}
           tip="steps"
-          hint="Simulated seconds"
+          hint={t("newRun.seconds")}
           value={maxSteps}
           onChange={setMaxSteps}
           min={1}
@@ -168,22 +169,22 @@ function Form({
         >
           <Row gap={4} style={{ minHeight: 28 }}>
             <Icon name={showMore ? "chevron-down" : "chevron-right"} />
-            <Text kind="strong">More options</Text>
+            <Text kind="strong">{t("newRun.moreOptions")}</Text>
           </Row>
         </Pressable>
         <Reveal open={showMore} gap={12}>
           <View style={{ gap: 12 }}>
             <NumberField
-              label="Seed"
+              label={t("newRun.seed")}
               tip="seed"
-              hint="The same seed gives the same result"
+              hint={t("newRun.sameSeed")}
               width={104}
               value={seed}
               onChange={setSeed}
               max={4294967295}
             />
             <Toggle
-              label="Stop when every service has a server"
+              label={t("newRun.stopWhenPlaced")}
               tip="stopWhenPlaced"
               value={stopWhenPlaced}
               onChange={setStopWhenPlaced}
@@ -198,21 +199,20 @@ function Form({
           style={{ flexShrink: 1 }}
         >
           {unconfirmed
-            ? "Confirm your email to start."
+            ? t("newRun.confirmFirst")
             : typeof left !== "number"
               ? ""
               : tooFew
-                ? `You need ${credits(chosen.length)} and have ${left}.`
-                : `Uses ${chosen.length} of your ${credits(left)}.`}
+                ? t("newRun.tooFew", { needed: credits(chosen.length), left })
+                : t("newRun.uses", {
+                    amount: chosen.length,
+                    left: credits(left),
+                  })}
         </Text>
         <Button
           kind="main"
           icon="play"
-          label={
-            chosen.length > 1
-              ? `Start ${chosen.length} simulations`
-              : "Start simulation"
-          }
+          label={t("runs.start", { count: Math.max(1, chosen.length) })}
           disabled={!chosen.length || tooFew || unconfirmed}
           busy={start.isPending}
           onPress={submit}
@@ -224,10 +224,7 @@ function Form({
 
   return (
     <>
-      <Intro id="new-simulation">
-        Choose a city and who decides where its services run. Mark both
-        algorithms to see which one does better in the same city.
-      </Intro>
+      <Intro id="new-simulation">{t("newRun.intro")}</Intro>
       {wide ? (
         <Row gap={14} style={{ alignItems: "flex-start" }}>
           <View style={{ flex: 1.15, gap: 14 }}>{form}</View>

@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { AskForMore } from "@/components/AskForMore";
+import { PreferencesPanel } from "@/components/Preferences";
 import { CreditHistory } from "@/components/Credits";
 import {
   Avatar,
@@ -19,6 +21,7 @@ import { useSession } from "@/lib/session";
 import { useIsWide, useTheme } from "@/lib/theme";
 
 export default function Account() {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const { logout } = useSession();
   const usage = useUsage();
@@ -27,10 +30,12 @@ export default function Account() {
   const column = { flex: wide ? 1 : undefined, gap: 14 };
   return (
     <Screen
-      title="Account"
+      title={t("nav.account")}
       // On a computer they are always on the left
       actions={
-        !wide && <Button icon="log-out" label="Log out" onPress={logout} />
+        !wide && (
+          <Button icon="log-out" label={t("nav.logOut")} onPress={logout} />
+        )
       }
     >
       <View
@@ -41,7 +46,7 @@ export default function Account() {
         }}
       >
         <View style={column}>
-          <Fetched query={user} loading="Loading your account">
+          <Fetched query={user} loading={t("account.loading")}>
             {({ id, name, email }) => (
               <Panel>
                 <Row gap={14}>
@@ -49,52 +54,50 @@ export default function Account() {
                   <View style={{ flex: 1 }}>
                     <Text kind="title">{name}</Text>
                     <Text tone="muted">
-                      {email}, account number {id}
+                      {t("account.number", { email, id })}
                     </Text>
                   </View>
                 </Row>
               </Panel>
             )}
           </Fetched>
-          <Fetched query={usage} loading="Loading your limits">
+          <Fetched query={usage} loading={t("account.loadingLimits")}>
             {(data) => (
               <Panel>
-                <Text kind="heading">What you use</Text>
+                <Text kind="heading">{t("account.whatYouUse")}</Text>
                 {data.credits === null && (
-                  <Text tone="muted">
-                    You are an admin, so you have no limits and don&apos;t use
-                    credits.
-                  </Text>
+                  <Text tone="muted">{t("account.isAdmin")}</Text>
                 )}
                 <Meter
-                  label="Saved scenarios"
+                  label={t("account.savedScenarios")}
                   tip="savedScenarios"
                   {...data.scenarios}
                 />
                 <Meter
-                  label="Saved simulations"
+                  label={t("account.savedSimulations")}
                   tip="savedSimulations"
                   {...data.savedRuns}
                 />
                 <Meter
-                  label="Simulations going now"
+                  label={t("account.goingNow")}
                   tip="atOnce"
                   {...data.runsAtOnce}
                 />
               </Panel>
             )}
           </Fetched>
+          <PreferencesPanel />
         </View>
         {usage.data && usage.data.credits !== null && (
           <View style={column}>
             <Panel>
               <Row style={{ justifyContent: "space-between" }}>
                 <Label kind="heading" tip="credits">
-                  Credits
+                  {t("credits.title")}
                 </Label>
                 <Text kind="title">{usage.data.credits}</Text>
               </Row>
-              <Fetched query={history} loading="Loading your credits">
+              <Fetched query={history} loading={t("account.loadingCredits")}>
                 {(changes) => <CreditHistory changes={changes} />}
               </Fetched>
             </Panel>
@@ -105,7 +108,7 @@ export default function Account() {
       {!wide && (
         <Button
           icon="info"
-          label="About this app"
+          label={t("auth.aboutThisApp")}
           onPress={() => router.push("/about")}
         />
       )}
@@ -119,6 +122,7 @@ function Meter({
   used,
   limit,
 }: Usage & { label: string; tip: TermName }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const full = limit !== null && used >= limit;
   return (
@@ -126,7 +130,7 @@ function Meter({
       <Row style={{ justifyContent: "space-between" }}>
         <Label tip={tip}>{label}</Label>
         <Text kind="strong">
-          {limit === null ? used : `${used} of ${limit}`}
+          {limit === null ? used : t("common.amountOf", { used, total: limit })}
         </Text>
       </Row>
       {limit !== null && (

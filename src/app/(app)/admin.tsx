@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { useDeferredValue, useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditHistory, credits } from "@/components/Credits";
@@ -31,29 +33,33 @@ import {
   usePeople,
   useSaveGrant,
 } from "@/lib/data";
-import { counted } from "@/lib/format";
+import { counted, dateAndTime, fullDate } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
 
 const HIGHEST = 1_000_000;
 
-const OF_EACH_ACCOUNT: [keyof OwnLimits, string, TermName][] = [
-  ["maxScenarios", "Saved scenarios", "savedScenarios"],
-  ["maxSavedRuns", "Saved simulations", "savedSimulations"],
-  ["maxRunsAtOnce", "Simulations at the same time", "atOnce"],
+type OwnLimitLabel =
+  "account.savedScenarios" | "account.savedSimulations" | "admin.atOnce";
+
+const OF_EACH_ACCOUNT: [keyof OwnLimits, OwnLimitLabel, TermName][] = [
+  ["maxScenarios", "account.savedScenarios", "savedScenarios"],
+  ["maxSavedRuns", "account.savedSimulations", "savedSimulations"],
+  ["maxRunsAtOnce", "admin.atOnce", "atOnce"],
 ];
 
 export default function Admin() {
+  const { t } = useTranslation();
   const user = useCurrentUser();
   return (
-    <Screen title="Admin">
-      <Fetched query={user} loading="Checking your account">
+    <Screen title={t("nav.admin")}>
+      <Fetched query={user} loading={t("admin.checking")}>
         {({ isAdmin }) =>
           isAdmin ? (
             <Everything />
           ) : (
             <Panel>
-              <Text>Only admins can see this page.</Text>
+              <Text>{t("admin.onlyAdmins")}</Text>
             </Panel>
           )
         }
@@ -65,12 +71,13 @@ export default function Admin() {
 type Section = "people" | "limits" | "features";
 
 function Everything() {
+  const { t } = useTranslation();
   const admin = useAdmin();
   const wide = useIsWide();
   // On a computer everything fits
   const [section, setSection] = useState<Section>("people");
   return (
-    <Fetched query={admin} loading="Loading the limits">
+    <Fetched query={admin} loading={t("admin.loading")}>
       {({ limits, grants }) => {
         const people = (
           <>
@@ -97,9 +104,9 @@ function Everything() {
           <>
             <Choice<Section>
               options={[
-                { value: "people", label: "People" },
-                { value: "limits", label: "Limits" },
-                { value: "features", label: "Features" },
+                { value: "people", label: t("admin.people") },
+                { value: "limits", label: t("admin.limits") },
+                { value: "features", label: t("features.title") },
               ]}
               value={section}
               onChange={setSection}
@@ -115,6 +122,7 @@ function Everything() {
 }
 
 function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const [text, setText] = useState("");
@@ -129,15 +137,15 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
       <Label
         kind="heading"
         tip={{
-          title: "People",
-          text: "Everyone with an account here. Open a person to give credits or limits of their own. Names and emails appear once people log in.",
+          title: t("admin.people"),
+          text: t("admin.peopleTip"),
         }}
       >
-        People
+        {t("admin.people")}
       </Label>
       <Field
-        label="Search"
-        placeholder="Name, email or account number"
+        label={t("common.search")}
+        placeholder={t("admin.searchHint")}
         autoCapitalize="none"
         autoCorrect={false}
         value={text}
@@ -146,9 +154,7 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
       {people.error && <Notice>{people.error.message}</Notice>}
       {found?.length === 0 && (
         <Text tone="muted">
-          {search
-            ? "Nobody with this name, email or number has an account here."
-            : "Nobody has an account yet."}
+          {search ? t("admin.nobodyFound") : t("admin.nobodyYet")}
         </Text>
       )}
       <View>
@@ -156,7 +162,9 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
           <Pressable
             key={person.id}
             accessibilityRole="button"
-            accessibilityLabel={`Open ${person.name || person.id}`}
+            accessibilityLabel={t("admin.openPerson", {
+              name: person.name || person.id,
+            })}
             onPress={() => setOpenId(person.id)}
             style={{
               flexDirection: "row",
@@ -173,7 +181,7 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
                 {nameOf(person)}
               </Text>
               <Text kind="small" tone="muted" numberOfLines={1}>
-                {person.email || "Didn't log in recently"}
+                {person.email || t("admin.notRecently")}
               </Text>
             </View>
             {wide && (
@@ -191,7 +199,7 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
       </View>
       {people.hasNextPage && (
         <Button
-          label="Show more"
+          label={t("common.showMore")}
           busy={people.isFetchingNextPage}
           onPress={() => people.fetchNextPage()}
         />
@@ -209,7 +217,8 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
   );
 }
 
-const nameOf = ({ name, id }: Person) => name || `Account ${id}`;
+const nameOf = ({ name, id }: Person) =>
+  name || i18n.t("admin.accountName", { id });
 
 function PersonSheet({
   person,
@@ -222,6 +231,7 @@ function PersonSheet({
   everyone: Limits;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const history = useCreditHistory(person.id);
   const give = useGiveCredits();
   const [amount, setAmount] = useState(10);
@@ -230,19 +240,24 @@ function PersonSheet({
   return (
     <Sheet open title={nameOf(person)} onClose={onClose}>
       <Text tone="muted">
-        {person.email && `${person.email}, `}account number {person.id}. Joined
-        on {new Date(person.joinedAt).toLocaleDateString()},{" "}
-        {counted(person.runsStarted, "simulation")} started, {person.savedRuns}{" "}
-        saved, {counted(person.scenarios, "scenario")}.
+        {t("admin.personText", {
+          who: person.email
+            ? t("account.number", { email: person.email, id: person.id })
+            : t("admin.accountName", { id: person.id }),
+          date: fullDate(person.joinedAt),
+          simulations: counted(person.runsStarted, "simulation"),
+          saved: person.savedRuns,
+          scenarios: counted(person.scenarios, "scenario"),
+        })}
       </Text>
       <Row style={{ justifyContent: "space-between" }}>
         <Label kind="heading" tip="credits">
-          Credits
+          {t("credits.title")}
         </Label>
         <Text kind="title">{person.credits}</Text>
       </Row>
       <NumberField
-        label="Amount"
+        label={t("admin.amount")}
         value={amount}
         onChange={setAmount}
         min={1}
@@ -252,22 +267,22 @@ function PersonSheet({
         <Button
           kind="main"
           icon="plus"
-          label={`Give ${credits(amount)}`}
+          label={t("admin.give", { credits: credits(amount) })}
           busy={give.isPending}
           onPress={() => change(amount)}
         />
         <Button
           icon="minus"
-          label={`Take ${amount} back`}
+          label={t("admin.takeBack", { amount })}
           disabled={give.isPending || amount > person.credits}
           onPress={() => change(-amount)}
         />
       </Row>
       {give.error && <Notice>{give.error.message}</Notice>}
-      <Fetched query={history} loading="Loading the history">
+      <Fetched query={history} loading={t("admin.loadingHistory")}>
         {(changes) => <CreditHistory changes={changes.slice(0, 5)} />}
       </Fetched>
-      <Text kind="heading">Limits of their own</Text>
+      <Text kind="heading">{t("admin.ownLimits")}</Text>
       {person.email ? (
         <OwnLimitsForm
           key={grant?.id}
@@ -276,9 +291,7 @@ function PersonSheet({
           everyone={everyone}
         />
       ) : (
-        <Text tone="muted">
-          You can change them after this person logs in again.
-        </Text>
+        <Text tone="muted">{t("admin.afterLogin")}</Text>
       )}
     </Sheet>
   );
@@ -293,6 +306,7 @@ function OwnLimitsForm({
   grant?: Grant;
   everyone: Limits;
 }) {
+  const { t } = useTranslation();
   const save = useSaveGrant();
   const saved: OwnLimits = {
     maxScenarios: grant?.maxScenarios ?? null,
@@ -308,11 +322,11 @@ function OwnLimitsForm({
           return (
             <View key={name}>
               <Toggle
-                label={label}
+                label={t(label)}
                 tip={tip}
                 hint={
                   value === null
-                    ? `Like everyone, ${everyone[name]}`
+                    ? t("admin.likeEveryone", { amount: everyone[name] })
                     : undefined
                 }
                 value={value !== null}
@@ -325,7 +339,7 @@ function OwnLimitsForm({
               />
               {value !== null && (
                 <NumberField
-                  label="Can have"
+                  label={t("admin.canHave")}
                   value={value}
                   onChange={(next) => setOwn({ ...own, [name]: next })}
                   max={HIGHEST}
@@ -338,7 +352,7 @@ function OwnLimitsForm({
       {save.error && <Notice>{save.error.message}</Notice>}
       <Row>
         <Button
-          label="Save limits"
+          label={t("admin.saveLimits")}
           disabled={JSON.stringify(own) === JSON.stringify(saved)}
           busy={save.isPending}
           onPress={() => save.mutate({ grant: { email, ...own } })}
@@ -349,6 +363,7 @@ function OwnLimitsForm({
 }
 
 function Invites({ grants }: { grants: Grant[] }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const invite = useSaveGrant();
   const remove = useDeleteGrant();
@@ -359,12 +374,12 @@ function Invites({ grants }: { grants: Grant[] }) {
   return (
     <Panel>
       <Label kind="heading" tip="invite">
-        Guaranteed accounts
+        {t("admin.guaranteed")}
       </Label>
       <Row style={{ alignItems: "flex-end" }}>
         <View style={{ flex: 1 }}>
           <Field
-            label="Email to invite"
+            label={t("admin.emailToInvite")}
             autoCapitalize="none"
             keyboardType="email-address"
             value={email}
@@ -373,7 +388,7 @@ function Invites({ grants }: { grants: Grant[] }) {
         </View>
         <Button
           icon="user-plus"
-          label="Invite"
+          label={t("admin.invite")}
           disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || known}
           busy={invite.isPending}
           onPress={() =>
@@ -391,7 +406,7 @@ function Invites({ grants }: { grants: Grant[] }) {
           }
         />
       </Row>
-      {known && <Text tone="muted">This person already has one.</Text>}
+      {known && <Text tone="muted">{t("admin.alreadyHas")}</Text>}
       {invite.error && <Notice>{invite.error.message}</Notice>}
       {grants.length > 0 && (
         <View>
@@ -413,7 +428,7 @@ function Invites({ grants }: { grants: Grant[] }) {
               <Button
                 iconOnly
                 icon="trash-2"
-                label={`Remove ${grant.email}`}
+                label={t("admin.removeOne", { email: grant.email })}
                 onPress={() => setRemoving(grant)}
               />
             </Row>
@@ -421,12 +436,9 @@ function Invites({ grants }: { grants: Grant[] }) {
         </View>
       )}
       <ConfirmSheet
-        title={`Remove ${removing?.email ?? "person"}?`}
-        message={
-          remove.error?.message ??
-          "They go back to the limits of everyone, and lose the guaranteed place if they have no account yet. Their account, credits and what they saved stay."
-        }
-        action="Remove"
+        title={t("admin.removeThis", { email: removing?.email })}
+        message={remove.error?.message ?? t("admin.removeText")}
+        action={t("common.remove")}
         open={!!removing}
         busy={remove.isPending}
         onClose={() => setRemoving(null)}
@@ -443,12 +455,13 @@ function Invites({ grants }: { grants: Grant[] }) {
 
 function describe(grant: Grant): string {
   const own = OF_EACH_ACCOUNT.filter(([name]) => grant[name] !== null).map(
-    ([name, label]) => `${label.toLowerCase()} ${grant[name]}`
+    ([name, label]) => `${i18n.t(label).toLowerCase()} ${grant[name]}`
   );
-  return own.length ? own.join(", ") : "Limits of everyone";
+  return own.length ? own.join(", ") : i18n.t("admin.limitsOfEveryone");
 }
 
 function LimitsForm({ inUse }: { inUse: LimitsInUse }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(inUse.limits);
   const change = useChangeLimits();
   const names = Object.keys(draft) as (keyof Limits)[];
@@ -475,45 +488,45 @@ function LimitsForm({ inUse }: { inUse: LimitsInUse }) {
       <Label
         kind="heading"
         tip={{
-          title: "Limits",
-          text: "They apply at once, without a new deploy. Nothing that people already saved is deleted when you lower one, and zero closes it. Admins have no limits.",
+          title: t("admin.limits"),
+          text: t("admin.limitsTip"),
         }}
       >
-        Limits of the system
+        {t("admin.limitsOfSystem")}
       </Label>
       {field(
         "maxAccounts",
-        "Accounts",
+        t("admin.accounts"),
         "systemAccounts",
-        `${inUse.accounts} now`
+        t("admin.now", { amount: inUse.accounts })
       )}
       {field(
         "maxRunsPerDayOverall",
-        "Simulations of everyone in 24 hours",
+        t("admin.everyoneDay"),
         "systemSimulations",
-        `${inUse.runsToday} started`
+        t("admin.started", { amount: inUse.runsToday })
       )}
-      <Text kind="heading">Limits of each account</Text>
-      {field("startingCredits", "First credits", "startingCredits")}
-      {OF_EACH_ACCOUNT.map(([name, label, tip]) => field(name, label, tip))}
+      <Text kind="heading">{t("admin.limitsOfEach")}</Text>
+      {field("startingCredits", t("credits.welcome"), "startingCredits")}
+      {OF_EACH_ACCOUNT.map(([name, label, tip]) => field(name, t(label), tip))}
       {change.error && <Notice>{change.error.message}</Notice>}
       <Row wrap>
         <Button
           kind="main"
-          label="Save limits"
+          label={t("admin.saveLimits")}
           disabled={isLike(inUse.limits)}
           busy={change.isPending}
           onPress={() => change.mutate({ limits: draft })}
         />
         <Button
-          label="Use the original ones"
+          label={t("admin.useOriginal")}
           disabled={isLike(inUse.defaults)}
           onPress={() => setDraft(inUse.defaults)}
         />
       </Row>
       {inUse.changedAt && (
         <Text kind="small" tone="muted">
-          Last changed on {new Date(inUse.changedAt).toLocaleString()}
+          {t("admin.lastChanged", { date: dateAndTime(inUse.changedAt) })}
         </Text>
       )}
     </Panel>

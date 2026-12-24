@@ -13,7 +13,6 @@ export const AUTHOR = {
 };
 
 export const SIMULATOR = {
-  authors: "Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros",
   code: "https://github.com/EdgeSimPy/EdgeSimPy",
   paper: "https://doi.org/10.1016/j.future.2023.06.013",
   paperTitle:
