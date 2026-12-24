@@ -51,6 +51,9 @@ export function Workbench({
   const [showsProblems, setShowsProblems] = useState(wide);
   const problems = useProblems(code, !readOnly);
   const errors = problems.filter(({ severity }) => severity === "error").length;
+  const problemsLabel = problems.length
+    ? t("algorithms.problem", { count: problems.length })
+    : t("algorithms.noProblems");
   const changed = code !== saved.code;
   const { id } = algorithm;
 
@@ -216,6 +219,7 @@ export function Workbench({
           {!readOnly && (
             <Pressable
               accessibilityRole="button"
+              aria-label={problemsLabel}
               aria-expanded={showsProblems}
               onPress={() => setShowsProblems(!showsProblems)}
               style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
@@ -232,9 +236,7 @@ export function Workbench({
                 color={errors ? theme.danger : theme.muted}
               />
               <Text kind="small" tone={errors ? "danger" : "muted"}>
-                {problems.length
-                  ? t("algorithms.problem", { count: problems.length })
-                  : t("algorithms.noProblems")}
+                {problemsLabel}
               </Text>
             </Pressable>
           )}

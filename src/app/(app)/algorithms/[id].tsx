@@ -41,21 +41,27 @@ export default function AlgorithmScreen() {
   );
 }
 
+/** The examples are described in the language of the app. */
+function useDescription({ id, isExample, description }: Algorithm) {
+  const { t } = useTranslation();
+  if (!isExample) return description;
+  return t(`algorithms.hints.${id as "ignis"}`, { defaultValue: description });
+}
+
 function Content({ algorithm }: { algorithm: Algorithm }) {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ version?: string; line?: string }>();
   const [tab, setTab] = useState<"code" | "history">("code");
   const asked = Number(params.version) || algorithm.latestVersion;
   const isOld = asked !== algorithm.latestVersion;
+  const description = useDescription(algorithm);
   return (
     <>
-      {(!!algorithm.description || algorithm.basedOn || !algorithm.mine) && (
+      {(!!description || algorithm.basedOn || !algorithm.mine) && (
         <View style={{ gap: 3 }}>
-          {!!algorithm.description && (
-            <Text tone="muted">{algorithm.description}</Text>
-          )}
+          {!!description && <Text tone="muted">{description}</Text>}
           <Row gap={12} wrap>
-            <Whose of={algorithm} />
+            {!algorithm.isExample && <Whose of={algorithm} />}
             {algorithm.basedOn && (
               <Text kind="small" tone="muted">
                 {t("algorithms.basedOn", { name: algorithm.basedOn })}
@@ -138,6 +144,7 @@ function CopyToChange({ algorithm }: { algorithm: Algorithm }) {
   const { t } = useTranslation();
   const code = useAlgorithmCode(algorithm.id, algorithm.latestVersion);
   const create = useCreateAlgorithm();
+  const description = useDescription(algorithm);
   return (
     <>
       <Row wrap>
@@ -156,7 +163,7 @@ function CopyToChange({ algorithm }: { algorithm: Algorithm }) {
                   name: t("algorithms.copyName", {
                     name: algorithm.name,
                   }).slice(0, 120),
-                  description: algorithm.description,
+                  description,
                   code: code.data!.code,
                   basedOn: t("algorithms.withVersion", {
                     name: algorithm.name,
