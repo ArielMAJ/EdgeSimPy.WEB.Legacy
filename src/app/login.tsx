@@ -1,11 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, View } from "react-native";
-import Svg, { Circle, Line } from "react-native-svg";
-import { Button, Choice, Field, Notice, Panel, Screen } from "@/components/ui";
+import { Pressable, View } from "react-native";
+import {
+  AuthField,
+  AuthScreen,
+  PasswordField,
+  TextLink,
+} from "@/components/auth/AuthScreen";
+import { Button, Notice, Text } from "@/components/ui";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { graphql, queries } from "@/lib/api";
+import { useIsOnForSome } from "@/lib/data";
 import { missingInPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
@@ -21,6 +27,7 @@ export default function Login() {
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const sendsEmails = useIsOnForSome("emails");
   const registering = mode === "register";
   const accepts = useQuery({
     queryKey: ["acceptsAccounts"],
@@ -54,117 +61,127 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <AuthScreen
+      title={registering ? "Create your account" : "Welcome back"}
+      subtitle={
+        registering
+          ? "It is free, and an example city is ready to try."
+          : undefined
+      }
     >
-      <Screen
-        narrow
-        title="EdgeSimPy"
-        subtitle="Design a city with servers and users, choose the algorithm that decides where services run, and watch every decision it makes."
-      >
-        <Network />
-        <Panel>
-          <Choice<Mode>
-            options={[
-              { value: "login", label: "Log in" },
-              { value: "register", label: "Create account" },
-            ]}
-            value={mode}
-            onChange={(next) => {
-              setMode(next);
-              setError(null);
-            }}
-          />
-          {registering && (
-            <Field
-              label="Name and surname"
-              hint={
-                name.trim() && !/\S\s+\S/.test(name)
-                  ? "Add your surname too"
-                  : undefined
-              }
-              autoComplete="name"
-              value={name}
-              onChangeText={setName}
-            />
-          )}
-          <Field
-            label="Email"
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <Field
-            label="Password"
-            secureTextEntry
-            autoComplete={registering ? "new-password" : "current-password"}
-            hint={
-              !registering
-                ? undefined
-                : missing.length
-                  ? `Still needs ${missing.join(", ")}`
-                  : "This password is good"
-            }
-            value={password}
-            onChangeText={setPassword}
-            onSubmitEditing={submit}
-          />
-          {error && <Notice>{error.message}</Notice>}
-          {full && !error && (
-            <Notice tone="late">
-              All the accounts are taken. You can only create one if you were
-              given a place.
-            </Notice>
-          )}
-          <Button
-            kind="main"
-            label={registering ? "Create account" : "Log in"}
-            disabled={incomplete}
-            busy={busy}
-            onPress={submit}
-          />
-        </Panel>
-        {(full || isAboutLimits(error)) && <AskForMore what="account" />}
-      </Screen>
-    </KeyboardAvoidingView>
+      <ModeSwitch
+        mode={mode}
+        onChange={(next) => {
+          setMode(next);
+          setError(null);
+        }}
+      />
+      {registering && (
+        <AuthField
+          label="Name and surname"
+          hint={
+            name.trim() && !/\S\s+\S/.test(name)
+              ? "Add your surname too"
+              : undefined
+          }
+          autoComplete="name"
+          value={name}
+          onChangeText={setName}
+        />
+      )}
+      <AuthField
+        label="Email"
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <PasswordField
+        label="Password"
+        autoComplete={registering ? "new-password" : "current-password"}
+        hint={
+          !registering
+            ? undefined
+            : missing.length
+              ? `Still needs ${missing.join(", ")}`
+              : "This password is good"
+        }
+        value={password}
+        onChangeText={setPassword}
+        onSubmitEditing={submit}
+      />
+      {error && <Notice>{error.message}</Notice>}
+      {full && !error && (
+        <Notice tone="late">
+          All the accounts are taken. You can only create one if you were given
+          a place.
+        </Notice>
+      )}
+      <Button
+        kind="main"
+        roomy
+        label={registering ? "Create account" : "Log in"}
+        disabled={incomplete}
+        busy={busy}
+        onPress={submit}
+      />
+      {!registering && sendsEmails && (
+        <TextLink
+          label="Forgot your password?"
+          onPress={() => router.push("/forgot-password")}
+        />
+      )}
+      {(full || isAboutLimits(error)) && <AskForMore what="account" />}
+    </AuthScreen>
   );
 }
 
-/** A small piece of the map the app is about. */
-function Network() {
+function ModeSwitch({
+  mode,
+  onChange,
+}: {
+  mode: Mode;
+  onChange: (mode: Mode) => void;
+}) {
   const theme = useTheme();
-  const nodes = [40, 140, 240, 340, 440, 540].map(
-    (x, index) => [x, index % 2 ? 24 : 64] as const
-  );
+  const options: [Mode, string][] = [
+    ["login", "Log in"],
+    ["register", "Create account"],
+  ];
   return (
-    <View accessible={false} aria-hidden>
-      <Svg width="100%" height={88} viewBox="0 0 580 88">
-        {nodes.slice(1).map(([x, y], index) => (
-          <Line
-            key={x}
-            x1={nodes[index][0]}
-            y1={nodes[index][1]}
-            x2={x}
-            y2={y}
-            stroke={index === 3 ? theme.late : theme.onTime}
-            strokeWidth={5}
-          />
-        ))}
-        {nodes.map(([x, y]) => (
-          <Circle
-            key={x}
-            cx={x}
-            cy={y}
-            r={10}
-            fill={theme.surface}
-            stroke={theme.ink}
-            strokeWidth={4}
-          />
-        ))}
-      </Svg>
+    <View
+      accessibilityRole="radiogroup"
+      style={{
+        flexDirection: "row",
+        padding: 4,
+        borderRadius: 12,
+        backgroundColor: theme.ground,
+      }}
+    >
+      {options.map(([value, label]) => {
+        const chosen = value === mode;
+        return (
+          <Pressable
+            key={value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: chosen }}
+            onPress={() => onChange(value)}
+            style={{
+              flex: 1,
+              minHeight: 40,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 8,
+              backgroundColor: chosen ? theme.surface : "transparent",
+            }}
+          >
+            <Text kind="strong" tone={chosen ? "ink" : "muted"}>
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
