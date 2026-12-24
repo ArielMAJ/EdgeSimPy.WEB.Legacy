@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { GuidedSetup } from "@/components/editor/GuidedSetup";
@@ -21,6 +22,7 @@ import type { Scenario } from "@/lib/scenario/types";
 type Source = "guided" | "file";
 
 export default function NewScenario() {
+  const { t } = useTranslation();
   const [source, setSource] = useState<Source>("guided");
   const [start, setStart] = useState<{
     name: string;
@@ -30,7 +32,7 @@ export default function NewScenario() {
 
   if (start) {
     return (
-      <Screen full title="New scenario" tip="scenario">
+      <Screen full title={t("scenarios.new")} tip="scenario">
         <ScenarioEditor
           initial={{ ...start, description: "" }}
           saving={save.isPending}
@@ -45,22 +47,21 @@ export default function NewScenario() {
     );
   }
   return (
-    <Screen full title="New scenario" tip="scenario">
-      <Intro id="new-scenario">
-        Describe the city and see it on the map as you change it. Then you can
-        adjust every server and user one by one.
-      </Intro>
+    <Screen full title={t("scenarios.new")} tip="scenario">
+      <Intro id="new-scenario">{t("scenarios.introNew")}</Intro>
       <Choice<Source>
         options={[
-          { value: "guided", label: "Describe a city" },
-          { value: "file", label: "Bring a file" },
+          { value: "guided", label: t("scenarios.describeCity") },
+          { value: "file", label: t("scenarios.bringFile") },
         ]}
         value={source}
         onChange={setSource}
       />
       {source === "guided" ? (
         <GuidedSetup
-          onReady={(content) => setStart({ name: "My city", content })}
+          onReady={(content) =>
+            setStart({ name: t("scenarios.myCity"), content })
+          }
         />
       ) : (
         <FromFile onReady={(name, content) => setStart({ name, content })} />
@@ -74,6 +75,7 @@ function FromFile({
 }: {
   onReady: (name: string, content: Scenario) => void;
 }) {
+  const { t } = useTranslation();
   const [link, setLink] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -97,19 +99,17 @@ function FromFile({
 
   return (
     <Panel>
-      <Text>
-        If you already use EdgeSimPy, bring one of its datasets, in JSON.
-      </Text>
+      <Text>{t("scenarios.fileText")}</Text>
       <Row>
         <Button
           icon="upload"
-          label="Choose a file"
+          label={t("scenarios.chooseFile")}
           disabled={busy}
           onPress={() => read(pickTextFile)}
         />
       </Row>
       <Field
-        label="Or its link"
+        label={t("scenarios.orLink")}
         placeholder="https://"
         autoCapitalize="none"
         keyboardType="url"
@@ -119,13 +119,14 @@ function FromFile({
       <Row>
         <Button
           icon="link"
-          label="Open link"
+          label={t("scenarios.openLink")}
           disabled={!/^https?:\/\/\S+$/.test(link.trim())}
           busy={busy}
           onPress={() =>
             read(async () => ({
               name: decodeURIComponent(
-                new URL(link.trim()).pathname.split("/").pop() || "Scenario"
+                new URL(link.trim()).pathname.split("/").pop() ||
+                  t("newRun.scenario")
               ),
               text: await downloadText(link.trim()),
             }))

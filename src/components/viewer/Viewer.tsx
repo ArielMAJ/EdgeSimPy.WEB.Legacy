@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { CityMap, MapServer, MapUser } from "../CityMap";
@@ -24,6 +25,7 @@ const AROUND_PHONE = 470;
 
 /** Everything about one step, with the whole run around it. */
 export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const screen = useWindowDimensions();
   const [side, setSide] = useState<Details>("step");
@@ -76,7 +78,7 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
       <Row wrap style={{ justifyContent: "space-between" }}>
         <OutcomeLegend />
         <Label kind="small" tone="muted" tip="mapHelp">
-          How to read it
+          {t("viewer.howToRead")}
         </Label>
       </Row>
       <CityMap
@@ -118,8 +120,8 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
       {wide && (
         <Choice<Details>
           options={[
-            { value: "step", label: "This step" },
-            { value: "notes", label: "Algorithm's notes" },
+            { value: "step", label: t("viewer.thisStep") },
+            { value: "notes", label: t("viewer.notes") },
           ]}
           value={side}
           onChange={setSide}
@@ -160,10 +162,10 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
     <View style={{ gap: 10 }}>
       <Choice<Tab>
         options={[
-          { value: "map", label: "Map" },
-          { value: "timeline", label: "Services" },
-          { value: "charts", label: "Charts" },
-          { value: "notes", label: "Notes" },
+          { value: "map", label: t("viewer.map") },
+          { value: "timeline", label: t("viewer.services") },
+          { value: "charts", label: t("viewer.charts") },
+          { value: "notes", label: t("viewer.notesTab") },
         ]}
         value={tab}
         onChange={setTab}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -18,6 +19,7 @@ export default function ResetPassword() {
 }
 
 function Page() {
+  const { t } = useTranslation();
   const [token] = useState(takeLinkToken);
   const [password, setPassword] = useState("");
   const { logout } = useSession();
@@ -35,42 +37,37 @@ function Page() {
     (reset.error instanceof ApiError && reset.error.code === "INVALID_LINK");
 
   return (
-    <AuthScreen title="Choose a new password">
+    <AuthScreen title={t("auth.chooseNew")}>
       <>
         {reset.isSuccess ? (
           <>
-            <Text>
-              Your password was changed, and every device was logged out.
-            </Text>
+            <Text>{t("auth.passwordChanged")}</Text>
             <Button
               kind="main"
               roomy
-              label="Log in"
+              label={t("auth.logIn")}
               onPress={() => router.replace("/login")}
             />
           </>
         ) : useless ? (
           <>
-            <Notice>
-              {reset.error?.message ??
-                "This link is not complete. Open it again from the email."}
-            </Notice>
+            <Notice>{reset.error?.message ?? t("auth.incompleteLink")}</Notice>
             <Button
               kind="main"
               roomy
-              label="Ask for another link"
+              label={t("auth.anotherLink")}
               onPress={() => router.replace("/forgot-password")}
             />
           </>
         ) : (
           <>
             <PasswordField
-              label="New password"
+              label={t("auth.newPassword")}
               autoComplete="new-password"
               hint={
                 missing.length
-                  ? `Still needs ${missing.join(", ")}`
-                  : "This password is good"
+                  ? t("auth.stillNeeds", { list: missing.join(", ") })
+                  : t("auth.goodPassword")
               }
               value={password}
               onChangeText={setPassword}
@@ -80,7 +77,7 @@ function Page() {
             <Button
               kind="main"
               roomy
-              label="Change password"
+              label={t("auth.changePassword")}
               disabled={missing.length > 0}
               busy={reset.isPending}
               onPress={submit}

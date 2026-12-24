@@ -1,0 +1,306 @@
+{
+  "terms": {
+    "scenario": {
+      "title": "Escenario",
+      "text": "La ciudad que quieres probar: sus lugares, la red entre ellos, los servidores, y los usuarios con los servicios que necesitan. Puedes usar el mismo escenario en muchas simulaciones."
+    },
+    "simulation": {
+      "title": "Simulación",
+      "text": "Un algoritmo trabajando en un escenario, segundo a segundo. Al final puedes ver cada decisión que tomó. Cada simulación usa un crédito."
+    },
+    "algorithm": {
+      "title": "Algoritmo",
+      "text": "La estrategia que decide en qué servidor se ejecuta cada servicio, y cuándo moverlo. Simular el mismo escenario con dos algoritmos muestra cuál atiende mejor a sus usuarios."
+    },
+    "smms": {
+      "title": "SMMS",
+      "text": "Muchos agentes pequeños, uno para cada servicio. Cada agente busca por sí mismo el servidor más cercano con espacio para su servicio."
+    },
+    "thea": {
+      "title": "Thea",
+      "text": "Un algoritmo central que decide por todos los servicios. Pondera el retraso para los usuarios, la privacidad y la energía que usan los servidores."
+    },
+    "place": {
+      "title": "Lugar",
+      "text": "Un punto de la ciudad, con una antena a la que se conectan los usuarios cercanos. Las líneas entre lugares son enlaces de red, y cada uno suma algo de retraso."
+    },
+    "server": {
+      "title": "Servidor",
+      "text": "Una computadora en un lugar de la ciudad que ejecuta servicios. Cuanto más cerca está de un usuario, más rápido responde. En el mapa es un cuadrado numerado, y se llena a medida que su CPU se ocupa."
+    },
+    "cloud": {
+      "title": "Nube",
+      "text": "Un centro de datos con espacio para todo, pero lejos, así que sus respuestas tardan más."
+    },
+    "user": {
+      "title": "Usuario",
+      "text": "Alguien en la ciudad que usa una aplicación. Cada punto del mapa es un usuario. Algunos se quedan en el mismo lugar, y otros caminan."
+    },
+    "service": {
+      "title": "Servicio",
+      "text": "El programa que necesita un usuario. Tiene que ejecutarse en un servidor con suficiente CPU y memoria libres. Elegir ese servidor es el trabajo del algoritmo."
+    },
+    "request": {
+      "title": "Peticiones",
+      "text": "En cada paso, cada usuario que está usando una aplicación cuenta como una petición. Puede responderse a tiempo, responderse tarde, o quedar esperando."
+    },
+    "onTime": {
+      "title": "A tiempo",
+      "text": "La respuesta llegó dentro del retraso que el usuario acepta."
+    },
+    "late": {
+      "title": "Tarde",
+      "text": "El usuario recibió una respuesta, pero tardó más de lo que acepta. Normalmente el servicio se ejecuta demasiado lejos."
+    },
+    "waiting": {
+      "title": "Esperando",
+      "text": "El usuario no recibió respuesta, porque el servicio aún no se ejecuta en ningún servidor."
+    },
+    "outcomes": {
+      "title": "A tiempo, tarde y esperando",
+      "text": "A tiempo: la respuesta llegó dentro del retraso que el usuario acepta. Tarde: tardó más que eso. Esperando: el servicio aún no se ejecuta en ningún lugar, así que no hubo respuesta."
+    },
+    "delay": {
+      "title": "Retraso",
+      "text": "Cuánto tarda una respuesta en llegar al usuario, en milisegundos. Crece con los enlaces de red entre el usuario y el servidor."
+    },
+    "acceptedDelay": {
+      "title": "Retraso que acepta un usuario",
+      "text": "El mayor retraso que todavía está bien para el usuario. Todo lo que lo supere cuenta como tarde."
+    },
+    "placed": {
+      "title": "Servicios ubicados",
+      "text": "Cuántos servicios se ejecutaban en un servidor al final. Los demás nunca encontraron uno con espacio."
+    },
+    "moves": {
+      "title": "Traslados",
+      "text": "Cuántas veces un servicio cambió de un servidor a otro. Moverse puede acercarlo a su usuario, pero también gasta tiempo y red."
+    },
+    "power": {
+      "title": "Energía media",
+      "text": "La electricidad que usaron todos los servidores juntos, en promedio, en vatios."
+    },
+    "cpuUse": {
+      "title": "CPU en uso en el borde",
+      "text": "Qué tan ocupados estaban los servidores de la ciudad, todos juntos. La nube no cuenta."
+    },
+    "memory": {
+      "title": "Memoria",
+      "text": "Lo que un servidor tiene disponible para sus servicios. Un servicio solo cabe donde hay suficiente memoria libre."
+    },
+    "step": {
+      "title": "Paso",
+      "text": "Un segundo simulado. En cada paso los usuarios se mueven y hacen peticiones, y el algoritmo puede ubicar o mover servicios."
+    },
+    "steps": {
+      "title": "Pasos",
+      "text": "Cuánto tiempo simular. Un paso es un segundo en la ciudad. 60 bastan para ver a la mayoría de los servicios encontrar un servidor; usa más para ver qué pasa mientras los usuarios caminan."
+    },
+    "seed": {
+      "title": "Semilla",
+      "text": "El número del que salen todas las elecciones al azar. Con la misma semilla siempre obtienes el mismo resultado. Cámbiala para ver si el resultado fue suerte."
+    },
+    "stopWhenPlaced": {
+      "title": "Parar cuando todos estén ubicados",
+      "text": "Termina la simulación en cuanto todos los servicios tienen un servidor. Déjalo apagado para ver también qué pasa después, por ejemplo cuando los usuarios se alejan."
+    },
+    "changes": {
+      "title": "Cambios",
+      "text": "Pasos en los que pasó algo: un servicio se ubicó o se movió, o más usuarios quedaron tarde. Son las pequeñas marcas bajo la línea de tiempo."
+    },
+    "timeline": {
+      "title": "Dónde se ejecutó cada servicio",
+      "text": "Cada línea es un servicio, y el tiempo va de izquierda a derecha. El número dentro es el servidor en el que estaba, y C es la nube. El color dice si sus usuarios estaban a tiempo, tarde o esperando. Una línea oscura debajo significa que se estaba moviendo. Toca en cualquier punto para ir a ese momento."
+    },
+    "notes": {
+      "title": "Notas del algoritmo",
+      "text": "Lo que el algoritmo escribió mientras decidía, en este paso. En SMMS, cada agente se ocupa de un servicio."
+    },
+    "metrics": {
+      "title": "Datos en bruto",
+      "text": "Un archivo JSON con todo lo que EdgeSimPy midió en cada paso, para analizar con tus propias herramientas."
+    },
+    "walking": {
+      "title": "Usuarios que caminan",
+      "text": "Van de un lugar a otro durante la simulación. Un servidor que estaba cerca puede quedar lejos, y el algoritmo quizá tenga que mover su servicio."
+    },
+    "pause": {
+      "title": "Descanso en cada lugar",
+      "text": "Cuántos pasos se queda en un lugar un usuario que camina antes de ir al siguiente."
+    },
+    "serviceSize": {
+      "title": "Tamaño de los servicios",
+      "text": "Cuánta CPU y memoria necesitan. Los pesados llenan los servidores antes, así que algunos pueden no caber."
+    },
+    "mapHelp": {
+      "title": "Cómo leer el mapa",
+      "text": "Los círculos son lugares y las líneas son la red. Los cuadrados numerados son servidores, que se llenan a medida que se ocupan. Los puntos son usuarios: azul es a tiempo, naranja es tarde y vacío es esperando. Un marco punteado es un servidor preparando un servicio, y una flecha es un servicio en movimiento. Toca un servidor o un usuario para seguirlo."
+    },
+    "problems": {
+      "title": "Problemas",
+      "text": "Cosas del escenario que romperían la simulación o darían resultados extraños. Los errores deben corregirse antes de guardar. Los demás son solo avisos."
+    },
+    "credits": {
+      "title": "Créditos",
+      "text": "Cada simulación usa un crédito. Vuelve si la simulación no puede empezar. Borrar una simulación no devuelve su crédito."
+    },
+    "savedScenarios": {
+      "title": "Escenarios guardados",
+      "text": "Cuántos escenarios puede guardar tu cuenta. Borra uno para hacer espacio para otro."
+    },
+    "savedSimulations": {
+      "title": "Simulaciones guardadas",
+      "text": "Cuántas simulaciones puede guardar tu cuenta. Borra una para hacer espacio para otra."
+    },
+    "atOnce": {
+      "title": "Al mismo tiempo",
+      "text": "Cuántas simulaciones pueden estar en curso a la vez. Cuando una termina, puedes empezar otra."
+    },
+    "systemAccounts": {
+      "title": "Cuentas",
+      "text": "Cuántas personas pueden tener una cuenta. Cuando está lleno, las personas nuevas ven cómo pedirte una. Bajarlo no quita a nadie."
+    },
+    "systemSimulations": {
+      "title": "Simulaciones de todos en 24 horas",
+      "text": "Protege los servidores de demasiado trabajo en un día, sin importar los créditos de las personas. Los admins no cuentan."
+    },
+    "startingCredits": {
+      "title": "Primeros créditos",
+      "text": "Con cuántos empieza cada cuenta nueva. Cambiarlo no cambia las cuentas que ya existen."
+    },
+    "invite": {
+      "title": "Invitar",
+      "text": "Garantiza una cuenta a alguien, aunque ya no haya lugar. La persona todavía tiene que crearla, con este correo."
+    }
+  },
+  "fields": {
+    "coordinates": {
+      "title": "Coordenadas",
+      "text": "Dónde está en la ciudad: columna y fila."
+    },
+    "coordinates_trace": {
+      "title": "Recorrido",
+      "text": "Dónde está el usuario en cada paso, del primero al último."
+    },
+    "cpu": {
+      "title": "CPU",
+      "text": "Cuántos núcleos de CPU tiene el servidor."
+    },
+    "memory": {
+      "title": "Memoria",
+      "text": "Cuánta memoria tiene el servidor, en MB."
+    },
+    "disk": {
+      "title": "Disco",
+      "text": "Cuánto disco tiene el servidor, en MB."
+    },
+    "cpu_demand": {
+      "title": "Demanda de CPU",
+      "text": "En un servicio, los núcleos de CPU que necesita. En un servidor, los que ya están ocupados."
+    },
+    "memory_demand": {
+      "title": "Demanda de memoria",
+      "text": "En un servicio, la memoria que necesita, en MB. En un servidor, lo que ya está ocupado."
+    },
+    "disk_demand": {
+      "title": "Demanda de disco",
+      "text": "Disco ya ocupado, en MB."
+    },
+    "delay": {
+      "title": "Retraso",
+      "text": "Milisegundos que este enlace suma a todo lo que lo cruza."
+    },
+    "bandwidth": {
+      "title": "Ancho de banda",
+      "text": "Cuántos datos puede llevar el enlace a la vez."
+    },
+    "bandwidth_demand": {
+      "title": "Demanda de banda",
+      "text": "Cuánto del ancho de banda ya está ocupado."
+    },
+    "wireless_delay": {
+      "title": "Retraso inalámbrico",
+      "text": "Milisegundos entre un usuario y la antena."
+    },
+    "delay_slas": {
+      "title": "Límites de retraso",
+      "text": "El mayor retraso que el usuario acepta en cada aplicación, en milisegundos."
+    },
+    "delays": {
+      "title": "Retrasos",
+      "text": "El retraso de cada aplicación al inicio."
+    },
+    "communication_paths": {
+      "title": "Caminos de comunicación",
+      "text": "El camino por la red hasta cada aplicación."
+    },
+    "making_requests": {
+      "title": "Haciendo peticiones",
+      "text": "Cuándo empieza el usuario a usar cada aplicación."
+    },
+    "providers_trust": {
+      "title": "Confianza en los proveedores",
+      "text": "Cuánto confía el usuario en la empresa detrás de cada servidor."
+    },
+    "privacy_requirement": {
+      "title": "Requisito de privacidad",
+      "text": "Qué tan privado es el servicio. Thea mantiene los privados en servidores en los que el usuario confía."
+    },
+    "infrastructure_provider": {
+      "title": "Proveedor de infraestructura",
+      "text": "La empresa a la que pertenece el servidor."
+    },
+    "active": {
+      "title": "Activo",
+      "text": "Si está encendido."
+    },
+    "available": {
+      "title": "Disponible",
+      "text": "Si acepta nuevos servicios."
+    },
+    "power_model": {
+      "title": "Modelo de energía",
+      "text": "La fórmula que dice cuánta electricidad usa."
+    },
+    "power_model_parameters": {
+      "title": "Parámetros del modelo de energía",
+      "text": "Los valores de la fórmula de su electricidad."
+    },
+    "max_concurrent_layer_downloads": {
+      "title": "Máximo de capas descargadas a la vez",
+      "text": "Cuántas partes de imágenes de contenedor puede descargar a la vez."
+    },
+    "image_digest": {
+      "title": "Identificación de la imagen",
+      "text": "La imagen de contenedor desde la que empieza el servicio."
+    },
+    "duration_values": {
+      "title": "Duraciones",
+      "text": "Durante cuántos pasos el usuario sigue usando la aplicación."
+    },
+    "interval_values": {
+      "title": "Intervalos",
+      "text": "Cuántos pasos espera el usuario antes de usarla de nuevo."
+    },
+    "size": {
+      "title": "Tamaño",
+      "text": "Su tamaño, en MB."
+    },
+    "base_station": {
+      "title": "Estación base",
+      "text": "La antena del lugar donde está."
+    },
+    "network_switch": {
+      "title": "Switch de red",
+      "text": "El equipo de red que conecta el lugar con los demás."
+    },
+    "mobility_model": {
+      "title": "Modelo de movilidad",
+      "text": "Cómo camina el usuario."
+    },
+    "access_patterns": {
+      "title": "Patrones de acceso",
+      "text": "Cuándo hace peticiones el usuario."
+    }
+  }
+}

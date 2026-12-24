@@ -1,15 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { ReactNode, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { OUTCOME_LABEL, OutcomeDot } from "../Legend";
+import { OutcomeDot } from "../Legend";
 import { Button, Field, Label, Row, Text } from "../ui";
 import { TermName } from "@/lib/glossary";
 import { useTheme } from "@/lib/theme";
 import {
-  EVENT_TEXT,
   Frame,
   Selection,
   Trace,
   TraceEvent,
+  describeEvent,
   outcomeOf,
 } from "@/lib/trace";
 
@@ -23,19 +24,19 @@ interface InspectorProps {
 
 /** Details of what is selected or, with nothing selected, of the step. */
 export function Inspector(props: InspectorProps) {
+  const { t } = useTranslation();
   const { selection, onSelect } = props;
   if (!selection) return <StepDetails {...props} />;
-  const names = { server: "Server", service: "Service", user: "User" };
   return (
     <View style={{ gap: 8 }}>
       <Row style={{ justifyContent: "space-between" }}>
         <Label kind="heading" tip={selection.kind}>
-          {names[selection.kind]} {selection.id}
+          {t(`inspector.${selection.kind}`, { id: selection.id })}
         </Label>
         <Button
           iconOnly
           icon="x"
-          label="Stop following"
+          label={t("inspector.stop")}
           onPress={() => onSelect(null)}
         />
       </Row>
@@ -55,10 +56,11 @@ export function Inspector(props: InspectorProps) {
 type DetailsProps = InspectorProps & { id: number };
 
 function StepDetails({ frame, onSelect }: InspectorProps) {
+  const { t } = useTranslation();
   return (
     <View style={{ gap: 6 }}>
       <Label kind="heading" tip="step">
-        What happened in step {frame.step}
+        {t("inspector.whatHappened", { step: frame.step })}
       </Label>
       {frame.events.length ? (
         <EventList
@@ -66,16 +68,17 @@ function StepDetails({ frame, onSelect }: InspectorProps) {
           onPress={(event) => onSelect({ kind: "service", id: event.service })}
         />
       ) : (
-        <Text>No service was placed or moved.</Text>
+        <Text>{t("inspector.nothing")}</Text>
       )}
       <Text kind="small" tone="muted">
-        Tap a server, a user or a service to follow it.
+        {t("inspector.tap")}
       </Text>
     </View>
   );
 }
 
 function ServerDetails({ trace, frame, id, onSelect }: DetailsProps) {
+  const { t } = useTranslation();
   const position = trace.entities.servers.findIndex((s) => s.id === id);
   const server = trace.entities.servers[position];
   const [cpu, memory, , power] = frame.servers[position];
@@ -88,23 +91,23 @@ function ServerDetails({ trace, frame, id, onSelect }: DetailsProps) {
   return (
     <>
       <Text tone="muted">
-        {server.name}, using {Math.round(power)} W
+        {t("inspector.using", { name: server.name, power: Math.round(power) })}
       </Text>
       <Usage label="CPU" used={cpu} total={server.cpu} />
       <Usage
-        label="Memory (MB)"
+        label={t("inspector.memory")}
         tip="memory"
         used={memory}
         total={server.memory}
       />
       <Chips
-        title={`Running ${hosted.length} services`}
+        title={t("inspector.running", { count: hosted.length })}
         ids={hosted.map((service) => service.id)}
         onPress={(service) => onSelect({ kind: "service", id: service })}
       />
       {coming.length > 0 && (
         <Chips
-          title="Being prepared here"
+          title={t("inspector.coming")}
           ids={coming.map((service) => service.id)}
           onPress={(service) => onSelect({ kind: "service", id: service })}
         />
@@ -114,14 +117,15 @@ function ServerDetails({ trace, frame, id, onSelect }: DetailsProps) {
 }
 
 function ServiceDetails({ trace, frame, id, onSelect, onStep }: DetailsProps) {
+  const { t } = useTranslation();
   const position = trace.entities.services.findIndex((s) => s.id === id);
   const service = trace.entities.services[position];
   const [status, server, target] = frame.services[position];
   const sentence = {
-    unplaced: "It has no server.",
-    hosted: `It runs on server ${server}.`,
-    placing: `Server ${target} is preparing it.`,
-    moving: `It runs on server ${server} while server ${target} prepares it.`,
+    unplaced: t("inspector.unplaced"),
+    hosted: t("inspector.hosted", { server }),
+    placing: t("inspector.placing", { target }),
+    moving: t("inspector.moving", { server, target }),
   }[status];
   const history = trace.frames.flatMap((f, index) =>
     f.events
@@ -132,29 +136,33 @@ function ServiceDetails({ trace, frame, id, onSelect, onStep }: DetailsProps) {
     <>
       <Text>{sentence}</Text>
       <Text tone="muted">
-        {service.name}, needs {service.cpu} CPU and {service.memory} MB
+        {t("inspector.needs", {
+          name: service.name,
+          cpu: service.cpu,
+          memory: service.memory,
+        })}
       </Text>
       {server !== null && (
         <Chips
-          title="Server"
+          title={t("inspector.serverTitle")}
           ids={[server]}
           onPress={(item) => onSelect({ kind: "server", id: item })}
         />
       )}
       <Chips
-        title="Used by"
+        title={t("inspector.usedBy")}
         ids={service.users}
         onPress={(user) => onSelect({ kind: "user", id: user })}
       />
-      <Text kind="strong">History</Text>
+      <Text kind="strong">{t("inspector.history")}</Text>
       {history.length === 0 && (
-        <Text tone="muted">It was never placed in this simulation.</Text>
+        <Text tone="muted">{t("inspector.neverPlaced")}</Text>
       )}
       <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
         {history.map(({ event, index, step }, position) => (
           <LinkRow key={position} onPress={() => onStep(index)}>
             <Text kind="small">
-              Step {step}: {EVENT_TEXT[event.type](event)}
+              {t("inspector.stepEvent", { step, event: describeEvent(event) })}
             </Text>
           </LinkRow>
         ))}
@@ -164,6 +172,7 @@ function ServiceDetails({ trace, frame, id, onSelect, onStep }: DetailsProps) {
 }
 
 function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
+  const { t } = useTranslation();
   const position = trace.entities.users.findIndex((u) => u.id === id);
   const user = trace.entities.users[position];
   const { at, requests } = frame.users[position];
@@ -172,8 +181,8 @@ function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
   );
   return (
     <>
-      <Text tone="muted">At place {at.join(", ")}</Text>
-      {requests.length === 0 && <Text>Not using any application now.</Text>}
+      <Text tone="muted">{t("inspector.atPlace", { at: at.join(", ") })}</Text>
+      {requests.length === 0 && <Text>{t("inspector.notUsing")}</Text>}
       {requests.map((request) => {
         const [app, delay, , path] = request;
         const limit = user.slas[app];
@@ -182,23 +191,26 @@ function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
             <Row>
               <OutcomeDot outcome={outcomeOf([request])} />
               <Text kind="strong">
-                {OUTCOME_LABEL[outcomeOf([request])]}, application {app}
+                {t("inspector.application", {
+                  outcome: t(`outcome.${outcomeOf([request])}`),
+                  app,
+                })}
               </Text>
             </Row>
             {delay === null ? (
-              <Text>Its services are not ready yet.</Text>
+              <Text>{t("inspector.notReady")}</Text>
             ) : (
               <>
                 <Usage
-                  label="Delay (ms), up to what they accept"
+                  label={t("inspector.delayUpTo")}
                   tip="acceptedDelay"
                   used={delay}
                   total={limit}
                 />
                 <Text kind="small" tone="muted">
                   {path.length < 2
-                    ? "Served from the same place."
-                    : `The request crosses ${path.length - 1} network links.`}
+                    ? t("inspector.samePlace")
+                    : t("inspector.crosses", { count: path.length - 1 })}
                 </Text>
               </>
             )}
@@ -206,7 +218,7 @@ function UserDetails({ trace, frame, id, onSelect }: DetailsProps) {
         );
       })}
       <Chips
-        title="Services it uses"
+        title={t("inspector.itsServices")}
         ids={services.map((service) => service.id)}
         onPress={(service) => onSelect({ kind: "service", id: service })}
       />
@@ -225,6 +237,7 @@ function Usage({
   used: number;
   total: number;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const over = used > total;
   return (
@@ -234,8 +247,9 @@ function Usage({
           {label}
         </Label>
         <Text kind="small">
-          {used} of {total}
-          {over ? ", over the limit" : ""}
+          {over
+            ? t("inspector.overLimit", { used, total })
+            : t("common.amountOf", { used, total })}
         </Text>
       </Row>
       <View style={{ height: 8, borderRadius: 4, backgroundColor: theme.line }}>
@@ -261,6 +275,7 @@ function Chips({
   ids: number[];
   onPress: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <View style={{ gap: 6 }}>
@@ -270,7 +285,7 @@ function Chips({
           <Pressable
             key={id}
             accessibilityRole="button"
-            accessibilityLabel={`Follow ${id}`}
+            accessibilityLabel={t("inspector.follow", { id })}
             onPress={() => onPress(id)}
             style={{
               minWidth: 34,
@@ -327,7 +342,7 @@ function EventList({
     <ScrollView nestedScrollEnabled style={{ maxHeight: 260 }}>
       {events.map((event, index) => (
         <LinkRow key={index} onPress={() => onPress(event)}>
-          <Text kind="small">{EVENT_TEXT[event.type](event)}</Text>
+          <Text kind="small">{describeEvent(event)}</Text>
         </LinkRow>
       ))}
     </ScrollView>
@@ -338,6 +353,7 @@ const IDLE_AGENT = /^\[Agent \d+\] No actions$/;
 
 /** What the algorithm wrote while deciding, in the step on screen. */
 export function Decisions({ frame }: { frame: Frame }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   // Skips headers such as "[SMMS] [STEP 25]", as the step is already on screen
   const written = frame.decisions.filter(
@@ -351,9 +367,9 @@ export function Decisions({ frame }: { frame: Frame }) {
   return (
     <View style={{ gap: 8 }}>
       <Field
-        label="Find in this step"
+        label={t("inspector.find")}
         tip="notes"
-        placeholder="For example: Agent 3"
+        placeholder={t("inspector.findExample")}
         value={search}
         onChangeText={setSearch}
       />
@@ -366,17 +382,17 @@ export function Decisions({ frame }: { frame: Frame }) {
       </ScrollView>
       {found.length === 0 && (lines.length > 0 || idle === 0) && (
         <Text tone="muted">
-          {lines.length ? "Nothing matches." : "Nothing in this step."}
+          {lines.length ? t("common.notFound") : t("inspector.nothingInStep")}
         </Text>
       )}
       {idle > 0 && (
         <Text kind="small" tone="muted">
-          {idle === 1 ? "1 agent" : `${idle} agents`} did nothing in this step.
+          {t("inspector.idle", { count: idle })}
         </Text>
       )}
       {frame.omittedDecisions > 0 && (
         <Text kind="small" tone="muted">
-          {frame.omittedDecisions} more lines were not kept.
+          {t("inspector.omitted", { count: frame.omittedDecisions })}
         </Text>
       )}
     </View>

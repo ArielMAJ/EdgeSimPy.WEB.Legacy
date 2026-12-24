@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,6 +10,7 @@ import { Button, Icon, Row, Text } from "./ui";
 
 /** On top of every page until the person opens the link of the email. */
 export function ConfirmEmailNotice() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { request } = useSession();
@@ -38,12 +40,12 @@ export function ConfirmEmailNotice() {
           {send.error
             ? send.error.message
             : send.isSuccess
-              ? `Sent. Look for it in ${user.email}, and in the spam folder.`
-              : `Confirm your email to run simulations. We sent a link to ${user.email}.`}
+              ? t("notice.sent", { email: user.email })
+              : t("notice.confirm", { email: user.email })}
         </Text>
         {!send.isSuccess && (
           <Button
-            label="Send again"
+            label={t("notice.sendAgain")}
             busy={send.isPending}
             onPress={() => send.mutate()}
           />

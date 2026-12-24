@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { memo, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Svg, {
@@ -9,6 +10,7 @@ import Svg, {
   Text as SvgText,
 } from "react-native-svg";
 import { type Point, samePoint } from "@/lib/scenario/types";
+import { counted } from "@/lib/format";
 import { font, useTheme } from "@/lib/theme";
 import type { Outcome, Related, Selection } from "@/lib/trace";
 
@@ -83,6 +85,7 @@ export const CityMap = memo(function CityMap({
   onChoosePlace,
   height,
 }: CityMapProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [available, setAvailable] = useState(0);
 
@@ -116,7 +119,10 @@ export const CityMap = memo(function CityMap({
           <Svg
             width={layout.width}
             height={layout.height}
-            accessibilityLabel={`Map with ${servers.length} servers and ${users.length} users`}
+            accessibilityLabel={t("viewer.mapLabel", {
+              servers: counted(servers.length, "server"),
+              users: counted(users.length, "user"),
+            })}
           >
             {/* On the map itself it would also get the presses on servers and users */}
             <Rect
@@ -244,7 +250,10 @@ export const CityMap = memo(function CityMap({
                     onSelect &&
                     (() => onSelect({ kind: "server", id: server.id }))
                   }
-                  accessibilityLabel={`Server ${server.id}, ${Math.round(server.use * 100)}% busy`}
+                  accessibilityLabel={t("viewer.busy", {
+                    id: server.id,
+                    share: `${Math.round(server.use * 100)}%`,
+                  })}
                 >
                   <Rect
                     x={x - width / 2}
@@ -275,7 +284,9 @@ export const CityMap = memo(function CityMap({
                     fill={theme.ink}
                     textAnchor="middle"
                   >
-                    {server.cloud ? `Cloud ${server.id}` : server.id}
+                    {server.cloud
+                      ? t("viewer.cloud", { id: server.id })
+                      : server.id}
                   </SvgText>
                 </G>
               );

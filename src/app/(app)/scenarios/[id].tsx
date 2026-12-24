@@ -1,15 +1,21 @@
+import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { ScenarioEditor } from "@/components/editor/ScenarioEditor";
 import { Fetched, Screen } from "@/components/ui";
 import { useSaveScenario, useScenarioFile } from "@/lib/data";
 
 export default function EditScenario() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const scenario = useScenarioFile(id);
   const save = useSaveScenario();
   return (
-    <Screen full title={scenario.data?.info.name ?? "Scenario"} tip="scenario">
-      <Fetched query={scenario} loading="Loading the scenario">
+    <Screen
+      full
+      title={scenario.data?.info.name ?? t("newRun.scenario")}
+      tip="scenario"
+    >
+      <Fetched query={scenario} loading={t("scenarios.loadingOne")}>
         {({ info, content }) => (
           <ScenarioEditor
             initial={{

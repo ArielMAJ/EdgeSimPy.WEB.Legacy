@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactNode, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -12,6 +13,7 @@ import { Field, Icon, Text } from "@/components/ui";
 import { Reveal, Swap } from "@/components/motion";
 import { APP_NAME } from "@/lib/about";
 import { font, useIsWide, useTheme } from "@/lib/theme";
+import { PreferencesBar } from "@/components/Preferences";
 import { LiveCity, NIGHT } from "./LiveCity";
 
 /** Between what is in the form, also for what opens and closes in it */
@@ -52,6 +54,9 @@ export function AuthScreen({
         </Reveal>
       </View>
       {children}
+      <View style={{ alignItems: "center", marginTop: 8 }}>
+        <PreferencesBar />
+      </View>
     </View>
   );
 
@@ -118,6 +123,7 @@ function Showcase({
   wide?: boolean;
   style: { flex?: number; height?: number; paddingTop?: number };
 }) {
+  const { t } = useTranslation();
   const [size, setSize] = useState<{ width: number; height: number } | null>(
     null
   );
@@ -157,9 +163,7 @@ function Showcase({
             lineHeight: wide ? 28 : 21,
           }}
         >
-          {wide
-            ? "Design a city with servers and users, choose the algorithm that decides where services run, and watch every decision it makes."
-            : "Design a city, and watch where its services run."}
+          {wide ? t("auth.pitch") : t("auth.shortPitch")}
         </Text>
       </View>
     </View>
@@ -179,6 +183,7 @@ export function AuthField(props: React.ComponentProps<typeof Field>) {
 }
 
 export function PasswordField(props: React.ComponentProps<typeof Field>) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [shown, setShown] = useState(false);
   return (
@@ -192,7 +197,7 @@ export function PasswordField(props: React.ComponentProps<typeof Field>) {
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={shown ? "Hide what I typed" : "Show what I typed"}
+        accessibilityLabel={shown ? t("auth.hideTyped") : t("auth.showTyped")}
         onPress={() => setShown(!shown)}
         style={{
           position: "absolute",

@@ -1,4 +1,5 @@
-import { useColorScheme, useWindowDimensions } from "react-native";
+import { Platform, useColorScheme, useWindowDimensions } from "react-native";
+import { createPreference } from "./preference";
 
 const light = {
   ground: "#EDF2F6",
@@ -44,8 +45,28 @@ const dark: typeof light = {
 
 export type Theme = typeof light;
 
-export const useTheme = (): Theme =>
-  useColorScheme() === "dark" ? dark : light;
+export type Mode = "light" | "dark";
+
+export const themePreference = createPreference(
+  "edgesimpy.theme",
+  ["device", "light", "dark"],
+  "device"
+);
+
+export function useMode(): Mode {
+  const ofDevice = useColorScheme() === "dark" ? "dark" : "light";
+  const chosen = themePreference.use() ?? "device";
+  return chosen === "device" ? ofDevice : chosen;
+}
+
+export const useTheme = (): Theme => (useMode() === "dark" ? dark : light);
+
+/** What the browser draws on its own, such as scroll bars and the first moment. */
+export function paintBrowser(mode: Mode): void {
+  if (Platform.OS !== "web") return;
+  document.documentElement.style.colorScheme = mode;
+  document.body.style.backgroundColor = (mode === "dark" ? dark : light).ground;
+}
 
 export const WIDE = 900;
 export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;

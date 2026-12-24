@@ -41,3 +41,11 @@ npm run typecheck
 | `src/lib/scenario` | Creates, changes and checks scenarios. No interface here |
 | `src/lib/trace.ts` | Reads the recording of a run |
 | `src/lib/api.ts`, `data.ts` | GraphQL requests and their cache |
+
+## Languages
+
+The texts are in `src/i18n/locales`, one folder for each language, and [i18next](https://www.i18next.com) shows them. The app begins in the first language of the device that it has, then in the one of the region or time zone, and then in English. People can choose another one.
+
+- **A new text** goes in the files of every language, and is used with `t("section.name")`. The compiler refuses a key that doesn't exist, and `npm test` says what is missing in each language.
+- **A new language** is a copy of the folder of another one, translated, and a line in `src/i18n/index.ts`.
+- **Messages of the servers** come in English. `src/i18n/server-messages.ts` recognizes them.

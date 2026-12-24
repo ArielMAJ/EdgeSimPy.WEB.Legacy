@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import {
@@ -41,6 +42,7 @@ export function PlacePanel({
   onChange,
   onOpen,
 }: PlacePanelProps) {
+  const { t } = useTranslation();
   const [adding, setAdding] = useState<"server" | "user">("user");
   const [model, setModel] = useState<ServerModel>("E5430");
   const [cpu, setCpu] = useState(2);
@@ -56,15 +58,15 @@ export function PlacePanel({
   return (
     <Panel>
       <Label kind="heading" tip="place">
-        Place {at.join(", ")}
+        {t("editor.place", { at: at.join(", ") })}
       </Label>
       {!servers.length && !users.length && (
-        <Text tone="muted">Nothing here yet.</Text>
+        <Text tone="muted">{t("place.nothing")}</Text>
       )}
       {servers.map((server) => (
         <ItemRow
           key={server.attributes.id}
-          title={`Server ${server.attributes.id}`}
+          title={t("place.server", { id: server.attributes.id })}
           detail={`${server.attributes.cpu} CPU, ${server.attributes.memory} MB`}
           onPress={() => onOpen("EdgeServer", server.attributes.id)}
         />
@@ -72,24 +74,26 @@ export function PlacePanel({
       {users.map((user: Item) => (
         <ItemRow
           key={user.attributes.id}
-          title={`User ${user.attributes.id}`}
-          detail={isWalking(user) ? "Starts here and walks" : "Stays here"}
+          title={t("place.user", { id: user.attributes.id })}
+          detail={
+            isWalking(user) ? t("place.startsHere") : t("place.staysHere")
+          }
           onPress={() => onOpen("User", user.attributes.id)}
         />
       ))}
       <Choice<"server" | "user">
-        label="Add here"
+        label={t("place.addHere")}
         value={adding}
         onChange={setAdding}
         options={[
-          { value: "user", label: "A user" },
-          { value: "server", label: "A server" },
+          { value: "user", label: t("place.aUser") },
+          { value: "server", label: t("place.aServer") },
         ]}
       />
       {adding === "server" ? (
         <>
           <Select
-            label="Server model"
+            label={t("place.model")}
             tip="server"
             value={model}
             onChange={setModel}
@@ -108,14 +112,14 @@ export function PlacePanel({
           />
           <Button
             icon="plus"
-            label="Add server"
+            label={t("place.addServer")}
             onPress={() => onChange(addServer(scenario, at, model))}
           />
         </>
       ) : (
         <>
           <NumberField
-            label="CPU their service needs"
+            label={t("place.cpuNeeds")}
             tip="service"
             value={cpu}
             onChange={setCpu}
@@ -123,7 +127,7 @@ export function PlacePanel({
             max={64}
           />
           <NumberField
-            label="Memory it needs (MB)"
+            label={t("place.memoryNeeds")}
             tip="memory"
             value={memory}
             onChange={setMemory}
@@ -132,7 +136,7 @@ export function PlacePanel({
             step={128}
           />
           <NumberField
-            label="Delay they accept (ms)"
+            label={t("place.accepts")}
             tip="acceptedDelay"
             value={sla}
             onChange={setSla}
@@ -141,7 +145,7 @@ export function PlacePanel({
           />
           <Button
             icon="user-plus"
-            label="Add user"
+            label={t("place.addUser")}
             onPress={() =>
               onChange(addUser(scenario, { at, cpu, memory, sla }))
             }

@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Href, Redirect, Slot, router, usePathname } from "expo-router";
 import { Fragment } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PreferencesBar } from "@/components/Preferences";
 import { Brand } from "@/components/Brand";
 import { NIGHT } from "@/components/auth/LiveCity";
 import { ConfirmEmailNotice } from "@/components/ConfirmEmailNotice";
@@ -13,39 +15,39 @@ import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
 const SECTIONS: {
   href: Href;
-  label: string;
+  label: "simulations" | "scenarios" | "guide" | "admin" | "account";
   icon: IconName;
   matches: (path: string) => boolean;
   onlyAdmins?: boolean;
 }[] = [
   {
     href: "/",
-    label: "Simulations",
+    label: "simulations",
     icon: "activity",
     matches: (path) => path === "/" || /^\/(runs|compare)/.test(path),
   },
   {
     href: "/scenarios",
-    label: "Scenarios",
+    label: "scenarios",
     icon: "map",
     matches: (path) => path.startsWith("/scenarios"),
   },
   {
     href: "/guide",
-    label: "Guide",
+    label: "guide",
     icon: "help-circle",
     matches: (path) => path.startsWith("/guide"),
   },
   {
     href: "/admin",
-    label: "Admin",
+    label: "admin",
     icon: "sliders",
     matches: (path) => path.startsWith("/admin"),
     onlyAdmins: true,
   },
   {
     href: "/account",
-    label: "Account",
+    label: "account",
     icon: "user",
     matches: (path) => /^\/(account|about)/.test(path),
   },
@@ -68,6 +70,7 @@ export default function AppLayout() {
 }
 
 function Navigation({ wide }: { wide: boolean }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
@@ -118,7 +121,7 @@ function Navigation({ wide }: { wide: boolean }) {
                 tone={current ? "ink" : "muted"}
                 numberOfLines={1}
               >
-                {label}
+                {t(`nav.${label}`)}
               </Text>
             </Pressable>
           );
@@ -142,13 +145,13 @@ function Navigation({ wide }: { wide: boolean }) {
       <Button
         kind="main"
         icon="play"
-        label="New simulation"
+        label={t("nav.newSimulation")}
         onPress={() => router.navigate("/runs/new")}
       />
       <View accessibilityRole="tablist" style={{ flex: 1, gap: 4 }}>
         {sections.map(({ label, icon, href, matches }) => {
           const current = matches(path);
-          const last = label === "Account";
+          const last = label === "account";
           return (
             <Fragment key={label}>
               {last && (
@@ -158,7 +161,7 @@ function Navigation({ wide }: { wide: boolean }) {
               )}
               <Pressable
                 accessibilityRole="tab"
-                accessibilityLabel={label}
+                accessibilityLabel={t(`nav.${label}`)}
                 accessibilityState={{ selected: current }}
                 onPress={() => router.navigate(href)}
                 style={({ pressed }) => ({
@@ -184,7 +187,7 @@ function Navigation({ wide }: { wide: boolean }) {
                         {user.name}
                       </Text>
                       <Text kind="small" style={{ color: NIGHT.quiet }}>
-                        {label}
+                        {t(`nav.${label}`)}
                       </Text>
                     </View>
                   </>
@@ -199,7 +202,7 @@ function Navigation({ wide }: { wide: boolean }) {
                       kind="strong"
                       style={{ color: current ? NIGHT.text : NIGHT.quiet }}
                     >
-                      {label}
+                      {t(`nav.${label}`)}
                     </Text>
                   </>
                 )}
@@ -208,13 +211,16 @@ function Navigation({ wide }: { wide: boolean }) {
           );
         })}
       </View>
-      <View style={{ flexDirection: "row", gap: 4, marginTop: -14 }}>
-        <SmallLink
-          icon="info"
-          label="About"
-          onPress={() => router.navigate("/about")}
-        />
-        <SmallLink icon="log-out" label="Log out" onPress={logout} />
+      <View style={{ gap: 6, marginTop: -14 }}>
+        <PreferencesBar night />
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          <SmallLink
+            icon="info"
+            label={t("nav.about")}
+            onPress={() => router.navigate("/about")}
+          />
+          <SmallLink icon="log-out" label={t("nav.logOut")} onPress={logout} />
+        </View>
       </View>
     </View>
   );
