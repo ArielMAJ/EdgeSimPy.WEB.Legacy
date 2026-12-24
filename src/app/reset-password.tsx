@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Button, Field, Notice, Panel, Screen, Text } from "@/components/ui";
+import { AuthScreen, PasswordField } from "@/components/auth/AuthScreen";
+import { Button, Notice, Text } from "@/components/ui";
 import { ApiError, graphql, mutations } from "@/lib/api";
 import { takeLinkToken } from "@/lib/link-token";
 import { missingInPassword } from "@/lib/password";
@@ -25,8 +26,8 @@ export default function ResetPassword() {
     (reset.error instanceof ApiError && reset.error.code === "INVALID_LINK");
 
   return (
-    <Screen narrow title="Choose a new password">
-      <Panel>
+    <AuthScreen title="Choose a new password">
+      <>
         {reset.isSuccess ? (
           <>
             <Text>
@@ -34,6 +35,7 @@ export default function ResetPassword() {
             </Text>
             <Button
               kind="main"
+              roomy
               label="Log in"
               onPress={() => router.replace("/login")}
             />
@@ -46,15 +48,15 @@ export default function ResetPassword() {
             </Notice>
             <Button
               kind="main"
+              roomy
               label="Ask for another link"
               onPress={() => router.replace("/forgot-password")}
             />
           </>
         ) : (
           <>
-            <Field
+            <PasswordField
               label="New password"
-              secureTextEntry
               autoComplete="new-password"
               hint={
                 missing.length
@@ -68,6 +70,7 @@ export default function ResetPassword() {
             {reset.error && <Notice>{reset.error.message}</Notice>}
             <Button
               kind="main"
+              roomy
               label="Change password"
               disabled={missing.length > 0}
               busy={reset.isPending}
@@ -75,7 +78,7 @@ export default function ResetPassword() {
             />
           </>
         )}
-      </Panel>
-    </Screen>
+      </>
+    </AuthScreen>
   );
 }
