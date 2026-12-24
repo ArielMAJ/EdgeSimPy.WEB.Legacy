@@ -16,7 +16,8 @@ import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
 const SECTIONS: {
   href: Href;
-  label: "simulations" | "scenarios" | "guide" | "admin" | "account";
+  label:
+    "simulations" | "scenarios" | "algorithms" | "guide" | "admin" | "account";
   icon: IconName;
   matches: (path: string) => boolean;
   onlyAdmins?: boolean;
@@ -32,6 +33,12 @@ const SECTIONS: {
     label: "scenarios",
     icon: "map",
     matches: (path) => path.startsWith("/scenarios"),
+  },
+  {
+    href: "/algorithms",
+    label: "algorithms",
+    icon: "code",
+    matches: (path) => path.startsWith("/algorithms"),
   },
   {
     href: "/guide",

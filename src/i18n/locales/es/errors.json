@@ -46,5 +46,16 @@
   "internal": "El simulador tuvo un problema interno.",
   "tooSlow": "La simulación tardó demasiado. Usa menos pasos o un escenario más pequeño.",
   "stopped": "La simulación se detuvo de repente, quizá por falta de memoria.",
-  "stoppedWith": "La simulación se detuvo con un error. {{details}}"
+  "stoppedWith": "La simulación se detuvo con un error. {{details}}",
+  "algorithmLimit_one": "Puedes guardar hasta {{count}} algoritmo. Elimina uno para hacer espacio.",
+  "algorithmLimit_other": "Puedes guardar hasta {{count}} algoritmos. Elimina uno para hacer espacio.",
+  "newerVersion": "Hay una versión más nueva de este algoritmo, guardada en otro lugar. Copia tus cambios y ábrelo de nuevo.",
+  "cantRun": "{{name}} no puede ejecutarse. Línea {{line}}: {{message}}",
+  "atLine": "Línea {{line}}: {{message}}",
+  "endlessLoop": "La simulación tardó demasiado y se detuvo. Busca un bucle que nunca termina, o prueba con menos pasos.",
+  "algorithmStopped": "El algoritmo detuvo la simulación sin aviso, quizás por falta de memoria.",
+  "resultsTooBig": "Los resultados son demasiado grandes. Prueba con menos pasos o un escenario más pequeño.",
+  "sandboxBusy": "El lugar donde se ejecutan los algoritmos propios está ocupado, o llegó a su límite de este mes. Los ejemplos aún funcionan. Inténtalo más tarde.",
+  "sandboxOff": "Los algoritmos propios aún no se ejecutan en este sistema.",
+  "onlyOwner": "Solo quien lo creó puede cambiarlo."
 }

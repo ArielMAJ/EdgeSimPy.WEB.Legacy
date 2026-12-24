@@ -25,9 +25,9 @@ export function findNextStep(
     if (
       run.summary?.steps === last.summary?.steps &&
       run.scenarioId === last.scenarioId &&
-      !alike.has(run.algorithm)
+      !alike.has(run.algorithmId)
     ) {
-      alike.set(run.algorithm, run.id);
+      alike.set(run.algorithmId, run.id);
     }
   }
   const { scenarioId, scenarioName } = last;

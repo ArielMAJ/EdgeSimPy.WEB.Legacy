@@ -9,7 +9,10 @@ import {
   PAGE_SIZE,
   AccountUsage,
   Algorithm,
+  AlgorithmCode,
+  AlgorithmVersion,
   ApiError,
+  CodeProblem,
   CreditChange,
   CurrentUser,
   Feature,
@@ -21,6 +24,9 @@ import {
   RunInfo,
   RunStatus,
   ScenarioInfo,
+  Scope,
+  Shareable,
+  Sharing,
   graphql,
   mutations,
   queries,
@@ -42,30 +48,55 @@ const isChanging = ({ status, createdAt }: RunInfo) =>
 
 /** Lists come in pages, as the services limit the size of an answer. */
 async function readAll<T>(
-  readPage: (offset: number) => Promise<T[]>
+  readPage: (offset: number) => Promise<T[]>,
+  most: number
 ): Promise<T[]> {
   const items: T[] = [];
   for (;;) {
     const page = await readPage(items.length);
     items.push(...page);
-    if (page.length < PAGE_SIZE) return items;
+    if (page.length < PAGE_SIZE || items.length >= most) return items;
   }
 }
 
-export function useScenarios() {
+/** Which ones a list has */
+export interface Listed {
+  scope: Scope;
+  search?: string;
+}
+const MINE: Listed = { scope: "mine" };
+/** Everything someone can use, to choose from */
+export const AVAILABLE: Listed = { scope: "available" };
+/** Lists of others can be huge, and nobody reads more than this. They search instead */
+const MOST_OF_OTHERS = 200;
+
+function useList<T>(
+  name: "scenarios" | "runs" | "savedAlgorithms",
+  { scope, search = "" }: Listed,
+  refetchInterval?: (items: T[] | undefined) => number | false
+) {
   const { request } = useSession();
   return useQuery({
-    queryKey: ["scenarios"],
+    queryKey: [name, scope, search],
+    placeholderData: keepPreviousData,
     queryFn: () =>
-      readAll(async (offset) => {
-        const page = await request<{ scenarios: ScenarioInfo[] }>(
-          queries.scenarios,
-          { offset }
-        );
-        return page.scenarios;
-      }),
+      readAll(
+        async (offset) =>
+          (
+            await request<Record<typeof name, T[]>>(queries[name], {
+              offset,
+              scope,
+              search,
+            })
+          )[name],
+        scope === "mine" ? Infinity : MOST_OF_OTHERS
+      ),
+    refetchInterval: ({ state }) => refetchInterval?.(state.data) ?? false,
   });
 }
+
+export const useScenarios = (listed = MINE) =>
+  useList<ScenarioInfo>("scenarios", listed);
 
 export function useScenarioFile(id: string | undefined) {
   const { request } = useSession();
@@ -316,6 +347,155 @@ export const useSaveGrant = () =>
 export const useDeleteGrant = () =>
   useAdminMutation<{ id: string }>(mutations.deleteGrant);
 
+/** One, from anyone who shows it */
+export function useAlgorithm(id: string) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["algorithm", id],
+    queryFn: async () =>
+      (await request<{ algorithm: Algorithm }>(queries.algorithm, { id }))
+        .algorithm,
+  });
+}
+
+export function useAlgorithmVersions(id: string) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["algorithmVersions", id],
+    queryFn: async () =>
+      (
+        await request<{ algorithmVersions: AlgorithmVersion[] }>(
+          queries.algorithmVersions,
+          { id }
+        )
+      ).algorithmVersions,
+  });
+}
+
+/** A version never changes, so it is only read once. */
+export function useAlgorithmCode(id: string | undefined, version?: number) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["algorithmCode", id, version],
+    enabled: !!id && !!version,
+    staleTime: Infinity,
+    queryFn: async () =>
+      (
+        await request<{ algorithmCode: AlgorithmCode }>(queries.algorithmCode, {
+          id,
+          version,
+        })
+      ).algorithmCode,
+  });
+}
+
+export const useSavedAlgorithms = (listed = MINE) =>
+  useList<Algorithm>("savedAlgorithms", listed);
+
+/** Asks the simulator what would stop this code from running. */
+export function useCheckAlgorithm() {
+  const { request } = useSession();
+  return async (code: string) =>
+    (
+      await request<{ checkAlgorithm: CodeProblem[] }>(queries.checkAlgorithm, {
+        code,
+      })
+    ).checkAlgorithm;
+}
+
+function useAlgorithmMutation<T>(
+  name: "createAlgorithm" | "saveAlgorithmVersion" | "updateAlgorithm"
+) {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (variables: T) =>
+      (
+        await request<Record<typeof name, Algorithm>>(
+          mutations[name],
+          variables as Record<string, unknown>
+        )
+      )[name],
+    onSuccess: (algorithm) => {
+      queryClient.setQueryData(["algorithm", algorithm.id], algorithm);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["savedAlgorithms"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["algorithmVersions", algorithm.id],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["usage"] }),
+      ]);
+    },
+  });
+}
+
+export const useCreateAlgorithm = () =>
+  useAlgorithmMutation<{
+    input: {
+      name: string;
+      description: string;
+      code: string;
+      basedOn?: string;
+    };
+  }>("createAlgorithm");
+export const useSaveVersion = () =>
+  useAlgorithmMutation<{
+    id: string;
+    input: { code: string; note: string; basedOnVersion: number };
+  }>("saveAlgorithmVersion");
+export const useUpdateAlgorithm = () =>
+  useAlgorithmMutation<{
+    id: string;
+    input: { name: string; description: string };
+  }>("updateAlgorithm");
+
+export function useDeleteAlgorithm() {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => request(mutations.deleteAlgorithm, { id }),
+    onSuccess: () =>
+      Promise.all(
+        ["savedAlgorithms", "usage"].map((name) =>
+          queryClient.invalidateQueries({ queryKey: [name] })
+        )
+      ),
+  });
+}
+
+export function useSharing(kind: Shareable, id: string, enabled: boolean) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["sharing", id],
+    enabled,
+    queryFn: async () =>
+      (await request<{ sharing: Sharing }>(queries.sharing, { kind, id }))
+        .sharing,
+  });
+}
+
+export function useShare(kind: Shareable, id: string) {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Sharing) =>
+      (await request<{ share: Sharing }>(mutations.share, { kind, id, input }))
+        .share,
+    onSuccess: (sharing) => {
+      queryClient.setQueryData(["sharing", id], sharing);
+      const lists = {
+        algorithm: ["savedAlgorithms", "algorithm"],
+        scenario: ["scenarios", "scenario"],
+        run: ["runs", "run"],
+      }[kind];
+      return Promise.all(
+        lists.map((name) => queryClient.invalidateQueries({ queryKey: [name] }))
+      );
+    },
+  });
+}
+
+/** The ones that come with the system */
 export function useAlgorithms() {
   const { request } = useSession();
   return useQuery({
@@ -327,17 +507,26 @@ export function useAlgorithms() {
   });
 }
 
-export function useRuns() {
+export const useRuns = (listed = MINE) =>
+  useList<RunInfo>("runs", listed, (runs) =>
+    runs?.some(isChanging) ? REFRESH_MS : false
+  );
+
+/** Of anyone who shows them, in the order of the ids. */
+export function useRunsById(ids: string[]) {
   const { request } = useSession();
   return useQuery({
-    queryKey: ["runs"],
+    queryKey: ["runsById", ...ids],
     queryFn: () =>
-      readAll(
-        async (offset) =>
-          (await request<{ runs: RunInfo[] }>(queries.runs, { offset })).runs
+      Promise.all(
+        ids.map(async (id) =>
+          request<{ run: RunInfo }>(queries.run, { id }).then(
+            ({ run }) => run,
+            // Deleted, or not shared any more
+            () => null
+          )
+        )
       ),
-    refetchInterval: ({ state }) =>
-      state.data?.some(isChanging) ? REFRESH_MS : false,
   });
 }
 
@@ -378,7 +567,7 @@ export function useStartRuns() {
       ...settings
     }: {
       scenarioId: string;
-      algorithms: string[];
+      algorithms: { id: string; version?: number }[];
       maxSteps: number;
       seed: number;
       stopWhenPlaced: boolean;
@@ -388,7 +577,13 @@ export function useStartRuns() {
         for (const algorithm of algorithms) {
           const { createRun } = await request<{ createRun: { id: string } }>(
             mutations.createRun,
-            { input: { ...settings, algorithm } }
+            {
+              input: {
+                ...settings,
+                algorithm: algorithm.id,
+                algorithmVersion: algorithm.version,
+              },
+            }
           );
           ids.push(createRun.id);
         }

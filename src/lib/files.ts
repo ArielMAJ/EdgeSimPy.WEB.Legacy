@@ -5,13 +5,15 @@ import { ungzip } from "pako";
 import i18n from "@/i18n";
 import { Platform } from "react-native";
 
-/** Lets the user choose a JSON file. Returns null if they give up. */
-export async function pickTextFile(): Promise<{
+/** Lets the user choose a file, a JSON one unless said otherwise. Returns null if they give up. */
+export async function pickTextFile(
+  type = ["application/json", "text/plain"]
+): Promise<{
   name: string;
   text: string;
 } | null> {
   const result = await DocumentPicker.getDocumentAsync({
-    type: ["application/json", "text/plain"],
+    type,
     copyToCacheDirectory: true,
   });
   if (result.canceled) return null;

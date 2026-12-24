@@ -46,5 +46,16 @@
   "internal": "The simulator had an internal problem.",
   "tooSlow": "The simulation took too long. Use fewer steps or a smaller scenario.",
   "stopped": "The simulation stopped unexpectedly, possibly out of memory.",
-  "stoppedWith": "The simulation stopped with an error. {{details}}"
+  "stoppedWith": "The simulation stopped with an error. {{details}}",
+  "algorithmLimit_one": "You can save up to {{count}} algorithm. Delete one to make room.",
+  "algorithmLimit_other": "You can save up to {{count}} algorithms. Delete one to make room.",
+  "newerVersion": "There is a newer version of this algorithm, saved somewhere else. Copy your changes and open it again.",
+  "cantRun": "{{name}} can't run. Line {{line}}: {{message}}",
+  "atLine": "Line {{line}}: {{message}}",
+  "endlessLoop": "The simulation took too long and was stopped. Look for a loop that never ends, or try fewer steps.",
+  "algorithmStopped": "The algorithm stopped the simulation unexpectedly, possibly for lack of memory.",
+  "resultsTooBig": "The results are too big. Try fewer steps or a smaller scenario.",
+  "sandboxBusy": "The place where own algorithms run is busy, or reached its limit of this month. The examples still work. Try again later.",
+  "sandboxOff": "Own algorithms can't run in this system yet.",
+  "onlyOwner": "Only its owner can change it."
 }
