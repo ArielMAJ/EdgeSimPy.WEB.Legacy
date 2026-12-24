@@ -1,10 +1,11 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
   Easing,
   type LayoutChangeEvent,
   PanResponder,
+  Platform,
   type StyleProp,
   View,
   type ViewStyle,
@@ -19,7 +20,7 @@ let still = false;
 AccessibilityInfo.isReduceMotionEnabled().then((value) => (still = value));
 AccessibilityInfo.addEventListener(
   "reduceMotionChanged",
-  (value) => (still = value)
+  (value) => (still = value),
 );
 
 const go = (value: Animated.Value, toValue: number, duration: number) =>
@@ -114,7 +115,7 @@ export function Reveal({
   );
 }
 
-/** Changes a text by fading it, instead of replacing it at once. */
+/** Changes a text, or what depends on it, by fading instead of replacing at once. */
 export function Swap({
   text,
   children,
@@ -135,11 +136,17 @@ export function Swap({
 
 /** Less than this is a press of someone whose hand moved a little */
 const DRAG_PX = 5;
-/** Pixels per millisecond: a quick flick is enough, without going past the middle */
+/** Pixels per millisecond: a quick flick is enough, without going far */
 const FLICK = 0.3;
+/** How much of the way to the next option has to be passed. More than half, so that a
+ * hand that shakes in the middle doesn't change it back and forth */
+const THRESHOLD = 0.6;
+/** Someone who only goes past an option on the way to another doesn't choose it */
+const STAY_MS = 120;
 
 /**
- * Options side by side with the same width, where the chosen one can also be dragged.
+ * Options side by side with the same width, where the chosen one can also be dragged. It
+ * changes while it is dragged, and not only at the end.
  * The parts go in what is around them, in the row with them, and in `Thumb`.
  */
 export function useSlide({
@@ -157,54 +164,71 @@ export function useSlide({
   const width = useRef(0);
   // On the web, letting go is also a click
   const dragged = useRef(false);
-  const latest = useRef(onChange);
+  // The drag goes on while these change, so it can't start again with each of them
+  const latest = useRef({ index, count, onChange });
   useEffect(() => {
-    latest.current = onChange;
-  }, [onChange]);
+    latest.current = { index, count, onChange };
+  });
 
   useEffect(() => {
+    if (dragged.current) return;
     const animation = go(position, index, MOVE_MS);
     animation.start();
     return () => animation.stop();
   }, [position, index]);
 
-  const responder = useMemo(() => {
-    const inside = (place: number) => Math.min(count - 1, Math.max(0, place));
-    const place = (dx: number) =>
-      inside(index + dx / (width.current / count || 1));
+  const [drag] = useState(() => {
+    let from = 0;
+    let near = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const inside = (place: number) =>
+      Math.min(latest.current.count - 1, Math.max(0, place));
+    const choose = (next: number) => {
+      clearTimeout(timer);
+      if (next !== latest.current.index) latest.current.onChange(next);
+    };
     const letGo = (next: number) => {
       setOver(null);
-      if (next === index) go(position, index, MOVE_MS).start();
-      else latest.current(next);
+      choose(next);
+      go(position, next, MOVE_MS).start();
       setTimeout(() => (dragged.current = false));
     };
-    return PanResponder.create({
+    const responder = PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
         Math.abs(dx) > DRAG_PX && Math.abs(dx) > Math.abs(dy),
       onPanResponderGrant: () => {
         dragged.current = true;
+        from = near = latest.current.index;
         position.stopAnimation();
       },
       onPanResponderMove: (_, { dx }) => {
-        position.setValue(place(dx));
-        setOver(Math.round(place(dx)));
+        const place = inside(
+          from + dx / (width.current / latest.current.count || 1),
+        );
+        position.setValue(place);
+        if (Math.abs(place - near) < THRESHOLD) return;
+        near = Math.round(place);
+        setOver(near);
+        clearTimeout(timer);
+        timer = setTimeout(choose, STAY_MS, near);
       },
-      onPanResponderRelease: (_, { dx, vx }) => {
-        const nearest = Math.round(place(dx));
-        const flicked = Math.abs(vx) > FLICK && nearest === index;
-        letGo(flicked ? inside(index + Math.sign(vx)) : nearest);
+      onPanResponderRelease: (_, { vx }) => {
+        const flicked = Math.abs(vx) > FLICK && near === from;
+        letGo(flicked ? inside(from + Math.sign(vx)) : near);
       },
       onPanResponderTerminationRequest: () => false,
-      onPanResponderTerminate: () => letGo(index),
+      onPanResponderTerminate: () => letGo(near),
     });
-  }, [index, count, position]);
+    return { handlers: responder.panHandlers, stop: () => clearTimeout(timer) };
+  });
+  useEffect(() => drag.stop, [drag]);
 
   return {
     position,
     /** The one that looks chosen now */
     shown: over ?? index,
     around: {
-      ...responder.panHandlers,
+      ...drag.handlers,
       // Up and down still scrolls the page
       style: { touchAction: "pan-y", userSelect: "none" } as object,
     },
@@ -218,6 +242,11 @@ export function useSlide({
     },
   };
 }
+
+/** For the name of an option, whose colour changes little by little. Only on the web. */
+export const softColor = Platform.select({
+  web: { transitionProperty: "color", transitionDuration: "250ms" } as object,
+});
 
 /** Behind the chosen one of some options with the same width. */
 export function Thumb({
