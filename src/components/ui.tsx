@@ -198,6 +198,7 @@ export function Button({
   disabled,
   busy,
   iconOnly,
+  roomy,
 }: {
   label: string;
   icon?: IconName;
@@ -207,6 +208,8 @@ export function Button({
   busy?: boolean;
   /** The label is still read by screen readers */
   iconOnly?: boolean;
+  /** For pages with a single thing to do */
+  roomy?: boolean;
 }) {
   const theme = useTheme();
   const height = useControlHeight();
@@ -225,17 +228,18 @@ export function Button({
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: height,
+        minHeight: roomy ? 50 : height,
         minWidth: height,
         paddingHorizontal: iconOnly ? 8 : 12,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
-        borderRadius: 6,
+        borderRadius: roomy ? 10 : 6,
         borderWidth: kind === "main" ? 0 : 1,
         borderColor: theme.line,
-        backgroundColor: kind === "main" ? theme.action : theme.surface,
+        backgroundColor:
+          kind !== "main" ? theme.surface : roomy ? theme.onTime : theme.action,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
@@ -245,7 +249,11 @@ export function Button({
         icon && <Icon name={icon} color={color} />
       )}
       {!iconOnly && (
-        <Text kind="strong" style={{ color }} numberOfLines={1}>
+        <Text
+          kind="strong"
+          style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+          numberOfLines={1}
+        >
           {label}
         </Text>
       )}

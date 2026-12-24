@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Button, Field, Notice, Panel, Screen, Text } from "@/components/ui";
+import { AuthField, AuthScreen, TextLink } from "@/components/auth/AuthScreen";
+import { Button, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
 
 export default function ForgotPassword() {
@@ -13,12 +14,11 @@ export default function ForgotPassword() {
     if (email.trim() && !ask.isPending) ask.mutate();
   };
   return (
-    <Screen
-      narrow
+    <AuthScreen
       title="Forgot your password?"
       subtitle="We send you a link to choose a new one."
     >
-      <Panel>
+      <>
         {ask.isSuccess ? (
           <>
             <Text kind="heading">Look at your email</Text>
@@ -29,7 +29,7 @@ export default function ForgotPassword() {
           </>
         ) : (
           <>
-            <Field
+            <AuthField
               label="Email"
               autoCapitalize="none"
               autoComplete="email"
@@ -41,6 +41,7 @@ export default function ForgotPassword() {
             {ask.error && <Notice>{ask.error.message}</Notice>}
             <Button
               kind="main"
+              roomy
               label="Send link"
               disabled={!email.trim()}
               busy={ask.isPending}
@@ -48,11 +49,11 @@ export default function ForgotPassword() {
             />
           </>
         )}
-        <Button
+        <TextLink
           label="Back to log in"
           onPress={() => router.replace("/login")}
         />
-      </Panel>
-    </Screen>
+      </>
+    </AuthScreen>
   );
 }

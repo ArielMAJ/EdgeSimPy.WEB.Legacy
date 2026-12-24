@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Button, Loading, Notice, Panel, Screen, Text } from "@/components/ui";
+import { AuthScreen } from "@/components/auth/AuthScreen";
+import { Button, Loading, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
 import { takeLinkToken } from "@/lib/link-token";
 import { useSession } from "@/lib/session";
@@ -28,11 +29,11 @@ export default function ConfirmEmail() {
     : "This link is not complete. Open it again from the email.";
 
   return (
-    <Screen narrow title="Confirm your email">
+    <AuthScreen title="Confirm your email">
       {!problem && !confirm.data ? (
         <Loading label="Confirming your email" />
       ) : (
-        <Panel>
+        <>
           {problem ? (
             <>
               <Notice>{problem}</Notice>
@@ -46,11 +47,12 @@ export default function ConfirmEmail() {
           )}
           <Button
             kind="main"
+            roomy
             label={session.token ? "Open EdgeSimPy" : "Log in"}
             onPress={() => router.replace(session.token ? "/" : "/login")}
           />
-        </Panel>
+        </>
       )}
-    </Screen>
+    </AuthScreen>
   );
 }
