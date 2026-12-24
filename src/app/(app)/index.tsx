@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
+import { HubBar, NothingHere, Whose, isNew, useHub } from "@/components/Hub";
 import { Intro } from "@/components/Intro";
 import { OnTime, OutcomeBar, RunStatusText } from "@/components/RunResult";
 import { NextStep } from "@/components/NextStep";
@@ -19,6 +20,7 @@ import {
   Text,
 } from "@/components/ui";
 import type { RunInfo } from "@/lib/api";
+import { useAlgorithmNames } from "@/lib/algorithms/names";
 import { useAlgorithms, useRuns } from "@/lib/data";
 import { number, shortDate } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
@@ -27,11 +29,11 @@ import { useIsWide, useTheme } from "@/lib/theme";
 export default function Runs() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const runs = useRuns();
+  const hub = useHub();
+  const runs = useRuns(hub.listed);
+  const nameOf = useAlgorithmNames();
   const algorithms = useAlgorithms();
   const [chosen, setChosen] = useState<string[]>([]);
-  const nameOf = (id: string) =>
-    algorithms.data?.find((algorithm) => algorithm.id === id)?.name ?? id;
   const toggle = (id: string) =>
     setChosen((current) =>
       current.includes(id)
@@ -67,12 +69,21 @@ export default function Runs() {
     >
       <Fetched query={runs} loading={t("runs.loading")}>
         {(items) =>
-          items.length === 0 ? (
-            <StartHere />
+          items.length === 0 && isNew(hub) ? (
+            <>
+              <StartHere />
+              <HubBar hub={hub} />
+            </>
+          ) : items.length === 0 ? (
+            <>
+              <HubBar hub={hub} />
+              <NothingHere listed={hub.listed} />
+            </>
           ) : (
             <>
               <Intro id="simulations">{t("runs.intro")}</Intro>
-              {!chosen.length && algorithms.data && (
+              <HubBar hub={hub} />
+              {isNew(hub) && !chosen.length && algorithms.data && (
                 <NextStep runs={items} algorithms={algorithms.data} />
               )}
               <Panel style={{ paddingVertical: 4, gap: 0 }}>
@@ -82,7 +93,7 @@ export default function Runs() {
                     key={run.id}
                     run={run}
                     first={index === 0 && !wide}
-                    algorithm={nameOf(run.algorithm)}
+                    algorithm={nameOf(run)}
                     chosen={chosen.includes(run.id)}
                     onToggle={() => toggle(run.id)}
                   />
@@ -180,9 +191,12 @@ function RunRow({
   const { summary } = run;
   const name = t("common.on", { algorithm, scenario: run.scenarioName });
   const title = (
-    <Text kind="strong" numberOfLines={1} style={{ flexShrink: 1 }}>
-      {name}
-    </Text>
+    <View style={{ gap: 2 }}>
+      <Text kind="strong" numberOfLines={1} style={{ flexShrink: 1 }}>
+        {name}
+      </Text>
+      <Whose of={run} />
+    </View>
   );
   const result = summary ? (
     <OutcomeBar summary={summary} short={!wide} />

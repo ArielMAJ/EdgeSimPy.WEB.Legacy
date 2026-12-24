@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { AlgorithmPicker, type Chosen } from "@/components/algorithms/Picker";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { CreditsLeft, credits } from "@/components/Credits";
 import { CityPicture } from "@/components/CityPicture";
@@ -15,7 +16,6 @@ import {
   Label,
   Notice,
   NumberField,
-  OptionCard,
   Panel,
   Row,
   Screen,
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui";
 import type { Algorithm, ScenarioInfo } from "@/lib/api";
 import {
+  AVAILABLE,
   useAlgorithms,
   useCurrentUser,
   useScenarioPicture,
@@ -32,14 +33,13 @@ import {
   useStartRuns,
   useUsage,
 } from "@/lib/data";
-import { isTerm } from "@/lib/glossary";
 import { summarize } from "@/lib/scenario/summary";
 import { useIsWide } from "@/lib/theme";
 
 export default function NewRun() {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const scenarios = useScenarios();
+  const scenarios = useScenarios(AVAILABLE);
   const algorithms = useAlgorithms();
   return (
     <Screen
@@ -74,16 +74,21 @@ function Form({
   const params = useLocalSearchParams<{
     scenarioId?: string;
     algorithm?: string;
+    version?: string;
   }>();
   const wide = useIsWide();
-  const left = useUsage().data?.credits;
+  const usage = useUsage().data;
+  const left = usage?.credits;
+  const atOnce = usage?.runsAtOnce.limit;
   const [scenarioId, setScenarioId] = useState(
     scenarios.find(({ id }) => id === params.scenarioId)?.id ?? scenarios[0].id
   );
-  const [chosen, setChosen] = useState([
-    algorithms.find(({ id }) => id === params.algorithm)?.id ??
-      algorithms[0]?.id,
-  ]);
+  const [chosen, setChosen] = useState<Chosen[]>(() => {
+    const { algorithm: id = algorithms[0].id, version } = params;
+    return algorithms.some((example) => example.id === id)
+      ? [{ id }]
+      : [{ id, version: Number(version) || undefined }];
+  });
   const [maxSteps, setMaxSteps] = useState(60);
   const [seed, setSeed] = useState(428956419);
   const [stopWhenPlaced, setStopWhenPlaced] = useState(false);
@@ -94,6 +99,7 @@ function Form({
   const unconfirmed = useCurrentUser().data?.isEmailConfirmed === false;
   // Admins have null, and don't use them
   const tooFew = typeof left === "number" && left < chosen.length;
+  const tooMany = typeof atOnce === "number" && atOnce < chosen.length;
 
   const submit = () =>
     start.mutate(
@@ -122,9 +128,12 @@ function Form({
           tip="scenario"
           value={scenarioId}
           onChange={setScenarioId}
-          options={scenarios.map(({ id, name }) => ({
+          options={scenarios.map(({ id, name, mine, ownerName }) => ({
             value: id,
-            label: name,
+            label:
+              mine || !ownerName
+                ? name
+                : `${name}, ${t("hub.by", { name: ownerName })}`,
           }))}
         />
         {!wide && city}
@@ -132,26 +141,11 @@ function Form({
           <Label kind="strong" tip="algorithm">
             {t("newRun.algorithms")}
           </Label>
-          <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
-            {algorithms.map((algorithm) => (
-              <OptionCard
-                key={algorithm.id}
-                label={algorithm.name}
-                hint={t(`algorithms.${algorithm.id as "smms"}`, {
-                  defaultValue: algorithm.description,
-                })}
-                tip={isTerm(algorithm.id) ? algorithm.id : undefined}
-                value={chosen.includes(algorithm.id)}
-                onChange={(on) =>
-                  setChosen((current) =>
-                    on
-                      ? [...current, algorithm.id]
-                      : current.filter((id) => id !== algorithm.id)
-                  )
-                }
-              />
-            ))}
-          </View>
+          <AlgorithmPicker
+            examples={algorithms}
+            chosen={chosen}
+            onChange={setChosen}
+          />
         </View>
         <NumberField
           label={t("newRun.steps")}
@@ -195,25 +189,27 @@ function Form({
       {start.error && <Notice>{start.error.message}</Notice>}
       <Row wrap style={{ justifyContent: "space-between" }}>
         <Text
-          tone={tooFew || unconfirmed ? "danger" : "muted"}
+          tone={tooFew || tooMany || unconfirmed ? "danger" : "muted"}
           style={{ flexShrink: 1 }}
         >
           {unconfirmed
             ? t("newRun.confirmFirst")
-            : typeof left !== "number"
-              ? ""
-              : tooFew
-                ? t("newRun.tooFew", { needed: credits(chosen.length), left })
-                : t("newRun.uses", {
-                    amount: chosen.length,
-                    left: credits(left),
-                  })}
+            : tooMany
+              ? t("newRun.tooMany", { limit: atOnce })
+              : typeof left !== "number"
+                ? ""
+                : tooFew
+                  ? t("newRun.tooFew", { needed: credits(chosen.length), left })
+                  : t("newRun.uses", {
+                      amount: chosen.length,
+                      left: credits(left),
+                    })}
         </Text>
         <Button
           kind="main"
           icon="play"
           label={t("runs.start", { count: Math.max(1, chosen.length) })}
-          disabled={!chosen.length || tooFew || unconfirmed}
+          disabled={!chosen.length || tooFew || tooMany || unconfirmed}
           busy={start.isPending}
           onPress={submit}
         />

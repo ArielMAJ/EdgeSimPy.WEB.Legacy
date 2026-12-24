@@ -37,7 +37,7 @@ export const GUIDE: {
   },
   {
     id: "simulation",
-    terms: ["simulation", "algorithm", "smms", "thea", "steps", "seed"],
+    terms: ["simulation", "algorithm", "ignis", "thea", "steps", "seed"],
   },
   {
     id: "results",

@@ -355,7 +355,7 @@ const IDLE_AGENT = /^\[Agent \d+\] No actions$/;
 export function Decisions({ frame }: { frame: Frame }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  // Skips headers such as "[SMMS] [STEP 25]", as the step is already on screen
+  // Skips headers such as "[NAME] [STEP 25]", as the step is already on screen
   const written = frame.decisions.filter(
     (line) => !/^(\[[^\]]+\] )?\[STEP \d+\]$/.test(line.trim())
   );

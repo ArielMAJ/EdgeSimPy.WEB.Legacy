@@ -12,8 +12,8 @@
       "title": "Algoritmo",
       "text": "A estratégia que decide em qual servidor cada serviço roda, e quando mudá-lo. Simular o mesmo cenário com dois algoritmos mostra qual atende melhor os usuários."
     },
-    "smms": {
-      "title": "SMMS",
+    "ignis": {
+      "title": "Ignis",
       "text": "Muitos agentes pequenos, um para cada serviço. Cada agente procura sozinho o servidor mais próximo com espaço para o seu serviço."
     },
     "thea": {
@@ -114,7 +114,7 @@
     },
     "notes": {
       "title": "Notas do algoritmo",
-      "text": "O que o algoritmo escreveu enquanto decidia, neste passo. No SMMS, cada agente cuida de um serviço."
+      "text": "O que o algoritmo escreveu enquanto decidia, neste passo. No Ignis, cada agente cuida de um serviço."
     },
     "metrics": {
       "title": "Dados brutos",

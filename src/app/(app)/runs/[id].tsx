@@ -3,6 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ReactNode, useMemo, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
+import { Whose } from "@/components/Hub";
+import { ShareButton } from "@/components/Share";
 import { Intro } from "@/components/Intro";
 import { OutcomeBar, RunStatusText } from "@/components/RunResult";
 import {
@@ -22,13 +24,8 @@ import { Viewer } from "@/components/viewer/Viewer";
 import { usePlayer } from "@/components/viewer/usePlayer";
 import { translateServer } from "@/i18n/server-messages";
 import { RunInfo, RunSummary, queries } from "@/lib/api";
-import {
-  useAlgorithms,
-  useDeleteRun,
-  useRun,
-  useStartRun,
-  useTrace,
-} from "@/lib/data";
+import { useDeleteRun, useRun, useStartRun, useTrace } from "@/lib/data";
+import { useAlgorithmNames } from "@/lib/algorithms/names";
 import { downloadText, saveTextFile } from "@/lib/files";
 import { number } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -41,18 +38,15 @@ export default function RunScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const run = useRun(id);
   const trace = useTrace(run.data);
-  const algorithms = useAlgorithms();
+  const nameOf = useAlgorithmNames();
 
   if (run.data && trace.data) {
     return <FinishedRun key={id} run={run.data} trace={trace.data} />;
   }
-  const algorithm = algorithms.data?.find(
-    (option) => option.id === run.data?.algorithm
-  );
   return (
     <Screen
       title={run.data?.scenarioName ?? t("credits.run")}
-      subtitle={algorithm?.name}
+      subtitle={run.data && nameOf(run.data)}
       actions={run.data && <RunActions run={run.data} />}
     >
       <Fetched query={run} loading={t("runs.loadingOne")}>
@@ -75,10 +69,14 @@ function UnfinishedRun({ run }: { run: RunInfo }) {
   const theme = useTheme();
   const start = useStartRun();
   if (run.status === "failed") {
+    const line = /^Line (\d+): /.exec(run.error ?? "")?.[1];
     return (
-      <Notice>
-        {run.error ? translateServer(run.error) : t("runs.noReason")}
-      </Notice>
+      <>
+        <Notice>
+          {run.error ? translateServer(run.error) : t("runs.noReason")}
+        </Notice>
+        <MadeWith run={run} line={line} />
+      </>
     );
   }
   return (
@@ -110,10 +108,7 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
   const { t } = useTranslation();
   const player = usePlayer(trace.frames.length);
   const notable = useMemo(() => findNotableSteps(trace), [trace]);
-  const algorithms = useAlgorithms();
-  const name =
-    algorithms.data?.find(({ id }) => id === run.algorithm)?.name ??
-    run.algorithm;
+  const name = useAlgorithmNames()(run);
   const { summary } = trace;
   return (
     <Screen
@@ -130,9 +125,39 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
       }
     >
       <Intro id="viewer">{t("viewer.intro")}</Intro>
+      <MadeWith run={run} />
       <Summary summary={summary} />
       <Viewer trace={trace} player={player} />
     </Screen>
+  );
+}
+
+/** Whose it is, and the exact version and city it used. */
+function MadeWith({ run, line }: { run: RunInfo; line?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Row wrap>
+      <Whose of={run} />
+      <Button
+        icon="code"
+        label={line ? t("runs.openLine", { line }) : t("runs.openCode")}
+        onPress={() =>
+          router.push({
+            pathname: "/algorithms/[id]",
+            params: {
+              id: run.algorithmId,
+              version: String(run.algorithmVersion),
+              ...(line && { line }),
+            },
+          })
+        }
+      />
+      <Button
+        icon="map"
+        label={t("runs.openScenario")}
+        onPress={() => router.push(`/scenarios/${run.scenarioId}`)}
+      />
+    </Row>
   );
 }
 
@@ -192,6 +217,7 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
   const wide = useIsWide();
   const { request } = useSession();
   const remove = useDeleteRun();
+  const nameOf = useAlgorithmNames();
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -234,16 +260,31 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
         onPress={() =>
           router.push({
             pathname: "/runs/new",
-            params: { scenarioId: run.scenarioId },
+            params: {
+              scenarioId: run.scenarioId,
+              algorithm: run.algorithmId,
+              version: String(run.algorithmVersion),
+            },
           })
         }
       />
-      <Button
+      <ShareButton
         iconOnly
-        icon="trash-2"
-        label={t("runs.delete")}
-        onPress={() => setAsking(true)}
+        kind="run"
+        item={run}
+        name={t("common.on", {
+          algorithm: nameOf(run),
+          scenario: run.scenarioName,
+        })}
       />
+      {run.mine && (
+        <Button
+          iconOnly
+          icon="trash-2"
+          label={t("runs.delete")}
+          onPress={() => setAsking(true)}
+        />
+      )}
       <ConfirmSheet
         title={t("runs.deleteThis")}
         message={remove.error?.message ?? t("runs.deleteText")}

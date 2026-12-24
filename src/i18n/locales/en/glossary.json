@@ -12,8 +12,8 @@
       "title": "Algorithm",
       "text": "The strategy that decides on which server each service runs, and when to move it. Simulating the same scenario with two algorithms shows which one serves its users better."
     },
-    "smms": {
-      "title": "SMMS",
+    "ignis": {
+      "title": "Ignis",
       "text": "Many small agents, one for each service. Each agent looks by itself for the closest server with room for its service."
     },
     "thea": {
@@ -114,7 +114,7 @@
     },
     "notes": {
       "title": "Algorithm's notes",
-      "text": "What the algorithm wrote while it decided, in this step. In SMMS, each agent takes care of one service."
+      "text": "What the algorithm wrote while it decided, in this step. In Ignis, each agent takes care of one service."
     },
     "metrics": {
       "title": "Raw data",

@@ -13,7 +13,8 @@ import {
   Text,
 } from "@/components/ui";
 import type { RunInfo, RunSummary } from "@/lib/api";
-import { useAlgorithms, useRuns } from "@/lib/data";
+import { useAlgorithmNames } from "@/lib/algorithms/names";
+import { useRunsById } from "@/lib/data";
 import { number } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
@@ -99,20 +100,16 @@ const NARROW_COLUMN = 156;
 export default function Compare() {
   const { t } = useTranslation();
   const { ids = "" } = useLocalSearchParams<{ ids: string }>();
-  const runs = useRuns();
-  const algorithms = useAlgorithms();
-  const nameOf = (id: string) =>
-    algorithms.data?.find((algorithm) => algorithm.id === id)?.name ?? id;
+  const runs = useRunsById(ids.split(",").filter(Boolean));
+  const nameOf = useAlgorithmNames();
   return (
     <Screen title={t("compare.title")}>
       <Fetched query={runs} loading={t("runs.loading")}>
         {(items) => {
-          const chosen = ids
-            .split(",")
-            .map((id) => items.find((run) => run.id === id))
-            .filter((run): run is RunInfo & { summary: RunSummary } =>
+          const chosen = items.filter(
+            (run): run is RunInfo & { summary: RunSummary } =>
               Boolean(run?.summary)
-            );
+          );
           return chosen.length < 2 ? (
             <Empty title={t("compare.chooseTwo")} message={t("compare.how")} />
           ) : (
@@ -129,7 +126,7 @@ function Table({
   nameOf,
 }: {
   runs: (RunInfo & { summary: RunSummary })[];
-  nameOf: (id: string) => string;
+  nameOf: (run: RunInfo) => string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -155,7 +152,7 @@ function Table({
                   style={{ ...cell, paddingRight: 24, gap: 8 }}
                 >
                   <View>
-                    <Text kind="heading">{nameOf(run.algorithm)}</Text>
+                    <Text kind="heading">{nameOf(run)}</Text>
                     <Text kind="small" tone="muted">
                       {run.scenarioName}
                     </Text>

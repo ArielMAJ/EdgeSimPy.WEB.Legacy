@@ -72,6 +72,11 @@ export default function Account() {
                   {...data.scenarios}
                 />
                 <Meter
+                  label={t("account.savedAlgorithms")}
+                  tip="algorithm"
+                  {...data.algorithms}
+                />
+                <Meter
                   label={t("account.savedSimulations")}
                   tip="savedSimulations"
                   {...data.savedRuns}
