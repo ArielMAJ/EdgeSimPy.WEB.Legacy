@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Modal,
   Pressable,
@@ -32,6 +33,8 @@ import {
   useIsWide,
   useTheme,
 } from "@/lib/theme";
+
+import { Reveal, Swap, Thumb, useSmooth } from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -255,13 +258,17 @@ export function Button({
         icon && <Icon name={icon} color={color} />
       )}
       {!iconOnly && (
-        <Text
-          kind="strong"
-          style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
+        <Swap text={label}>
+          {(shown) => (
+            <Text
+              kind="strong"
+              style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+              numberOfLines={1}
+            >
+              {shown}
+            </Text>
+          )}
+        </Swap>
       )}
     </Pressable>
   );
@@ -346,11 +353,11 @@ export function Field({
           style,
         ]}
       />
-      {(error || hint) && (
+      <Reveal open={!!(error || hint)} gap={4}>
         <Text kind="small" tone={error ? "danger" : "muted"}>
           {error ?? hint}
         </Text>
-      )}
+      </Reveal>
     </View>
   );
 }
@@ -484,7 +491,6 @@ export function Choice<T extends string | number>({
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         style={{
-          flexDirection: "row",
           backgroundColor: theme.ground,
           borderRadius: RADIUS.control + 2,
           borderWidth: 1,
@@ -492,36 +498,44 @@ export function Choice<T extends string | number>({
           padding: 3,
         }}
       >
-        {options.map((option) => {
-          const chosen = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chosen }}
-              onPress={() => onChange(option.value)}
-              style={{
-                flex: 1,
-                minHeight: height - 6,
-                paddingHorizontal: 8,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: RADIUS.control - 1,
-                borderWidth: 1,
-                borderColor: chosen ? theme.line : "transparent",
-                backgroundColor: chosen ? theme.surface : "transparent",
-              }}
-            >
-              <Text
-                kind="strong"
-                numberOfLines={1}
-                tone={chosen ? "ink" : "muted"}
+        <View style={{ flexDirection: "row" }}>
+          <Thumb
+            index={options.findIndex((option) => option.value === value)}
+            count={options.length}
+            style={{
+              borderRadius: RADIUS.control - 1,
+              borderWidth: 1,
+              borderColor: theme.line,
+              backgroundColor: theme.surface,
+            }}
+          />
+          {options.map((option) => {
+            const chosen = option.value === value;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: chosen }}
+                onPress={() => onChange(option.value)}
+                style={{
+                  flex: 1,
+                  minHeight: height - 6,
+                  paddingHorizontal: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text
+                  kind="strong"
+                  numberOfLines={1}
+                  tone={chosen ? "ink" : "muted"}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -659,26 +673,33 @@ export function Toggle({
 /** Drawn, as the pressable around it is what is pressed and read aloud. */
 function Switch({ on }: { on: boolean }) {
   const theme = useTheme();
+  const position = useSmooth(on ? 1 : 0);
   return (
-    <View
+    <Animated.View
       style={{
         width: 36,
         height: 22,
         padding: 3,
         borderRadius: 11,
-        alignItems: on ? "flex-end" : "flex-start",
-        backgroundColor: on ? theme.accent : theme.waiting,
+        backgroundColor: position.interpolate({
+          inputRange: [0, 1],
+          outputRange: [theme.waiting, theme.accent],
+        }),
       }}
     >
-      <View
+      <Animated.View
         style={{
           width: 16,
           height: 16,
           borderRadius: 8,
+          marginLeft: position.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 14],
+          }),
           backgroundColor: theme.surface,
         }}
       />
-    </View>
+    </Animated.View>
   );
 }
 

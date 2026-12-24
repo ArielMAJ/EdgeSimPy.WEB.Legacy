@@ -1,6 +1,6 @@
 # EdgeSimPy.WEB
 
-The app of the EdgeSimPy web system, for browsers, Android and iOS. Written in React Native with Expo.
+The app of EdgeSimPy.Web, an independent interface for the [EdgeSimPy](https://github.com/EdgeSimPy/EdgeSimPy) simulator, for browsers, Android and iOS. Written in React Native with Expo.
 
 - **Scenarios**: describe a city in a few questions or bring an EdgeSimPy dataset. Then change it on a map, in forms or as JSON.
 - **Simulations**: apply one or more placement algorithms to a scenario, follow their progress and keep the results in your account. Each one uses a credit.

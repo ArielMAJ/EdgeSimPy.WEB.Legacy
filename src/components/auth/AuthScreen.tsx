@@ -9,8 +9,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Field, Icon, Text } from "@/components/ui";
+import { Reveal, Swap } from "@/components/motion";
+import { APP_NAME } from "@/lib/about";
 import { font, useIsWide, useTheme } from "@/lib/theme";
 import { LiveCity, NIGHT } from "./LiveCity";
+
+/** Between what is in the form, also for what opens and closes in it */
+export const FORM_GAP = 16;
 
 /** The pages someone sees without being logged in: the city, and one thing to do. */
 export function AuthScreen({
@@ -28,19 +33,23 @@ export function AuthScreen({
   const screen = useWindowDimensions();
 
   const form = (
-    <View style={{ width: "100%", maxWidth: 400, gap: 16 }}>
+    <View style={{ width: "100%", maxWidth: 400, gap: FORM_GAP }}>
       <View style={{ gap: 4 }}>
-        <Text
-          accessibilityRole="header"
-          style={{ fontFamily: font.bold, fontSize: 26, lineHeight: 32 }}
-        >
-          {title}
-        </Text>
-        {subtitle && (
+        <Swap text={title}>
+          {(shown) => (
+            <Text
+              accessibilityRole="header"
+              style={{ fontFamily: font.bold, fontSize: 26, lineHeight: 32 }}
+            >
+              {shown}
+            </Text>
+          )}
+        </Swap>
+        <Reveal open={!!subtitle} gap={4}>
           <Text tone="muted" style={{ fontSize: 15, lineHeight: 22 }}>
             {subtitle}
           </Text>
-        )}
+        </Reveal>
       </View>
       {children}
     </View>
@@ -138,7 +147,7 @@ function Showcase({
             letterSpacing: wide ? -1.5 : -0.6,
           }}
         >
-          EdgeSimPy
+          {APP_NAME}
         </Text>
         <Text
           style={{

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { View } from "react-native";
 import { AskForMore } from "@/components/AskForMore";
 import { CreditHistory } from "@/components/Credits";
@@ -27,7 +28,10 @@ export default function Account() {
   return (
     <Screen
       title="Account"
-      actions={<Button icon="log-out" label="Log out" onPress={logout} />}
+      // On a computer they are always on the left
+      actions={
+        !wide && <Button icon="log-out" label="Log out" onPress={logout} />
+      }
     >
       <View
         style={{
@@ -98,6 +102,13 @@ export default function Account() {
           </View>
         )}
       </View>
+      {!wide && (
+        <Button
+          icon="info"
+          label="About this app"
+          onPress={() => router.push("/about")}
+        />
+      )}
     </Screen>
   );
 }

@@ -47,7 +47,7 @@ const SECTIONS: {
     href: "/account",
     label: "Account",
     icon: "user",
-    matches: (path) => path.startsWith("/account"),
+    matches: (path) => /^\/(account|about)/.test(path),
   },
 ];
 
@@ -71,6 +71,7 @@ function Navigation({ wide }: { wide: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
+  const { logout } = useSession();
   const user = useCurrentUser().data;
   const sections = SECTIONS.filter(
     ({ onlyAdmins }) => !onlyAdmins || user?.isAdmin
@@ -207,6 +208,50 @@ function Navigation({ wide }: { wide: boolean }) {
           );
         })}
       </View>
+      <View style={{ flexDirection: "row", gap: 4, marginTop: -14 }}>
+        <SmallLink
+          icon="info"
+          label="About"
+          onPress={() => router.navigate("/about")}
+        />
+        <SmallLink icon="log-out" label="Log out" onPress={logout} />
+      </View>
     </View>
+  );
+}
+
+/** Below the account, for what isn't a section. */
+function SmallLink({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        minHeight: 38,
+        borderRadius: RADIUS.control,
+        borderWidth: 1,
+        borderColor: NIGHT.cell,
+        backgroundColor: pressed ? NIGHT.cell : "transparent",
+      })}
+    >
+      <Icon name={icon} size={15} color={NIGHT.quiet} />
+      <Text kind="strong" style={{ color: NIGHT.quiet }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }

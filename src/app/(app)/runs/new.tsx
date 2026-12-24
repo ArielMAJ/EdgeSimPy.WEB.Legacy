@@ -5,6 +5,7 @@ import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { CreditsLeft, credits } from "@/components/Credits";
 import { CityPicture } from "@/components/CityPicture";
 import { Intro } from "@/components/Intro";
+import { Reveal } from "@/components/motion";
 import { StartHere } from "@/components/StartHere";
 import {
   Button,
@@ -170,8 +171,8 @@ function Form({
             <Text kind="strong">More options</Text>
           </Row>
         </Pressable>
-        {showMore && (
-          <>
+        <Reveal open={showMore} gap={12}>
+          <View style={{ gap: 12 }}>
             <NumberField
               label="Seed"
               tip="seed"
@@ -187,8 +188,8 @@ function Form({
               value={stopWhenPlaced}
               onChange={setStopWhenPlaced}
             />
-          </>
-        )}
+          </View>
+        </Reveal>
       </Panel>
       {start.error && <Notice>{start.error.message}</Notice>}
       <Row wrap style={{ justifyContent: "space-between" }}>
