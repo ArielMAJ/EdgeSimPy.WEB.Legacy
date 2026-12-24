@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
 import { Intro } from "@/components/Intro";
-import { OutcomeBar, RunStatusText } from "@/components/RunResult";
+import { OnTime, OutcomeBar, RunStatusText } from "@/components/RunResult";
+import { NextStep } from "@/components/NextStep";
 import { StartHere } from "@/components/StartHere";
 import {
   Button,
@@ -42,26 +43,24 @@ export default function Runs() {
       tip="simulation"
       actions={
         <>
-          {!wide && <CreditsLeft />}
-          {chosen.length > 1 && (
-            <Button
-              icon="columns"
-              label={`Compare ${chosen.length}`}
-              onPress={() =>
-                router.push({
-                  pathname: "/compare",
-                  params: { ids: chosen.join() },
-                })
-              }
-            />
+          {/* On a computer both are always on the left */}
+          {!wide && (
+            <>
+              <CreditsLeft />
+              <Button
+                kind="main"
+                icon="play"
+                label="New"
+                onPress={() => router.push("/runs/new")}
+              />
+            </>
           )}
-          <Button
-            kind="main"
-            icon="play"
-            label={wide ? "New simulation" : "New"}
-            onPress={() => router.push("/runs/new")}
-          />
         </>
+      }
+      footer={
+        chosen.length > 0 && (
+          <CompareBar chosen={chosen} onClear={() => setChosen([])} />
+        )
       }
     >
       <Fetched query={runs} loading="Loading your simulations">
@@ -74,7 +73,10 @@ export default function Runs() {
                 Open a simulation to watch it step by step. Mark two or more to
                 compare them.
               </Intro>
-              <Panel style={{ paddingVertical: 2, gap: 0 }}>
+              {!chosen.length && algorithms.data && (
+                <NextStep runs={items} algorithms={algorithms.data} />
+              )}
+              <Panel style={{ paddingVertical: 4, gap: 0 }}>
                 {wide && <Heads />}
                 {items.map((run, index) => (
                   <RunRow
@@ -95,7 +97,45 @@ export default function Runs() {
   );
 }
 
-const NUMBER = 104;
+const NUMBER = 92;
+const SHARE = 76;
+
+function CompareBar({
+  chosen,
+  onClear,
+}: {
+  chosen: string[];
+  onClear: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Row
+      style={{
+        padding: 12,
+        borderTopWidth: 1,
+        borderColor: theme.edge,
+        backgroundColor: theme.surface,
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ flexShrink: 1 }}>
+        {chosen.length === 1
+          ? "Mark one more to compare."
+          : `${chosen.length} simulations marked.`}
+      </Text>
+      <Button label="Clear" onPress={onClear} />
+      <Button
+        kind="main"
+        icon="columns"
+        label={`Compare ${chosen.length}`}
+        disabled={chosen.length < 2}
+        onPress={() =>
+          router.push({ pathname: "/compare", params: { ids: chosen.join() } })
+        }
+      />
+    </Row>
+  );
+}
 
 function Heads() {
   const head = (label: string, tip: TermName, width?: number) => (
@@ -106,9 +146,10 @@ function Heads() {
     </View>
   );
   return (
-    <Row gap={12} style={{ minHeight: 30, paddingLeft: 30, paddingRight: 28 }}>
+    <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 30 }}>
+      {head("On time", "onTime", SHARE)}
       {head("Algorithm and scenario", "algorithm")}
-      {head("Result", "outcomes")}
+      {head("Requests", "outcomes")}
       {head("Delay", "delay", NUMBER)}
       {head("Placed", "placed", NUMBER)}
       {head("Moves", "moves", NUMBER)}
@@ -148,13 +189,18 @@ function RunRow({
   const number = (text: string) => (
     <Text style={{ width: NUMBER }}>{summary ? text : ""}</Text>
   );
+  const share = (
+    <View style={{ width: wide ? SHARE : 56 }}>
+      {summary && <OnTime summary={summary} />}
+    </View>
+  );
   return (
     <Row
-      gap={12}
+      gap={14}
       style={{
         borderTopWidth: first ? 0 : 1,
-        borderColor: theme.line,
-        paddingVertical: 7,
+        borderColor: theme.edge,
+        paddingVertical: 12,
       }}
     >
       <Pressable
@@ -173,13 +219,14 @@ function RunRow({
         onPress={() => router.push(`/runs/${run.id}`)}
         style={{
           flex: 1,
-          flexDirection: wide ? "row" : "column",
-          alignItems: wide ? "center" : "stretch",
-          gap: wide ? 12 : 4,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: wide ? 14 : 10,
         }}
       >
         {wide ? (
           <>
+            {share}
             <View style={{ flex: 1 }}>{title}</View>
             <View style={{ flex: 1 }}>{result}</View>
             {number(
@@ -195,13 +242,16 @@ function RunRow({
           </>
         ) : (
           <>
-            <Row style={{ justifyContent: "space-between" }}>
+            {share}
+            <View style={{ flex: 1, gap: 5 }}>
               {title}
-              <Text kind="small" tone="muted">
-                {shortDate(run.createdAt)}
-              </Text>
-            </Row>
-            {result}
+              <Row gap={10}>
+                <View style={{ flex: 1 }}>{result}</View>
+                <Text kind="small" tone="muted">
+                  {shortDate(run.createdAt)}
+                </Text>
+              </Row>
+            </View>
           </>
         )}
       </Pressable>

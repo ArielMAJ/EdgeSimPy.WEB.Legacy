@@ -75,16 +75,34 @@ export function useScenarioFile(id: string | undefined) {
     // What is being edited must not change underneath
     staleTime: Infinity,
     gcTime: 0,
-    queryFn: async () => {
-      const { scenario } = await request<{
-        scenario: ScenarioInfo & { downloadUrl: string | null };
-      }>(queries.scenario, { id });
-      const content = scenario.downloadUrl
-        ? parseScenario(await downloadText(scenario.downloadUrl))
-        : {};
-      return { info: scenario, content };
-    },
+    queryFn: () => readScenario(request, id!),
   });
+}
+
+/** To draw it in a list or before simulating, so it can be from some minutes ago. */
+export function useScenarioPicture(info: ScenarioInfo | undefined) {
+  const { request } = useSession();
+  return useQuery({
+    // Drawn again when it was changed
+    queryKey: ["scenarioPicture", info?.id, info?.updatedAt],
+    enabled: !!info,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => (await readScenario(request, info!.id)).content,
+  });
+}
+
+async function readScenario(
+  request: ReturnType<typeof useSession>["request"],
+  id: string
+) {
+  const { scenario } = await request<{
+    scenario: ScenarioInfo & { downloadUrl: string | null };
+  }>(queries.scenario, { id });
+  const content = scenario.downloadUrl
+    ? parseScenario(await downloadText(scenario.downloadUrl))
+    : {};
+  return { info: scenario, content };
 }
 
 export function useSaveScenario() {

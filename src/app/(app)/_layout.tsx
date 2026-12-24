@@ -1,12 +1,15 @@
 import { Href, Redirect, Slot, router, usePathname } from "expo-router";
+import { Fragment } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Brand } from "@/components/Brand";
+import { NIGHT } from "@/components/auth/LiveCity";
 import { ConfirmEmailNotice } from "@/components/ConfirmEmailNotice";
 import { CreditsLeft } from "@/components/Credits";
-import { Icon, IconName, Text } from "@/components/ui";
+import { Avatar, Button, Icon, IconName, Text } from "@/components/ui";
 import { useCurrentUser } from "@/lib/data";
 import { useSession } from "@/lib/session";
-import { useIsWide, useTheme } from "@/lib/theme";
+import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
 const SECTIONS: {
   href: Href;
@@ -68,74 +71,142 @@ function Navigation({ wide }: { wide: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
-  const isAdmin = useCurrentUser().data?.isAdmin;
-  const sections = SECTIONS.filter(({ onlyAdmins }) => !onlyAdmins || isAdmin);
+  const user = useCurrentUser().data;
+  const sections = SECTIONS.filter(
+    ({ onlyAdmins }) => !onlyAdmins || user?.isAdmin
+  );
+  if (!wide) {
+    return (
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flexDirection: "row",
+          paddingTop: 6,
+          paddingBottom: 6 + insets.bottom,
+          borderTopWidth: 1,
+          borderColor: theme.edge,
+          backgroundColor: theme.surface,
+        }}
+      >
+        {sections.map(({ label, icon, href, matches }) => {
+          const current = matches(path);
+          return (
+            <Pressable
+              key={label}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: current }}
+              onPress={() => router.navigate(href)}
+              style={{ flex: 1, minHeight: 48, alignItems: "center", gap: 2 }}
+            >
+              <View
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 5,
+                  borderRadius: 14,
+                  backgroundColor: current ? theme.accentSoft : "transparent",
+                }}
+              >
+                <Icon
+                  name={icon}
+                  size={18}
+                  color={current ? theme.ink : theme.muted}
+                />
+              </View>
+              <Text
+                kind="small"
+                tone={current ? "ink" : "muted"}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
   return (
     <View
-      accessibilityRole="tablist"
       style={{
-        backgroundColor: theme.surface,
-        borderColor: theme.line,
-        flexDirection: wide ? "column" : "row",
-        ...(wide
-          ? {
-              width: 168,
-              borderRightWidth: 1,
-              padding: 8,
-              paddingTop: 14 + insets.top,
-              gap: 2,
-            }
-          : { borderTopWidth: 1, paddingBottom: insets.bottom }),
+        width: 216,
+        padding: 14,
+        paddingTop: 22 + insets.top,
+        gap: 20,
+        backgroundColor: NIGHT.ground,
       }}
     >
-      {wide && (
-        <Text
-          kind="heading"
-          style={{ paddingHorizontal: 10, marginBottom: 10 }}
-        >
-          EdgeSimPy
-        </Text>
-      )}
-      {sections.map((section) => {
-        const current = section.matches(path);
-        return (
-          <Pressable
-            key={section.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: current }}
-            onPress={() => router.navigate(section.href)}
-            style={{
-              flex: wide ? undefined : 1,
-              flexDirection: wide ? "row" : "column",
-              alignItems: "center",
-              gap: wide ? 10 : 1,
-              minHeight: wide ? 36 : 50,
-              paddingHorizontal: wide ? 10 : 2,
-              justifyContent: wide ? "flex-start" : "center",
-              borderRadius: wide ? 6 : 0,
-              backgroundColor: current && wide ? theme.ground : "transparent",
-            }}
-          >
-            <Icon
-              name={section.icon}
-              color={current ? theme.ink : theme.muted}
-              size={18}
-            />
-            <Text
-              kind={wide ? "strong" : "small"}
-              tone={current ? "ink" : "muted"}
-              numberOfLines={1}
-            >
-              {section.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-      {wide && (
-        <View style={{ marginTop: "auto", padding: 6 }}>
-          <CreditsLeft />
-        </View>
-      )}
+      <View style={{ paddingHorizontal: 6 }}>
+        <Brand />
+      </View>
+      <Button
+        kind="main"
+        icon="play"
+        label="New simulation"
+        onPress={() => router.navigate("/runs/new")}
+      />
+      <View accessibilityRole="tablist" style={{ flex: 1, gap: 4 }}>
+        {sections.map(({ label, icon, href, matches }) => {
+          const current = matches(path);
+          const last = label === "Account";
+          return (
+            <Fragment key={label}>
+              {last && (
+                <View style={{ marginTop: "auto", marginBottom: 6 }}>
+                  <CreditsLeft night />
+                </View>
+              )}
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: current }}
+                onPress={() => router.navigate(href)}
+                style={({ pressed }) => ({
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  minHeight: last ? 52 : 40,
+                  paddingHorizontal: last ? 8 : 12,
+                  borderRadius: RADIUS.control,
+                  backgroundColor:
+                    current || pressed ? NIGHT.cell : "transparent",
+                })}
+              >
+                {last && user ? (
+                  <>
+                    <Avatar name={user.name} />
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        kind="strong"
+                        numberOfLines={1}
+                        style={{ color: NIGHT.text }}
+                      >
+                        {user.name}
+                      </Text>
+                      <Text kind="small" style={{ color: NIGHT.quiet }}>
+                        {label}
+                      </Text>
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <Icon
+                      name={icon}
+                      size={18}
+                      color={current ? NIGHT.text : NIGHT.quiet}
+                    />
+                    <Text
+                      kind="strong"
+                      style={{ color: current ? NIGHT.text : NIGHT.quiet }}
+                    >
+                      {label}
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+            </Fragment>
+          );
+        })}
+      </View>
     </View>
   );
 }

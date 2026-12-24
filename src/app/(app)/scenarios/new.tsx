@@ -30,7 +30,7 @@ export default function NewScenario() {
 
   if (start) {
     return (
-      <Screen title="New scenario" tip="scenario">
+      <Screen full title="New scenario" tip="scenario">
         <ScenarioEditor
           initial={{ ...start, description: "" }}
           saving={save.isPending}
@@ -45,7 +45,7 @@ export default function NewScenario() {
     );
   }
   return (
-    <Screen title="New scenario" tip="scenario">
+    <Screen full title="New scenario" tip="scenario">
       <Intro id="new-scenario">
         Describe the city and see it on the map as you change it. Then you can
         adjust every server and user one by one.
