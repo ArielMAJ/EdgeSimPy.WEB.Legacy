@@ -12,6 +12,8 @@ import {
   ApiError,
   CreditChange,
   CurrentUser,
+  Feature,
+  FeatureRules,
   Grant,
   Limits,
   LimitsInUse,
@@ -19,6 +21,7 @@ import {
   RunInfo,
   RunStatus,
   ScenarioInfo,
+  graphql,
   mutations,
   queries,
 } from "./api";
@@ -170,10 +173,11 @@ export function useCreditHistory(personId?: string) {
 const PEOPLE_AT_ONCE = 50;
 
 /** Accounts found by name, email or number, for admins */
-export function usePeople(search: string) {
+export function usePeople(search: string, enabled = true) {
   const { request } = useSession();
   return useInfiniteQuery({
     queryKey: ["people", search],
+    enabled,
     placeholderData: keepPreviousData,
     initialPageParam: 0,
     getNextPageParam: (last: Person[], pages: Person[][]) =>
@@ -207,6 +211,55 @@ export function useCurrentUser() {
     queryFn: async () =>
       (await request<{ currentUser: CurrentUser }>(queries.currentUser))
         .currentUser,
+  });
+}
+
+/** Whether some people have a feature, for who didn't log in. Off until it is known. */
+export function useIsOnForSome(feature: "emails"): boolean {
+  const active = useQuery({
+    queryKey: ["activeFeatures"],
+    queryFn: async () =>
+      (await graphql<{ activeFeatures: string[] }>(queries.activeFeatures))
+        .activeFeatures,
+  });
+  return !!active.data?.includes(feature);
+}
+
+/** All of them, for admins */
+export function useFeatures() {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["features"],
+    queryFn: async () =>
+      (await request<{ features: Feature[] }>(queries.features)).features,
+  });
+}
+
+export function useFeatureChanges(key: string) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["features", key],
+    queryFn: async () =>
+      (
+        await request<{ featureChanges: Feature[] }>(queries.featureChanges, {
+          key,
+        })
+      ).featureChanges,
+  });
+}
+
+export function useChangeFeature() {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (change: { key: string; rules: FeatureRules }) =>
+      request(mutations.changeFeature, change),
+    onSuccess: () =>
+      Promise.all(
+        ["features", "activeFeatures", "currentUser"].map((name) =>
+          queryClient.invalidateQueries({ queryKey: [name] })
+        )
+      ),
   });
 }
 

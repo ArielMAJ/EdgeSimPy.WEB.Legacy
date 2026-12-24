@@ -110,6 +110,8 @@ const RUN = `id scenarioId scenarioName algorithm maxSteps seed status error cre
 
 const LIMITS =
   "maxAccounts maxScenarios maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
+const FEATURE =
+  "key name description isOn rollout percentage people excludedPeople changedBy changedAt";
 const LIMITS_IN_USE = `limits { ${LIMITS} } defaults { ${LIMITS} } accounts runsToday changedAt`;
 const GRANT = "id email maxScenarios maxSavedRuns maxRunsAtOnce";
 
@@ -123,6 +125,9 @@ export const queries = {
   currentUser: "{ currentUser { id name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
+  activeFeatures: "{ activeFeatures }",
+  features: `{ features { ${FEATURE} } }`,
+  featureChanges: `query ($key: ID!) { featureChanges(key: $key) { ${FEATURE} } }`,
   admin: `{ limits { ${LIMITS_IN_USE} } grants { ${GRANT} } }`,
   scenarios: `query ($offset: Int!) { scenarios(limit: ${PAGE_SIZE}, offset: $offset) { ${SCENARIO} } }`,
   scenario: `query ($id: ID!) { scenario(id: $id) { ${SCENARIO} downloadUrl } }`,
@@ -171,6 +176,30 @@ export interface OwnLimits {
 export interface Grant extends OwnLimits {
   id: string;
   email: string;
+}
+
+export type Rollout = "everyone" | "percentage" | "users";
+
+/** Who has a feature */
+export interface FeatureRules {
+  /** Off is off for everyone, whatever the rest says */
+  isOn: boolean;
+  rollout: Rollout;
+  percentage: number;
+  /** Emails of who always has it, unless it is for everyone */
+  people: string[];
+  /** Emails of who never has it */
+  excludedPeople: string[];
+}
+
+/** Something that admins can turn on and off */
+export interface Feature extends FeatureRules {
+  key: string;
+  name: string;
+  description: string;
+  /** null when nobody ever changed it */
+  changedBy: string | null;
+  changedAt: string | null;
 }
 
 export interface SystemOwner {
@@ -242,6 +271,7 @@ export const mutations = {
     saveGrant(grant: $grant) { ${GRANT} } }`,
   giveCredits: `mutation ($personId: ID!, $amount: Int!) {
     giveCredits(personId: $personId, amount: $amount) }`,
+  changeFeature: `mutation ($key: ID!, $rules: FeatureInput!) { changeFeature(key: $key, rules: $rules) { ${FEATURE} } }`,
   deleteGrant: "mutation ($id: ID!) { deleteGrant(id: $id) }",
   deleteRun: "mutation ($id: ID!) { deleteRun(id: $id) }",
 };

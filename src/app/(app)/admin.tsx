@@ -17,6 +17,7 @@ import {
   Text,
   Toggle,
 } from "@/components/ui";
+import { FeaturesPanel } from "@/components/FeaturesPanel";
 import type { Grant, Limits, LimitsInUse, OwnLimits, Person } from "@/lib/api";
 import {
   useAdmin,
@@ -76,9 +77,10 @@ function Everything() {
             <People grants={grants} everyone={limits.limits} />
             <Invites grants={grants} />
           </View>
-          <View style={{ flex: wide ? 2 : undefined }}>
+          <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>
             {/* Starts again from what was saved, also by another admin */}
             <LimitsForm key={JSON.stringify(limits.limits)} inUse={limits} />
+            <FeaturesPanel />
           </View>
         </View>
       )}

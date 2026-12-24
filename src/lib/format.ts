@@ -1,6 +1,6 @@
 /** "1 scenario", "2 scenarios" */
-export const counted = (amount: number, noun: string) =>
-  `${amount} ${noun}${Math.abs(amount) === 1 ? "" : "s"}`;
+export const counted = (amount: number, noun: string, many = `${noun}s`) =>
+  `${amount} ${Math.abs(amount) === 1 ? noun : many}`;
 
 /** The time today, and the day and month before that. */
 export function shortDate(iso: string): string {
