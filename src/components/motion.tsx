@@ -20,7 +20,7 @@ let still = false;
 AccessibilityInfo.isReduceMotionEnabled().then((value) => (still = value));
 AccessibilityInfo.addEventListener(
   "reduceMotionChanged",
-  (value) => (still = value),
+  (value) => (still = value)
 );
 
 const go = (value: Animated.Value, toValue: number, duration: number) =>
@@ -203,7 +203,7 @@ export function useSlide({
       },
       onPanResponderMove: (_, { dx }) => {
         const place = inside(
-          from + dx / (width.current / latest.current.count || 1),
+          from + dx / (width.current / latest.current.count || 1)
         );
         position.setValue(place);
         if (Math.abs(place - near) < THRESHOLD) return;

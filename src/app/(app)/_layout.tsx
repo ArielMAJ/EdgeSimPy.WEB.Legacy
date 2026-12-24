@@ -161,105 +161,111 @@ function Navigation({ wide }: { wide: boolean }) {
                   <CreditsLeft night />
                 </View>
               )}
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityLabel={t(`nav.${label}`)}
-                aria-selected={current}
-                onPress={() => router.navigate(href)}
-                style={({ pressed }) => ({
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  minHeight: last ? 52 : 40,
-                  paddingHorizontal: last ? 8 : 12,
+              <View
+                style={{
+                  flexDirection: last ? "row" : "column",
                   borderRadius: RADIUS.control,
-                  backgroundColor:
-                    current || pressed ? NIGHT.cell : "transparent",
-                })}
+                  backgroundColor: last && current ? NIGHT.cell : "transparent",
+                }}
               >
-                {last && user ? (
-                  <>
-                    <Avatar name={user.name} />
-                    <View style={{ flex: 1 }}>
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityLabel={t(`nav.${label}`)}
+                  aria-selected={current}
+                  onPress={() => router.navigate(href)}
+                  style={({ pressed }) => ({
+                    flex: last ? 1 : undefined,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: last ? 10 : 12,
+                    minHeight: last ? 52 : 40,
+                    paddingHorizontal: last ? 8 : 12,
+                    borderRadius: RADIUS.control,
+                    backgroundColor:
+                      current || pressed ? NIGHT.cell : "transparent",
+                  })}
+                >
+                  {last && user ? (
+                    <>
+                      <Avatar name={user.name} />
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          kind="strong"
+                          numberOfLines={1}
+                          style={{ color: NIGHT.text }}
+                        >
+                          {user.name}
+                        </Text>
+                        <Text kind="small" style={{ color: NIGHT.quiet }}>
+                          {t(`nav.${label}`)}
+                        </Text>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <Icon
+                        name={icon}
+                        size={18}
+                        color={current ? NIGHT.text : NIGHT.quiet}
+                      />
                       <Text
                         kind="strong"
-                        numberOfLines={1}
-                        style={{ color: NIGHT.text }}
+                        style={{ color: current ? NIGHT.text : NIGHT.quiet }}
                       >
-                        {user.name}
-                      </Text>
-                      <Text kind="small" style={{ color: NIGHT.quiet }}>
                         {t(`nav.${label}`)}
                       </Text>
-                    </View>
-                  </>
-                ) : (
-                  <>
-                    <Icon
-                      name={icon}
-                      size={18}
-                      color={current ? NIGHT.text : NIGHT.quiet}
-                    />
-                    <Text
-                      kind="strong"
-                      style={{ color: current ? NIGHT.text : NIGHT.quiet }}
-                    >
-                      {t(`nav.${label}`)}
-                    </Text>
-                  </>
-                )}
-              </Pressable>
+                    </>
+                  )}
+                </Pressable>
+                {last && <LogOut label={t("nav.logOut")} onPress={logout} />}
+              </View>
             </Fragment>
           );
         })}
       </View>
       <View style={{ gap: 6, marginTop: -14 }}>
         <PreferencesBar night />
-        <View style={{ flexDirection: "row", gap: 6 }}>
-          <SmallLink
-            icon="info"
-            label={t("nav.about")}
-            onPress={() => router.navigate("/about")}
-          />
-          <SmallLink icon="log-out" label={t("nav.logOut")} onPress={logout} />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.navigate("/about")}
+          style={({ pressed }) => ({
+            alignSelf: "center",
+            justifyContent: "center",
+            minHeight: 28,
+            paddingHorizontal: 12,
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Text kind="small" style={{ color: NIGHT.quiet }}>
+            {t("auth.aboutThisApp")}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
-/** Below the account, for what isn't a section. */
-function SmallLink({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
+/** In the box of the account, but not part of what opens it. */
+function LogOut({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        flex: 1,
-        flexDirection: "row",
+        alignSelf: "center",
         alignItems: "center",
         justifyContent: "center",
-        gap: 8,
-        minHeight: 38,
-        borderRadius: RADIUS.control,
+        width: 34,
+        height: 34,
+        marginRight: 6,
+        borderRadius: RADIUS.control - 1,
         borderWidth: 1,
         borderColor: NIGHT.cell,
         backgroundColor: pressed ? NIGHT.cell : "transparent",
       })}
     >
-      <Icon name={icon} size={15} color={NIGHT.quiet} />
-      <Text kind="strong" style={{ color: NIGHT.quiet }}>
-        {label}
-      </Text>
+      <Icon name="log-out" size={15} color={NIGHT.quiet} />
     </Pressable>
   );
 }
