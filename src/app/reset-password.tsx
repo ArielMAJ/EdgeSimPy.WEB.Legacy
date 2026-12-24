@@ -7,7 +7,8 @@ import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
 import { Button, Notice, Text } from "@/components/ui";
 import { ApiError, graphql, mutations } from "@/lib/api";
 import { takeLinkToken } from "@/lib/link-token";
-import { missingInPassword } from "@/lib/password";
+import { PasswordRules } from "@/components/auth/PasswordRules";
+import { isGoodPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 
 export default function ResetPassword() {
@@ -23,14 +24,14 @@ function Page() {
   const [token] = useState(takeLinkToken);
   const [password, setPassword] = useState("");
   const { logout } = useSession();
-  const missing = missingInPassword(password);
+  const good = isGoodPassword(password);
   const reset = useMutation({
     mutationFn: () => graphql(mutations.resetPassword, { token, password }),
     // Every session ended, also the one of this browser
     onSuccess: logout,
   });
   const submit = () => {
-    if (!missing.length && !reset.isPending) reset.mutate();
+    if (good && !reset.isPending) reset.mutate();
   };
   const useless =
     !token ||
@@ -64,21 +65,17 @@ function Page() {
             <PasswordField
               label={t("auth.newPassword")}
               autoComplete="new-password"
-              hint={
-                missing.length
-                  ? t("auth.stillNeeds", { list: missing.join(", ") })
-                  : t("auth.goodPassword")
-              }
               value={password}
               onChangeText={setPassword}
               onSubmitEditing={submit}
             />
+            <PasswordRules password={password} />
             {reset.error && <Notice>{reset.error.message}</Notice>}
             <Button
               kind="main"
               roomy
               label={t("auth.changePassword")}
-              disabled={missing.length > 0}
+              disabled={!good}
               busy={reset.isPending}
               onPress={submit}
             />
