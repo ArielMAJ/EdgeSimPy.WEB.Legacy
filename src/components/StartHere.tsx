@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -10,14 +11,15 @@ import { Button, Notice, Row, Text } from "./ui";
 
 /** The first thing someone new sees: a result in two taps, or their own city. */
 export function StartHere() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const save = useSaveScenario();
   const tryExample = () =>
     save.mutate(
       {
-        name: "Example city",
-        description: "A small city to see how everything works",
+        name: t("start.exampleName"),
+        description: t("start.exampleDescription"),
         content: buildScenario(DEFAULT_SETTINGS),
       },
       {
@@ -46,12 +48,9 @@ export function StartHere() {
             padding: wide ? 36 : 20,
           }}
         >
-          <Text kind="title">Start here</Text>
+          <Text kind="title">{t("start.title")}</Text>
           <Text style={{ fontSize: 15, lineHeight: 23 }}>
-            Here you test algorithms that decide on which servers of a city the
-            apps of its users run. First you need a city, which we call a
-            scenario. The example is ready to use, with 6 servers, a cloud and
-            20 users.
+            {t("start.text")}
           </Text>
           {save.error && <Notice>{save.error.message}</Notice>}
           <View style={{ gap: 8, maxWidth: 340 }}>
@@ -59,19 +58,19 @@ export function StartHere() {
               kind="main"
               roomy
               icon="zap"
-              label="Try the example city"
+              label={t("start.tryExample")}
               busy={save.isPending}
               onPress={tryExample}
             />
             <Row wrap>
               <Button
                 icon="map"
-                label="Create my own"
+                label={t("start.createOwn")}
                 onPress={() => router.push("/scenarios/new")}
               />
               <Button
                 icon="help-circle"
-                label="Read the guide"
+                label={t("start.readGuide")}
                 onPress={() => router.push("/guide")}
               />
             </Row>

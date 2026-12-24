@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -19,11 +20,12 @@ import {
 } from "@/components/ui";
 import type { RunInfo } from "@/lib/api";
 import { useAlgorithms, useRuns } from "@/lib/data";
-import { shortDate } from "@/lib/format";
+import { number, shortDate } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
 
 export default function Runs() {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const runs = useRuns();
   const algorithms = useAlgorithms();
@@ -39,7 +41,7 @@ export default function Runs() {
 
   return (
     <Screen
-      title="Simulations"
+      title={t("nav.simulations")}
       tip="simulation"
       actions={
         <>
@@ -50,7 +52,7 @@ export default function Runs() {
               <Button
                 kind="main"
                 icon="play"
-                label="New"
+                label={t("runs.new")}
                 onPress={() => router.push("/runs/new")}
               />
             </>
@@ -63,16 +65,13 @@ export default function Runs() {
         )
       }
     >
-      <Fetched query={runs} loading="Loading your simulations">
+      <Fetched query={runs} loading={t("runs.loading")}>
         {(items) =>
           items.length === 0 ? (
             <StartHere />
           ) : (
             <>
-              <Intro id="simulations">
-                Open a simulation to watch it step by step. Mark two or more to
-                compare them.
-              </Intro>
+              <Intro id="simulations">{t("runs.intro")}</Intro>
               {!chosen.length && algorithms.data && (
                 <NextStep runs={items} algorithms={algorithms.data} />
               )}
@@ -107,6 +106,7 @@ function CompareBar({
   chosen: string[];
   onClear: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <Row
@@ -120,14 +120,14 @@ function CompareBar({
     >
       <Text style={{ flexShrink: 1 }}>
         {chosen.length === 1
-          ? "Mark one more to compare."
-          : `${chosen.length} simulations marked.`}
+          ? t("runs.markOneMore")
+          : t("runs.marked", { count: chosen.length })}
       </Text>
-      <Button label="Clear" onPress={onClear} />
+      <Button label={t("runs.clear")} onPress={onClear} />
       <Button
         kind="main"
         icon="columns"
-        label={`Compare ${chosen.length}`}
+        label={t("runs.compare", { amount: chosen.length })}
         disabled={chosen.length < 2}
         onPress={() =>
           router.push({ pathname: "/compare", params: { ids: chosen.join() } })
@@ -138,6 +138,7 @@ function CompareBar({
 }
 
 function Heads() {
+  const { t } = useTranslation();
   const head = (label: string, tip: TermName, width?: number) => (
     <View style={width ? { width } : { flex: 1 }}>
       <Label kind="small" tone="muted" tip={tip}>
@@ -147,14 +148,14 @@ function Heads() {
   );
   return (
     <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 30 }}>
-      {head("On time", "onTime", SHARE)}
-      {head("Algorithm and scenario", "algorithm")}
-      {head("Requests", "outcomes")}
-      {head("Delay", "delay", NUMBER)}
-      {head("Placed", "placed", NUMBER)}
-      {head("Moves", "moves", NUMBER)}
+      {head(t("runs.heads.onTime"), "onTime", SHARE)}
+      {head(t("runs.heads.name"), "algorithm")}
+      {head(t("runs.heads.requests"), "outcomes")}
+      {head(t("runs.heads.delay"), "delay", NUMBER)}
+      {head(t("runs.heads.placed"), "placed", NUMBER)}
+      {head(t("runs.heads.moves"), "moves", NUMBER)}
       <Text kind="small" tone="muted" style={{ width: NUMBER }}>
-        Date
+        {t("runs.heads.date")}
       </Text>
     </Row>
   );
@@ -173,12 +174,14 @@ function RunRow({
   chosen: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const { summary } = run;
+  const name = t("common.on", { algorithm, scenario: run.scenarioName });
   const title = (
     <Text kind="strong" numberOfLines={1} style={{ flexShrink: 1 }}>
-      {algorithm} on {run.scenarioName}
+      {name}
     </Text>
   );
   const result = summary ? (
@@ -186,7 +189,7 @@ function RunRow({
   ) : (
     <RunStatusText run={run} />
   );
-  const number = (text: string) => (
+  const cell = (text: string) => (
     <Text style={{ width: NUMBER }}>{summary ? text : ""}</Text>
   );
   const share = (
@@ -205,7 +208,7 @@ function RunRow({
     >
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityLabel={`Compare ${algorithm} on ${run.scenarioName}`}
+        accessibilityLabel={t("runs.compareRun", { run: name })}
         accessibilityState={{ checked: chosen, disabled: !summary }}
         disabled={!summary}
         onPress={onToggle}
@@ -229,13 +232,18 @@ function RunRow({
             {share}
             <View style={{ flex: 1 }}>{title}</View>
             <View style={{ flex: 1 }}>{result}</View>
-            {number(
+            {cell(
               summary?.averageDelay == null
-                ? "None"
-                : `${summary.averageDelay} ms`
+                ? t("common.none")
+                : `${number(summary.averageDelay)} ms`
             )}
-            {number(`${summary?.placedServices} of ${summary?.services}`)}
-            {number(String(summary?.moves))}
+            {cell(
+              t("common.amountOf", {
+                used: summary?.placedServices,
+                total: summary?.services,
+              })
+            )}
+            {cell(String(summary?.moves))}
             <Text tone="muted" style={{ width: NUMBER }}>
               {shortDate(run.createdAt)}
             </Text>

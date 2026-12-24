@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import {
@@ -62,6 +63,7 @@ export function ScenarioEditor({
   saveError,
   onSave,
 }: ScenarioEditorProps) {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
@@ -109,7 +111,7 @@ export function ScenarioEditor({
         >
           <View style={{ flex: wide ? 1 : undefined }}>
             <Field
-              label="Name"
+              label={t("editor.name")}
               maxLength={120}
               value={name}
               onChangeText={setName}
@@ -117,9 +119,9 @@ export function ScenarioEditor({
           </View>
           <View style={{ flex: wide ? 2 : undefined }}>
             <Field
-              label="Description"
+              label={t("editor.description")}
               maxLength={2000}
-              placeholder="What do you want to find out with it?"
+              placeholder={t("editor.descriptionHint")}
               value={description}
               onChangeText={setDescription}
             />
@@ -128,7 +130,7 @@ export function ScenarioEditor({
             <Button
               kind="main"
               icon="save"
-              label="Save"
+              label={t("common.save")}
               disabled={!name.trim() || errors > 0}
               busy={saving}
               onPress={() => onSave({ name, description, content })}
@@ -136,14 +138,14 @@ export function ScenarioEditor({
             <Button
               iconOnly
               icon="corner-up-left"
-              label="Undo"
+              label={t("common.undo")}
               disabled={!past.length}
               onPress={undo}
             />
             <Button
               iconOnly
               icon="download"
-              label="Download as JSON"
+              label={t("editor.download")}
               onPress={() =>
                 saveTextFile(
                   `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
@@ -156,8 +158,7 @@ export function ScenarioEditor({
         {saveError && <Notice>{saveError.message}</Notice>}
         {errors > 0 && (
           <Text kind="small" tone="danger">
-            Fix {errors === 1 ? "the error" : `the ${errors} errors`} under
-            Problems to save it.
+            {t("editor.fixErrors", { count: errors })}
           </Text>
         )}
       </Panel>
@@ -167,13 +168,13 @@ export function ScenarioEditor({
         <View style={{ flex: 1 }}>
           <Choice<Tab>
             options={[
-              { value: "map", label: "Map" },
-              { value: "items", label: "List" },
+              { value: "map", label: t("editor.map") },
+              { value: "items", label: t("editor.list") },
               {
                 value: "problems",
                 label: problems.length
-                  ? `Problems (${problems.length})`
-                  : "Problems",
+                  ? t("editor.problemsCount", { amount: problems.length })
+                  : t("editor.problems"),
               },
             ]}
             value={tab}
@@ -185,10 +186,7 @@ export function ScenarioEditor({
 
       {tab === "map" && (
         <>
-          <Intro id="editor">
-            Tap a place (a circle) to add servers and users to it. Tap a server
-            or a user to change it.
-          </Intro>
+          <Intro id="editor">{t("editor.intro")}</Intro>
           <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
             <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
               <ScenarioMap
@@ -210,11 +208,9 @@ export function ScenarioEditor({
                 ) : (
                   <Panel>
                     <Label kind="heading" tip="place">
-                      No place chosen
+                      {t("editor.noPlace")}
                     </Label>
-                    <Text tone="muted">
-                      Tap a place on the map to see what it has and add to it.
-                    </Text>
+                    <Text tone="muted">{t("editor.tapPlace")}</Text>
                   </Panel>
                 )}
               </View>
@@ -225,9 +221,7 @@ export function ScenarioEditor({
       {tab === "items" && <Items scenario={content} onOpen={open} />}
       {tab === "problems" && (
         <Panel>
-          {problems.length === 0 && (
-            <Text>No problems. This scenario is ready to simulate.</Text>
-          )}
+          {problems.length === 0 && <Text>{t("editor.noProblems")}</Text>}
           {problems.map((problem, index) => (
             <View key={index} style={{ gap: 8 }}>
               <Notice tone={problem.level === "error" ? "danger" : "late"}>
@@ -236,7 +230,9 @@ export function ScenarioEditor({
               {problem.item && (
                 <Row>
                   <Button
-                    label={`Open ${problem.item.class} ${problem.item.id}`}
+                    label={t("editor.open", {
+                      item: `${problem.item.class} ${problem.item.id}`,
+                    })}
                     onPress={() => open(problem.item!.class, problem.item!.id)}
                   />
                 </Row>
@@ -280,27 +276,28 @@ function UserMovement({
   user: Item;
   onChange: (scenario: Scenario) => void;
 }) {
+  const { t } = useTranslation();
   const { id, coordinates } = user.attributes;
   const places = placesForUsers(scenario);
   return (
     <>
       <Select
-        label="Starts at"
+        label={t("editor.startsAt")}
         tip="place"
         value={places.findIndex((at) => samePoint(at, coordinates))}
         options={places.map((at, index) => ({
           value: index,
-          label: `Place ${at.join(", ")}`,
+          label: t("editor.place", { at: at.join(", ") }),
         }))}
         onChange={(index) => onChange(moveUser(scenario, id, places[index]))}
       />
       <Choice
-        label="During the simulation"
+        label={t("editor.during")}
         tip="walking"
         value={isWalking(user) ? "walks" : "stays"}
         options={[
-          { value: "stays", label: "Stays there" },
-          { value: "walks", label: "Walks around" },
+          { value: "stays", label: t("editor.staysThere") },
+          { value: "walks", label: t("editor.walksAround") },
         ]}
         onChange={(value) =>
           onChange(
@@ -319,6 +316,7 @@ function Items({
   scenario: Scenario;
   onOpen: (type: string, id: number) => void;
 }) {
+  const { t } = useTranslation();
   const types = Object.keys(scenario).filter((type) => scenario[type].length);
   const [type, setType] = useState(types.includes("User") ? "User" : types[0]);
   const [search, setSearch] = useState("");
@@ -329,13 +327,13 @@ function Items({
   if (!type)
     return (
       <Panel>
-        <Text>This scenario is empty.</Text>
+        <Text>{t("editor.empty")}</Text>
       </Panel>
     );
   return (
     <Panel>
       <Select
-        label="Type"
+        label={t("editor.type")}
         value={type}
         onChange={(next) => {
           setType(next);
@@ -346,7 +344,11 @@ function Items({
           label: `${value} (${scenario[value].length})`,
         }))}
       />
-      <Field label="Search" value={search} onChangeText={setSearch} />
+      <Field
+        label={t("common.search")}
+        value={search}
+        onChangeText={setSearch}
+      />
       <FlatList
         scrollEnabled={false}
         data={found.slice(0, shown)}
@@ -358,11 +360,11 @@ function Items({
             onPress={() => onOpen(type, item.attributes.id)}
           />
         )}
-        ListEmptyComponent={<Text tone="muted">Nothing matches.</Text>}
+        ListEmptyComponent={<Text tone="muted">{t("common.notFound")}</Text>}
       />
       {found.length > shown && (
         <Button
-          label={`Show more (${found.length - shown} left)`}
+          label={t("editor.showMoreLeft", { left: found.length - shown })}
           onPress={() => setShown(shown + PAGE)}
         />
       )}

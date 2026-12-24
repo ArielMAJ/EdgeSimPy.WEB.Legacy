@@ -1,52 +1,30 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Choice, Panel, Row, Screen, Text } from "@/components/ui";
-import { GLOSSARY, GUIDE } from "@/lib/glossary";
+import { GUIDE, explain } from "@/lib/glossary";
 import { showAllHints, useHiddenHints } from "@/lib/hints";
 import { useIsWide, useTheme } from "@/lib/theme";
 
-/** For phones, where the whole titles don't fit */
-const SHORT: Record<string, string> = {
-  "The city": "City",
-  "The simulation": "Simulation",
-  "The results": "Results",
-  "Your account": "Account",
-};
-
-const STEPS = [
-  {
-    title: "Create a scenario",
-    text: "Say how big the city is, and how many servers and users it has. Or start from the example.",
-  },
-  {
-    title: "Simulate it",
-    text: "Choose one or more algorithms. Each one decides on which servers the services of your users run.",
-  },
-  {
-    title: "Watch and compare",
-    text: "Play it step by step, tap a user or a server to follow it, and compare algorithms side by side.",
-  },
-];
+const STEPS = ["create", "simulate", "watch"] as const;
 
 export default function Guide() {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const theme = useTheme();
   const hidden = useHiddenHints();
-  const [part, setPart] = useState(GUIDE[0].title);
+  const [part, setPart] = useState(GUIDE[0].id);
   return (
-    <Screen title="Guide">
+    <Screen title={t("nav.guide")}>
       <Panel style={{ gap: 18, padding: wide ? 28 : 18 }}>
         <Text style={{ fontSize: 16, lineHeight: 25, maxWidth: 760 }}>
-          When someone uses an app, a computer somewhere has to answer. If it is
-          far, the answer is slow. Edge computing puts small servers around the
-          city, close to people. But they are small, so not everything fits, and
-          people move. Here you test algorithms that decide what runs where.
+          {t("guide.intro")}
         </Text>
         <View style={{ flexDirection: wide ? "row" : "column", gap: 20 }}>
-          {STEPS.map(({ title, text }, index) => (
+          {STEPS.map((step, index) => (
             <View
-              key={title}
+              key={step}
               style={{
                 flex: wide ? 1 : undefined,
                 flexDirection: "row",
@@ -66,8 +44,8 @@ export default function Guide() {
                 <Text kind="strong">{index + 1}</Text>
               </View>
               <View style={{ flex: 1, gap: 2, paddingTop: 4 }}>
-                <Text kind="heading">{title}</Text>
-                <Text tone="muted">{text}</Text>
+                <Text kind="heading">{t(`guide.steps.${step}.title`)}</Text>
+                <Text tone="muted">{t(`guide.steps.${step}.text`)}</Text>
               </View>
             </View>
           ))}
@@ -76,25 +54,25 @@ export default function Guide() {
           <Button
             kind="main"
             icon="play"
-            label="Simulate a city"
+            label={t("guide.simulateCity")}
             onPress={() => router.push("/runs/new")}
           />
           {!!hidden?.size && (
             <Button
               icon="eye"
-              label="Show the tips I closed"
+              label={t("guide.showTips")}
               onPress={showAllHints}
             />
           )}
         </Row>
       </Panel>
       <Text kind="title" accessibilityRole="header" style={{ marginTop: 10 }}>
-        What each word means
+        {t("guide.words")}
       </Text>
       <Choice
-        options={GUIDE.map(({ title }) => ({
-          value: title,
-          label: wide ? title : SHORT[title],
+        options={GUIDE.map(({ id }) => ({
+          value: id,
+          label: wide ? t(`guide.parts.${id}`) : t(`guide.short.${id}`),
         }))}
         value={part}
         onChange={setPart}
@@ -108,13 +86,13 @@ export default function Guide() {
             rowGap: 20,
           }}
         >
-          {GUIDE.find(({ title }) => title === part)!.terms.map((term) => (
+          {GUIDE.find(({ id }) => id === part)!.terms.map((term) => (
             <View
               key={term}
               style={{ width: wide ? "47%" : undefined, gap: 2 }}
             >
-              <Text kind="heading">{GLOSSARY[term].title}</Text>
-              <Text tone="muted">{GLOSSARY[term].text}</Text>
+              <Text kind="heading">{explain(term).title}</Text>
+              <Text tone="muted">{explain(term).text}</Text>
             </View>
           ))}
         </View>

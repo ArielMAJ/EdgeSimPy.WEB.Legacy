@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import type { RunSummary } from "./api";
 import type { Point } from "./scenario/types";
 
@@ -200,13 +201,5 @@ export function findRelated(
   return related;
 }
 
-export const EVENT_TEXT: Record<
-  TraceEvent["type"],
-  (event: TraceEvent) => string
-> = {
-  placing: (e) => `Service ${e.service} is being prepared on server ${e.to}`,
-  placed: (e) => `Service ${e.service} started on server ${e.to}`,
-  moving: (e) =>
-    `Service ${e.service} is moving from server ${e.from} to ${e.to}`,
-  moved: (e) => `Service ${e.service} moved from server ${e.from} to ${e.to}`,
-};
+export const describeEvent = ({ type, service, from, to }: TraceEvent) =>
+  i18n.t(`events.${type}`, { service, from, to });

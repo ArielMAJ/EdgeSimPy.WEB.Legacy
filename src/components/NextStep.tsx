@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { View } from "react-native";
 import type { Algorithm, RunInfo } from "@/lib/api";
@@ -13,6 +14,7 @@ export function NextStep({
   runs: RunInfo[];
   algorithms: Algorithm[];
 }) {
+  const { t } = useTranslation();
   const wide = useIsWide();
   const step = findNextStep(runs, algorithms);
   if (!step) return null;
@@ -26,19 +28,19 @@ export function NextStep({
       <View style={{ flex: wide ? 1 : undefined, gap: 2 }}>
         <Text kind="heading">
           {step.kind === "try"
-            ? `Would ${step.algorithm.name} do better?`
-            : "See which one did better"}
+            ? t("next.wouldBetter", { algorithm: step.algorithm.name })
+            : t("next.whichBetter")}
         </Text>
         <Text tone="muted">
           {step.kind === "try"
-            ? `Simulate ${step.scenarioName} with it, and then compare the results.`
-            : `${step.scenarioName} was simulated with every algorithm.`}
+            ? t("next.simulateIt", { scenario: step.scenarioName })
+            : t("next.everyAlgorithm", { scenario: step.scenarioName })}
         </Text>
       </View>
       {step.kind === "try" ? (
         <Button
           icon="play"
-          label={`Simulate with ${step.algorithm.name}`}
+          label={t("next.simulateWith", { algorithm: step.algorithm.name })}
           onPress={() =>
             router.push({
               pathname: "/runs/new",
@@ -52,7 +54,7 @@ export function NextStep({
       ) : (
         <Button
           icon="columns"
-          label="Compare the results"
+          label={t("next.compare")}
           onPress={() =>
             router.push({
               pathname: "/compare",

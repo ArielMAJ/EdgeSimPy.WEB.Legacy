@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { memo, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
@@ -34,6 +35,7 @@ export function Ribbons({
   onSelect,
   height,
 }: RibbonsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const [order, setOrder] = useState<"trouble" | "id">("trouble");
@@ -55,13 +57,13 @@ export function Ribbons({
     <Panel>
       <Row wrap style={{ justifyContent: "space-between" }}>
         <Label kind="heading" tip="timeline">
-          Where each service ran
+          {t("viewer.whereRan")}
         </Label>
         <View style={{ minWidth: 190 }}>
           <Choice
             options={[
-              { value: "trouble", label: "Worst first" },
-              { value: "id", label: "In order" },
+              { value: "trouble", label: t("viewer.worstFirst") },
+              { value: "id", label: t("viewer.inOrder") },
             ]}
             value={order}
             onChange={setOrder}
@@ -75,7 +77,7 @@ export function Ribbons({
       >
         {width > 0 && (
           <Pressable
-            accessibilityLabel="Service timeline. Tap to go to a step."
+            accessibilityLabel={t("viewer.timelineLabel")}
             onPress={(event) => {
               const { locationX: x, locationY: y } = event.nativeEvent;
               const row = rows[Math.floor(y / ROW)];

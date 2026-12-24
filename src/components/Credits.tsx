@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import type { CreditChange } from "@/lib/api";
 import { useUsage } from "@/lib/data";
-import { counted } from "@/lib/format";
+import { counted, fullDate } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { NIGHT } from "./auth/LiveCity";
 import { Icon, Row, Text, Tip } from "./ui";
@@ -11,6 +12,7 @@ export const credits = (amount: number) => counted(amount, "credit");
 
 /** Always in sight, so nobody finds out only when they end. */
 export function CreditsLeft({ night }: { night?: boolean }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const left = useUsage().data?.credits;
   // Admins don't use them
@@ -21,7 +23,7 @@ export function CreditsLeft({ night }: { night?: boolean }) {
     <Row gap={5}>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${credits(left)} left. See your account.`}
+        accessibilityLabel={t("credits.left", { count: left })}
         hitSlop={8}
         onPress={() => router.navigate("/account")}
         style={{
@@ -51,16 +53,10 @@ export function CreditsLeft({ night }: { night?: boolean }) {
   );
 }
 
-const REASONS: Record<CreditChange["reason"], string> = {
-  welcome: "First credits",
-  gift: "Given by an admin",
-  run: "Simulation",
-  refund: "Simulation that couldn't start",
-};
-
 export function CreditHistory({ changes }: { changes: CreditChange[] }) {
+  const { t } = useTranslation();
   const theme = useTheme();
-  if (!changes.length) return <Text tone="muted">Nothing yet.</Text>;
+  if (!changes.length) return <Text tone="muted">{t("credits.nothing")}</Text>;
   return (
     <View>
       {changes.map(({ id, amount, reason, createdAt }) => (
@@ -74,11 +70,11 @@ export function CreditHistory({ changes }: { changes: CreditChange[] }) {
         >
           <Text style={{ flex: 1 }} numberOfLines={1}>
             {reason === "gift" && amount < 0
-              ? "Taken back by an admin"
-              : REASONS[reason]}
+              ? t("credits.takenBack")
+              : t(`credits.${reason}`)}
           </Text>
           <Text kind="small" tone="muted">
-            {new Date(createdAt).toLocaleDateString()}
+            {fullDate(createdAt)}
           </Text>
           <Text kind="strong" style={{ width: 52, textAlign: "right" }}>
             {amount > 0 ? `+${amount}` : amount}

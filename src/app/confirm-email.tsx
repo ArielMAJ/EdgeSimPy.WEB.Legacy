@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -17,6 +18,7 @@ export default function ConfirmEmail() {
 }
 
 function Page() {
+  const { t } = useTranslation();
   const [token] = useState(takeLinkToken);
   const session = useSession();
   const queryClient = useQueryClient();
@@ -33,31 +35,26 @@ function Page() {
       return true;
     },
   });
-  const problem = token
-    ? confirm.error?.message
-    : "This link is not complete. Open it again from the email.";
+  const problem = token ? confirm.error?.message : t("auth.incompleteLink");
 
   return (
-    <AuthScreen title="Confirm your email">
+    <AuthScreen title={t("auth.confirmYour")}>
       {!problem && !confirm.data ? (
-        <Loading label="Confirming your email" />
+        <Loading label={t("auth.confirming")} />
       ) : (
         <>
           {problem ? (
             <>
               <Notice>{problem}</Notice>
-              <Text>
-                If your email isn&apos;t confirmed yet, the app shows a button
-                to get another link after you log in.
-              </Text>
+              <Text>{t("auth.getAnotherAfter")}</Text>
             </>
           ) : (
-            <Text>Your email is confirmed. You can run simulations now.</Text>
+            <Text>{t("auth.confirmed")}</Text>
           )}
           <Button
             kind="main"
             roomy
-            label={session.token ? "Open the app" : "Log in"}
+            label={session.token ? t("auth.openApp") : t("auth.logIn")}
             onPress={() => router.replace(session.token ? "/" : "/login")}
           />
         </>

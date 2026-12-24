@@ -2,6 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { ungzip } from "pako";
+import i18n from "@/i18n";
 import { Platform } from "react-native";
 
 /** Lets the user choose a JSON file. Returns null if they give up. */
@@ -42,7 +43,7 @@ export async function saveTextFile(name: string, text: string): Promise<void> {
 
 export async function downloadText(url: string): Promise<string> {
   const response = await fetch(url).catch(() => null);
-  if (!response?.ok) throw new Error("The file could not be downloaded.");
+  if (!response?.ok) throw new Error(i18n.t("files.cantDownload"));
   if (new URL(url).pathname.endsWith(".gz")) {
     const bytes = new Uint8Array(await response.arrayBuffer());
     // Some servers and browsers already decompress it on the way
@@ -60,8 +61,8 @@ export async function uploadText(url: string, text: string): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: text,
   }).catch(() => null);
-  if (response?.status === 413) throw new Error("This scenario is too large.");
-  if (!response?.ok) throw new Error("The file could not be saved. Try again.");
+  if (response?.status === 413) throw new Error(i18n.t("files.tooLarge"));
+  if (!response?.ok) throw new Error(i18n.t("files.cantSave"));
 }
 
 export const byteLength = (text: string): number =>

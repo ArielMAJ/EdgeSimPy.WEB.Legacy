@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { useDeferredValue, useState } from "react";
 import { Pressable, View } from "react-native";
 import type { Feature, FeatureRules, Rollout } from "@/lib/api";
@@ -7,6 +9,7 @@ import {
   useFeatures,
   usePeople,
 } from "@/lib/data";
+import { dateAndTime } from "@/lib/format";
 import { rulesOf, whoHas } from "@/lib/features";
 import { Reveal } from "./motion";
 import { useTheme } from "@/lib/theme";
@@ -28,6 +31,7 @@ import {
 
 /** Where admins turn features on and off, and choose who has them. */
 export function FeaturesPanel() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const features = useFeatures();
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -37,20 +41,22 @@ export function FeaturesPanel() {
       <Label
         kind="heading"
         tip={{
-          title: "Features",
-          text: "Parts of the system that you can turn on and off, for everyone or for some people first. A change reaches everyone in less than a minute, without a new deploy.",
+          title: t("features.title"),
+          text: t("features.tip"),
         }}
       >
-        Features
+        {t("features.title")}
       </Label>
-      <Fetched query={features} loading="Loading the features">
+      <Fetched query={features} loading={t("features.loading")}>
         {(all) => (
           <View>
             {all.map((feature) => (
               <Pressable
                 key={feature.key}
                 accessibilityRole="button"
-                accessibilityLabel={`Change ${feature.name}`}
+                accessibilityLabel={t("features.change", {
+                  name: nameOf(feature),
+                })}
                 onPress={() => setOpenKey(feature.key)}
                 style={{
                   flexDirection: "row",
@@ -62,7 +68,7 @@ export function FeaturesPanel() {
                 }}
               >
                 <View style={{ flex: 1 }}>
-                  <Text kind="strong">{feature.name}</Text>
+                  <Text kind="strong">{nameOf(feature)}</Text>
                   <Text kind="small" tone="muted">
                     {whoHas(feature)}
                   </Text>
@@ -84,11 +90,15 @@ export function FeaturesPanel() {
   );
 }
 
-const ROLLOUTS: { value: Rollout; label: string }[] = [
-  { value: "everyone", label: "Everyone" },
-  { value: "percentage", label: "A percentage" },
-  { value: "users", label: "Chosen people" },
-];
+/** The server says it in English, also for a feature that isn't translated yet */
+const nameOf = ({ key, name }: Feature): string =>
+  i18n.t(`features.names.${key as "emails"}`, { defaultValue: name });
+
+const ROLLOUTS = [
+  ["everyone", "features.everyone"],
+  ["percentage", "features.percentage"],
+  ["users", "features.chosen"],
+] as const;
 
 function FeatureSheet({
   feature,
@@ -97,6 +107,7 @@ function FeatureSheet({
   feature: Feature;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const saved = rulesOf(feature);
   const [rules, setRules] = useState(saved);
   const change = useChangeFeature();
@@ -104,7 +115,7 @@ function FeatureSheet({
   return (
     <Sheet
       open
-      title={feature.name}
+      title={nameOf(feature)}
       onClose={onClose}
       footer={
         <>
@@ -115,7 +126,7 @@ function FeatureSheet({
             </Text>
             <Button
               kind="main"
-              label="Save"
+              label={t("common.save")}
               disabled={JSON.stringify(rules) === JSON.stringify(saved)}
               busy={change.isPending}
               onPress={() =>
@@ -129,29 +140,36 @@ function FeatureSheet({
         </>
       }
     >
-      <Text tone="muted">{feature.description}</Text>
+      <Text tone="muted">
+        {t(`features.descriptions.${feature.key as "emails"}`, {
+          defaultValue: feature.description,
+        })}
+      </Text>
       <Toggle
-        label="Turned on"
-        hint="Turning it off is for everyone, and keeps what you chose below"
+        label={t("features.turnedOn")}
+        hint={t("features.turnedOnHint")}
         value={rules.isOn}
         onChange={(isOn) => set({ isOn })}
       />
-      <Choice
-        label="Who has it"
+      <Choice<Rollout>
+        label={t("features.whoHasIt")}
         tip={{
-          title: "Who has it",
-          text: "A usual way to release something is to choose a few people first, then 5, 25 and 50 percent while everything goes well, and then everyone.",
+          title: t("features.whoHasIt"),
+          text: t("features.whoHasItTip"),
         }}
-        options={ROLLOUTS}
+        options={ROLLOUTS.map(([value, label]) => ({
+          value,
+          label: t(label),
+        }))}
         value={rules.rollout}
         onChange={(rollout) => set({ rollout })}
       />
       <Reveal open={rules.rollout === "percentage"} gap={12}>
         <NumberField
-          label="Percentage of the people"
+          label={t("features.share")}
           tip={{
-            title: "Percentage of the people",
-            text: "The same people always have it. A higher percentage adds others and takes it from nobody.",
+            title: t("features.share"),
+            text: t("features.shareTip"),
           }}
           value={rules.percentage}
           onChange={(percentage) => set({ percentage })}
@@ -161,14 +179,14 @@ function FeatureSheet({
       </Reveal>
       <Reveal open={rules.rollout !== "everyone"} gap={12}>
         <PeopleList
-          label="Always have it"
+          label={t("features.always")}
           emails={rules.people}
           others={rules.excludedPeople}
           onChange={(people) => set({ people })}
         />
       </Reveal>
       <PeopleList
-        label="Never have it"
+        label={t("features.never")}
         emails={rules.excludedPeople}
         // The ones of the other list may be hidden, and are kept for later
         others={rules.people}
@@ -193,6 +211,7 @@ function PeopleList({
   others: string[];
   onChange: (emails: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [text, setText] = useState("");
   const typed = text.trim().toLowerCase();
@@ -214,7 +233,7 @@ function PeopleList({
         <View style={{ flex: 1 }}>
           <Field
             label={label}
-            placeholder="Name or email"
+            placeholder={t("features.nameOrEmail")}
             autoCapitalize="none"
             autoCorrect={false}
             value={text}
@@ -222,19 +241,23 @@ function PeopleList({
           />
         </View>
         {isEmail && !taken.includes(typed) && (
-          <Button icon="plus" label="Add" onPress={() => add(typed)} />
+          <Button
+            icon="plus"
+            label={t("common.add")}
+            onPress={() => add(typed)}
+          />
         )}
       </Row>
       {isEmail && others.includes(typed) && (
         <Text kind="small" tone="muted">
-          This person is in the other list.
+          {t("features.inOther")}
         </Text>
       )}
       {found.map(({ id, name, email }) => (
         <Pressable
           key={id}
           accessibilityRole="button"
-          accessibilityLabel={`Add ${email}`}
+          accessibilityLabel={t("features.addOne", { email })}
           onPress={() => add(email)}
           style={{ paddingVertical: 4, paddingHorizontal: 10 }}
         >
@@ -254,7 +277,7 @@ function PeopleList({
           <Button
             iconOnly
             icon="x"
-            label={`Remove ${email}`}
+            label={t("admin.removeOne", { email })}
             onPress={() => onChange(emails.filter((other) => other !== email))}
           />
         </Row>
@@ -264,23 +287,27 @@ function PeopleList({
 }
 
 function History({ feature }: { feature: Feature }) {
+  const { t } = useTranslation();
   const changes = useFeatureChanges(feature.key);
   return (
     <>
-      <Text kind="heading">Last changes</Text>
-      <Fetched query={changes} loading="Loading the changes">
+      <Text kind="heading">{t("features.lastChanges")}</Text>
+      <Fetched query={changes} loading={t("features.loadingChanges")}>
         {(all) =>
           all.length ? (
             <View style={{ gap: 4 }}>
               {all.slice(0, 5).map((change) => (
                 <Text key={change.changedAt} kind="small">
-                  {whoHas(change)}, by {change.changedBy} on{" "}
-                  {new Date(change.changedAt!).toLocaleString()}
+                  {t("features.changeText", {
+                    what: whoHas(change),
+                    who: change.changedBy,
+                    date: dateAndTime(change.changedAt!),
+                  })}
                 </Text>
               ))}
             </View>
           ) : (
-            <Text tone="muted">It was never turned on.</Text>
+            <Text tone="muted">{t("features.neverChanged")}</Text>
           )
         }
       </Fetched>

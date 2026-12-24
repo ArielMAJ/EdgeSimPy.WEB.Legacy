@@ -1,5 +1,5 @@
+import i18n from "@/i18n";
 import type { FeatureRules } from "./api";
-import { counted } from "./format";
 
 export const rulesOf = ({
   isOn,
@@ -17,16 +17,23 @@ export const rulesOf = ({
 
 /** Who has a feature, in a few words. */
 export function whoHas(rules: FeatureRules): string {
-  if (!rules.isOn) return "Off for everyone";
-  const chosen = rules.people.length;
-  const without = rules.excludedPeople.length
-    ? `, except ${counted(rules.excludedPeople.length, "person", "people")}`
-    : "";
-  if (rules.rollout === "everyone") return `On for everyone${without}`;
+  if (!rules.isOn) return i18n.t("features.off");
+  const who = whoIsIn(rules);
+  const count = rules.excludedPeople.length;
+  return count ? i18n.t("features.except", { who, count }) : who;
+}
+
+function whoIsIn({ rollout, percentage, people }: FeatureRules): string {
+  if (rollout === "everyone") return i18n.t("features.onEveryone");
   const groups = [
-    rules.rollout === "percentage" && `${rules.percentage}% of the people`,
-    chosen > 0 && counted(chosen, "chosen person", "chosen people"),
-  ].filter(Boolean);
-  if (!groups.length) return "On, but nobody was chosen yet";
-  return `On for ${groups.join(" and ")}${without}`;
+    rollout === "percentage" &&
+      i18n.t("features.shareOf", { share: percentage }),
+    people.length > 0 &&
+      i18n.t("features.chosenCount", { count: people.length }),
+  ].filter((group) => group !== false);
+  if (!groups.length) return i18n.t("features.onNobody");
+  const [one, other] = groups;
+  return i18n.t("features.onSome", {
+    groups: other ? i18n.t("features.both", { one, other }) : one,
+  });
 }

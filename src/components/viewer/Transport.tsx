@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Row, Text, Tip } from "../ui";
@@ -13,6 +14,7 @@ interface TransportProps {
 }
 
 export function Transport({ player, step, lastStep, notable }: TransportProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const previous = notable.findLast((index) => index < player.index);
@@ -36,34 +38,34 @@ export function Transport({ player, step, lastStep, notable }: TransportProps) {
             kind="main"
             iconOnly={!wide}
             icon={player.playing ? "pause" : "play"}
-            label={player.playing ? "Pause" : "Play"}
+            label={player.playing ? t("viewer.pause") : t("viewer.play")}
             onPress={player.togglePlay}
           />
           <Button
             iconOnly
             icon="skip-back"
-            label="Previous change"
+            label={t("viewer.previousChange")}
             disabled={previous === undefined}
             onPress={() => player.goTo(previous!)}
           />
           <Button
             iconOnly
             icon="chevron-left"
-            label="Previous step"
+            label={t("viewer.previousStep")}
             disabled={player.index === 0}
             onPress={() => player.goTo(player.index - 1)}
           />
           <Button
             iconOnly
             icon="chevron-right"
-            label="Next step"
+            label={t("viewer.nextStep")}
             disabled={player.index === player.last}
             onPress={() => player.goTo(player.index + 1)}
           />
           <Button
             iconOnly
             icon="skip-forward"
-            label="Next change"
+            label={t("viewer.nextChange")}
             disabled={next === undefined}
             onPress={() => player.goTo(next!)}
           />
@@ -71,21 +73,22 @@ export function Transport({ player, step, lastStep, notable }: TransportProps) {
         </Row>
         {wide && (
           <Text kind="small" tone="muted">
-            Arrow keys move one step, and the space bar plays
+            {t("viewer.keys")}
           </Text>
         )}
         <Row gap={10}>
           {wide && (
             <Button
-              label={`${player.speed} steps per second`}
+              label={t("viewer.speed", { count: player.speed })}
               onPress={() =>
                 player.setSpeed(SPEEDS[(speedIndex + 1) % SPEEDS.length])
               }
             />
           )}
           <Text kind="strong" style={{ textAlign: "right" }}>
-            {wide ? "Step " : ""}
-            {step} of {lastStep}
+            {wide
+              ? t("viewer.stepOf", { step, last: lastStep })
+              : t("common.amountOf", { used: step, total: lastStep })}
           </Text>
         </Row>
       </Row>
@@ -94,6 +97,7 @@ export function Transport({ player, step, lastStep, notable }: TransportProps) {
 }
 
 function Track({ player, notable }: { player: Player; notable: number[] }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const position = (index: number) =>
@@ -104,7 +108,7 @@ function Track({ player, notable }: { player: Player; notable: number[] }) {
   return (
     <View
       accessibilityRole="adjustable"
-      accessibilityLabel="Step"
+      accessibilityLabel={t("viewer.step")}
       accessibilityValue={{ min: 0, max: player.last, now: player.index }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={({ nativeEvent }) =>

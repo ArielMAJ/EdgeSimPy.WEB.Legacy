@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
@@ -23,6 +24,7 @@ import { useTheme } from "@/lib/theme";
 type Mode = "login" | "register";
 
 export default function Login() {
+  const { t } = useTranslation();
   const session = useSession();
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
@@ -67,12 +69,8 @@ export default function Login() {
 
   return (
     <AuthScreen
-      title={registering ? "Create your account" : "Welcome back"}
-      subtitle={
-        registering
-          ? "It is free, and an example city is ready to try."
-          : undefined
-      }
+      title={registering ? t("auth.createYour") : t("auth.welcomeBack")}
+      subtitle={registering ? t("auth.itIsFree") : undefined}
     >
       <ModeSwitch
         mode={mode}
@@ -83,10 +81,10 @@ export default function Login() {
       />
       <Reveal open={registering} gap={FORM_GAP}>
         <AuthField
-          label="Name and surname"
+          label={t("auth.name")}
           hint={
             name.trim() && !/\S\s+\S/.test(name)
-              ? "Add your surname too"
+              ? t("auth.addSurname")
               : undefined
           }
           autoComplete="name"
@@ -95,7 +93,7 @@ export default function Login() {
         />
       </Reveal>
       <AuthField
-        label="Email"
+        label={t("common.email")}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -103,14 +101,14 @@ export default function Login() {
         onChangeText={setEmail}
       />
       <PasswordField
-        label="Password"
+        label={t("common.password")}
         autoComplete={registering ? "new-password" : "current-password"}
         hint={
           !registering
             ? undefined
             : missing.length
-              ? `Still needs ${missing.join(", ")}`
-              : "This password is good"
+              ? t("auth.stillNeeds", { list: missing.join(", ") })
+              : t("auth.goodPassword")
         }
         value={password}
         onChangeText={setPassword}
@@ -120,32 +118,29 @@ export default function Login() {
         <Notice>{error?.message}</Notice>
       </Reveal>
       <Reveal open={full && !error} gap={FORM_GAP}>
-        <Notice tone="late">
-          All the accounts are taken. You can only create one if you were given
-          a place.
-        </Notice>
+        <Notice tone="late">{t("auth.full")}</Notice>
       </Reveal>
       <Button
         kind="main"
         roomy
-        label={registering ? "Create account" : "Log in"}
+        label={registering ? t("auth.createAccount") : t("auth.logIn")}
         disabled={incomplete}
         busy={busy}
         onPress={submit}
       />
       <Reveal open={!registering && !!sendsEmails} gap={FORM_GAP}>
         <TextLink
-          label="Forgot your password?"
+          label={t("auth.forgot")}
           onPress={() => router.push("/forgot-password")}
         />
       </Reveal>
       <Reveal open={full || isAboutLimits(error)} gap={FORM_GAP}>
         <AskForMore what="account" />
       </Reveal>
-      <TextLink label="About this app" onPress={() => setAbout(true)} />
+      <TextLink label={t("auth.aboutThisApp")} onPress={() => setAbout(true)} />
       <Sheet
         open={about}
-        title={`About ${APP_NAME}`}
+        title={t("about.title", { app: APP_NAME })}
         onClose={() => setAbout(false)}
       >
         <AboutThisApp />
@@ -162,10 +157,11 @@ function ModeSwitch({
   mode: Mode;
   onChange: (mode: Mode) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const options: [Mode, string][] = [
-    ["login", "Log in"],
-    ["register", "Create account"],
+    ["login", t("auth.logIn")],
+    ["register", t("auth.createAccount")],
   ];
   return (
     <View

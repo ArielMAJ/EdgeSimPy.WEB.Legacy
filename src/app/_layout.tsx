@@ -7,10 +7,12 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { SessionProvider } from "@/lib/session";
+import { paintBrowser, themePreference, useMode } from "@/lib/theme";
 
 /** Trying again only helps when the problem can go away by itself. */
 const shouldRetry = (attempts: number, error: Error) =>
@@ -30,12 +32,17 @@ export default function RootLayout() {
     () =>
       new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
   );
-  if (!fontsLoaded && !fontsError) return null;
+  // Without them, everything would appear in English and then change
+  const language = languagePreference.use();
+  const theme = themePreference.use();
+  const mode = useMode();
+  useEffect(() => paintBrowser(mode), [mode]);
+  if ((!fontsLoaded && !fontsError) || !language || !theme) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <StatusBar style="auto" />
+          <StatusBar style={mode === "dark" ? "light" : "dark"} />
           <Stack screenOptions={{ headerShown: false }} />
         </SessionProvider>
       </QueryClientProvider>

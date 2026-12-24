@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { OnTime, OutcomeBar, percent } from "@/components/RunResult";
@@ -12,11 +14,22 @@ import {
 } from "@/components/ui";
 import type { RunInfo, RunSummary } from "@/lib/api";
 import { useAlgorithms, useRuns } from "@/lib/data";
+import { number } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
 
+type MeasureLabel =
+  | "runs.heads.onTime"
+  | "compare.late"
+  | "compare.waiting"
+  | "runs.averageDelay"
+  | "runs.servicesPlaced"
+  | "runs.heads.moves"
+  | "compare.averagePower"
+  | "newRun.steps";
+
 interface Measure {
-  label: string;
+  label: MeasureLabel;
   tip?: TermName;
   value: (summary: RunSummary) => number | null;
   show: (value: number, summary: RunSummary) => string;
@@ -29,63 +42,70 @@ const share = (value: number, { requests }: RunSummary) =>
 
 const MEASURES: Measure[] = [
   {
-    label: "On time",
+    label: "runs.heads.onTime",
     tip: "onTime",
     value: (s) => s.answeredRequests - s.lateRequests,
     show: share,
     best: "high",
   },
   {
-    label: "Late",
+    label: "compare.late",
     tip: "late",
     value: (s) => s.lateRequests,
     show: share,
     best: "low",
   },
   {
-    label: "Waiting",
+    label: "compare.waiting",
     tip: "waiting",
     value: (s) => s.waitingRequests,
     show: share,
     best: "low",
   },
   {
-    label: "Average delay",
+    label: "runs.averageDelay",
     tip: "delay",
     value: (s) => s.averageDelay,
-    show: (value) => `${value} ms`,
+    show: (value) => `${number(value)} ms`,
     best: "low",
   },
   {
-    label: "Services placed",
+    label: "runs.servicesPlaced",
     tip: "placed",
     value: (s) => s.placedServices,
-    show: (value, s) => `${value} of ${s.services}`,
+    show: (value, s) =>
+      i18n.t("common.amountOf", { used: value, total: s.services }),
     best: "high",
   },
-  { label: "Moves", tip: "moves", value: (s) => s.moves, show: plain },
   {
-    label: "Average power",
+    label: "runs.heads.moves",
+    tip: "moves",
+    value: (s) => s.moves,
+    show: plain,
+  },
+  {
+    label: "compare.averagePower",
     tip: "power",
     value: (s) => s.averagePower,
     show: (value) => `${Math.round(value)} W`,
     best: "low",
   },
-  { label: "Steps", tip: "steps", value: (s) => s.steps, show: plain },
+  { label: "newRun.steps", tip: "steps", value: (s) => s.steps, show: plain },
 ];
 
 const COLUMN = 200;
 const NARROW_COLUMN = 156;
 
 export default function Compare() {
+  const { t } = useTranslation();
   const { ids = "" } = useLocalSearchParams<{ ids: string }>();
   const runs = useRuns();
   const algorithms = useAlgorithms();
   const nameOf = (id: string) =>
     algorithms.data?.find((algorithm) => algorithm.id === id)?.name ?? id;
   return (
-    <Screen title="Compare simulations">
-      <Fetched query={runs} loading="Loading your simulations">
+    <Screen title={t("compare.title")}>
+      <Fetched query={runs} loading={t("runs.loading")}>
         {(items) => {
           const chosen = ids
             .split(",")
@@ -94,10 +114,7 @@ export default function Compare() {
               Boolean(run?.summary)
             );
           return chosen.length < 2 ? (
-            <Empty
-              title="Choose at least two simulations"
-              message="Mark finished simulations in your list, then compare them."
-            />
+            <Empty title={t("compare.chooseTwo")} message={t("compare.how")} />
           ) : (
             <Table runs={chosen} nameOf={nameOf} />
           );
@@ -114,6 +131,7 @@ function Table({
   runs: (RunInfo & { summary: RunSummary })[];
   nameOf: (id: string) => string;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   // On a phone the measure goes above its values, so that two runs fit side by side
   const wide = useIsWide();
@@ -125,12 +143,7 @@ function Table({
       .size === 1;
   return (
     <>
-      {!comparable && (
-        <Notice tone="late">
-          These simulations used different scenarios or numbers of steps, so
-          their numbers can&apos;t be compared directly.
-        </Notice>
-      )}
+      {!comparable && <Notice tone="late">{t("compare.different")}</Notice>}
       <Panel>
         <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
           <View style={{ flexGrow: 1 }}>
@@ -171,7 +184,7 @@ function Table({
                 >
                   <View style={{ width: wide ? column : undefined }}>
                     <Label tone="muted" tip={measure.tip}>
-                      {measure.label}
+                      {t(measure.label)}
                     </Label>
                   </View>
                   <View style={{ flexDirection: "row", flexGrow: 1 }}>
@@ -185,9 +198,12 @@ function Table({
                           style={cell}
                         >
                           {value === null
-                            ? "None"
-                            : measure.show(value, run.summary)}
-                          {isBest ? " (best)" : ""}
+                            ? t("common.none")
+                            : isBest
+                              ? t("compare.best", {
+                                  value: measure.show(value, run.summary),
+                                })
+                              : measure.show(value, run.summary)}
                         </Text>
                       );
                     })}

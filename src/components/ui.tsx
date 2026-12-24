@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Feather from "@expo/vector-icons/Feather";
 import {
   ComponentProps,
@@ -24,7 +25,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { GLOSSARY, Term, TermName } from "@/lib/glossary";
+import { Term, TermName, explain } from "@/lib/glossary";
 import {
   RADIUS,
   Theme,
@@ -89,7 +90,8 @@ export function Tip({
   about: TermName | Term;
   color?: string;
 }) {
-  const { title, text } = typeof about === "string" ? GLOSSARY[about] : about;
+  const { t } = useTranslation();
+  const { title, text } = typeof about === "string" ? explain(about) : about;
   const theme = useTheme();
   const screen = useWindowDimensions();
   const button = useRef<ComponentRef<typeof View>>(null);
@@ -106,7 +108,7 @@ export function Tip({
       <Pressable
         ref={button}
         accessibilityRole="button"
-        accessibilityLabel={`What is this? ${title}`}
+        accessibilityLabel={t("common.whatIsThis", { title })}
         hitSlop={12}
         onPress={open}
         style={{ alignSelf: "center" }}
@@ -120,7 +122,7 @@ export function Tip({
         onRequestClose={() => setAt(null)}
       >
         <Pressable
-          accessibilityLabel="Close"
+          accessibilityLabel={t("common.close")}
           onPress={() => setAt(null)}
           style={{ flex: 1 }}
         >
@@ -385,6 +387,7 @@ export function NumberField({
   /** Of the number, for the ones with many digits */
   width?: number;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const height = useControlHeight();
   const [draft, setDraft] = useState<string | null>(null);
@@ -393,7 +396,7 @@ export function NumberField({
   const button = (icon: IconName, name: string, next: number, off: boolean) => (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}: ${label}`}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: off }}
       disabled={off}
       onPress={() => change(next)}
@@ -429,7 +432,12 @@ export function NumberField({
           backgroundColor: theme.sunken,
         }}
       >
-        {button("minus", "Less", value - step, value <= min)}
+        {button(
+          "minus",
+          t("common.less", { label }),
+          value - step,
+          value <= min
+        )}
         <TextInput
           accessibilityLabel={label}
           keyboardType="number-pad"
@@ -453,7 +461,12 @@ export function NumberField({
             },
           ]}
         />
-        {button("plus", "More", value + step, value >= max)}
+        {button(
+          "plus",
+          t("common.more", { label }),
+          value + step,
+          value >= max
+        )}
       </Row>
     </Row>
   );
@@ -548,7 +561,7 @@ export function Select<T extends string | number>({
   options,
   value,
   onChange,
-  placeholder = "Choose one",
+  placeholder,
 }: {
   label: string;
   tip?: TermName | Term;
@@ -557,6 +570,7 @@ export function Select<T extends string | number>({
   onChange: (value: T) => void;
   placeholder?: string;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const height = useControlHeight();
   const [open, setOpen] = useState(false);
@@ -568,7 +582,7 @@ export function Select<T extends string | number>({
       </Label>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${chosen?.label ?? placeholder}`}
+        accessibilityLabel={`${label}: ${chosen?.label ?? placeholder ?? t("common.chooseOne")}`}
         onPress={() => setOpen(true)}
         style={{
           flexDirection: "row",
@@ -587,7 +601,7 @@ export function Select<T extends string | number>({
           tone={chosen ? "ink" : "muted"}
           numberOfLines={1}
         >
-          {chosen?.label ?? placeholder}
+          {chosen?.label ?? placeholder ?? t("common.chooseOne")}
         </Text>
         <Icon name="chevron-down" />
       </Pressable>
@@ -825,6 +839,7 @@ export function Sheet({
   /** False when what is inside already scrolls */
   scrolls?: boolean;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
@@ -843,7 +858,7 @@ export function Sheet({
         }}
       >
         <Pressable
-          accessibilityLabel="Close"
+          accessibilityLabel={t("common.close")}
           onPress={onClose}
           style={{
             position: "absolute",
@@ -874,7 +889,12 @@ export function Sheet({
             <Text kind="heading" accessibilityRole="header" style={{ flex: 1 }}>
               {title}
             </Text>
-            <Button iconOnly icon="x" label="Close" onPress={onClose} />
+            <Button
+              iconOnly
+              icon="x"
+              label={t("common.close")}
+              onPress={onClose}
+            />
           </Row>
           {scrolls ? (
             <ScrollView
@@ -911,6 +931,7 @@ export function ConfirmSheet({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Sheet
       title={title}
@@ -918,7 +939,7 @@ export function ConfirmSheet({
       onClose={onClose}
       footer={
         <Row style={{ justifyContent: "flex-end" }}>
-          <Button label="Keep it" onPress={onClose} />
+          <Button label={t("common.keepIt")} onPress={onClose} />
           <Button
             kind="danger"
             label={action}
@@ -1007,6 +1028,7 @@ export function Fetched<T>({
   loading: string;
   children: (data: T) => ReactNode;
 }) {
+  const { t } = useTranslation();
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.error) {
     return (
@@ -1015,7 +1037,7 @@ export function Fetched<T>({
         <Row>
           <Button
             icon="refresh-cw"
-            label="Try again"
+            label={t("common.tryAgain")}
             onPress={() => query.refetch()}
           />
         </Row>

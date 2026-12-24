@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ReactNode, useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import {
@@ -23,7 +24,7 @@ import {
   itemsOf,
   ref,
 } from "@/lib/scenario/types";
-import { FIELDS, Term } from "@/lib/glossary";
+import { Term, explainField } from "@/lib/glossary";
 import { font, useTheme } from "@/lib/theme";
 
 interface ItemSheetProps {
@@ -60,6 +61,7 @@ export function ItemSheet({
   onClose,
   children,
 }: ItemSheetProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(item);
   const [view, setView] = useState<"form" | "json">("form");
   const [json, setJson] = useState("");
@@ -86,9 +88,7 @@ export function ItemSheet({
     try {
       const parsed = JSON.parse(quoteInfinity(json));
       if (parsed?.attributes?.id !== item.attributes.id) {
-        setError(
-          `Keep the id ${item.attributes.id}, as other items mention it.`
-        );
+        setError(t("item.keepId", { id: item.attributes.id }));
         return null;
       }
       const next = { ...parsed, relationships: parsed.relationships ?? {} };
@@ -99,7 +99,7 @@ export function ItemSheet({
       }
       return next;
     } catch {
-      setError("This is not valid JSON.");
+      setError(t("item.notJson"));
       return null;
     }
   };
@@ -133,10 +133,10 @@ export function ItemSheet({
           <Button
             kind="danger"
             icon="trash-2"
-            label="Remove"
+            label={t("common.remove")}
             onPress={onRemove}
           />
-          <Button kind="main" label="Save changes" onPress={save} />
+          <Button kind="main" label={t("item.saveChanges")} onPress={save} />
         </Row>
       }
     >
@@ -146,7 +146,7 @@ export function ItemSheet({
       >
         <Choice
           options={[
-            { value: "form", label: "Form" },
+            { value: "form", label: t("item.form") },
             { value: "json", label: "JSON" },
           ]}
           value={view}
@@ -155,7 +155,7 @@ export function ItemSheet({
         {error && <Notice>{error}</Notice>}
         {view === "json" ? (
           <Field
-            label="Item as JSON"
+            label={t("item.asJson")}
             multiline
             autoCapitalize="none"
             autoCorrect={false}
@@ -173,7 +173,7 @@ export function ItemSheet({
                 setDraft({ ...draft, attributes: { id, ...value } })
               }
             />
-            <Group title="Connections">
+            <Group title={t("item.connections")}>
               <Entries
                 value={draft.relationships}
                 scenario={scenario}
@@ -237,19 +237,16 @@ function Entries({
   scenario: Scenario;
   onChange: (value: Record<string, any>) => void;
 }) {
+  const { t } = useTranslation();
   const entries = Object.entries(value);
-  if (!entries.length) return <Text tone="muted">Nothing here.</Text>;
+  if (!entries.length) return <Text tone="muted">{t("item.nothingHere")}</Text>;
   return (
     <>
       {entries.map(([key, entry]) => (
         <Entry
           key={key}
-          label={asLabel(key)}
-          tip={
-            key in FIELDS
-              ? { title: asLabel(key), text: FIELDS[key] }
-              : undefined
-          }
+          label={explainField(key)?.title ?? asLabel(key)}
+          tip={explainField(key)}
           value={entry}
           scenario={scenario}
           onChange={(next) => onChange({ ...value, [key]: next })}
@@ -272,6 +269,7 @@ function Entry({
   scenario: Scenario;
   onChange: (value: any) => void;
 }) {
+  const { t } = useTranslation();
   if (typeof value === "boolean") {
     return <Toggle label={label} tip={tip} value={value} onChange={onChange} />;
   }
@@ -310,7 +308,7 @@ function Entry({
             {label}
           </Label>
           <Text tone="muted">
-            {value.length} entries. Change them in the JSON view.
+            {t("item.entries", { amount: value.length })}
           </Text>
         </View>
       );
@@ -328,7 +326,7 @@ function Entry({
             }
           />
         ))}
-        {!value.length && <Text tone="muted">Empty.</Text>}
+        {!value.length && <Text tone="muted">{t("item.empty")}</Text>}
       </Group>
     );
   }
@@ -342,7 +340,7 @@ function Entry({
   return (
     <View>
       <Text kind="strong">{label}</Text>
-      <Text tone="muted">None. Set it in the JSON view.</Text>
+      <Text tone="muted">{t("item.setInJson")}</Text>
     </View>
   );
 }
@@ -358,6 +356,7 @@ function NumberEntry({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(String(value));
   const valid = text.trim() !== "" && Number.isFinite(Number(text));
   // Follows changes made somewhere else, but not the "1." of someone writing "1.5"
@@ -368,7 +367,7 @@ function NumberEntry({
       tip={tip}
       keyboardType="numeric"
       value={text}
-      error={valid ? undefined : "Write a number"}
+      error={valid ? undefined : t("item.writeNumber")}
       onChangeText={(next) => {
         setText(next);
         if (next.trim() !== "" && Number.isFinite(Number(next))) {
@@ -393,6 +392,7 @@ function ReferenceEntry({
   scenario: Scenario;
   onChange: (value: Reference) => void;
 }) {
+  const { t } = useTranslation();
   const options = itemsOf(scenario, value.class).map(({ attributes }) => ({
     value: attributes.id,
     label: `${value.class} ${attributes.id}`,
@@ -410,7 +410,7 @@ function ReferenceEntry({
       tip={tip}
       options={options}
       value={value.id}
-      placeholder={`${value.class} ${value.id}, which doesn't exist`}
+      placeholder={t("item.missing", { item: `${value.class} ${value.id}` })}
       onChange={(id) => onChange(ref(value.class, id))}
     />
   );

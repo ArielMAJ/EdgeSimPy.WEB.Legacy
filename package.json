@@ -1,6 +1,6 @@
 {
   "name": "edgesimpy-web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -23,13 +23,16 @@
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
     "expo-router": "~58.1.1",
     "expo-secure-store": "~58.0.4",
     "expo-sharing": "~58.0.24",
     "expo-status-bar": "~58.0.6",
+    "i18next": "^27.2.16",
     "pako": "^2.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-i18next": "^18.0.4",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
@@ -50,8 +53,26 @@
   "jest": {
     "testEnvironment": "node",
     "transform": {
-      "^.+\\.tsx?$": ["ts-jest", { "tsconfig": { "module": "commonjs", "esModuleInterop": true, "types": ["jest"], "ignoreDeprecations": "6.0" } }]
+      "^.+\\.tsx?$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "module": "commonjs",
+            "esModuleInterop": true,
+            "types": [
+              "jest"
+            ],
+            "ignoreDeprecations": "6.0",
+            "resolveJsonModule": true
+          }
+        }
+      ]
     },
-    "testMatch": ["<rootDir>/tests/**/*.test.ts"]
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.ts"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    }
   }
 }

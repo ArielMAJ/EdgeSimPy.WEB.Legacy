@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { hideHint, useHiddenHints } from "@/lib/hints";
@@ -6,6 +7,7 @@ import { Icon, Row, Text } from "./ui";
 
 /** What a page is for. It goes away for good once closed; the guide brings it back. */
 export function Intro({ id, children }: { id: string; children: ReactNode }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const hidden = useHiddenHints();
   if (!hidden || hidden.has(id)) return null;
@@ -25,7 +27,7 @@ export function Intro({ id, children }: { id: string; children: ReactNode }) {
       <Text style={{ flex: 1 }}>{children}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Got it, hide this"
+        accessibilityLabel={t("common.gotIt")}
         hitSlop={12}
         onPress={() => hideHint(id)}
       >
