@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Href, Redirect, Slot, router, usePathname } from "expo-router";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PreferencesBar } from "@/components/Preferences";
@@ -10,6 +10,7 @@ import { ConfirmEmailNotice } from "@/components/ConfirmEmailNotice";
 import { CreditsLeft } from "@/components/Credits";
 import { Avatar, Button, Icon, IconName, Text } from "@/components/ui";
 import { useCurrentUser } from "@/lib/data";
+import { preloadPages } from "@/lib/preload";
 import { useSession } from "@/lib/session";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
@@ -56,6 +57,7 @@ const SECTIONS: {
 export default function AppLayout() {
   const { token } = useSession();
   const wide = useIsWide();
+  useEffect(() => (token ? preloadPages() : undefined), [token]);
   if (token === undefined) return null;
   if (token === null) return <Redirect href="/login" />;
   return (
@@ -98,7 +100,7 @@ function Navigation({ wide }: { wide: boolean }) {
             <Pressable
               key={label}
               accessibilityRole="tab"
-              accessibilityState={{ selected: current }}
+              aria-selected={current}
               onPress={() => router.navigate(href)}
               style={{ flex: 1, minHeight: 48, alignItems: "center", gap: 2 }}
             >
@@ -162,7 +164,7 @@ function Navigation({ wide }: { wide: boolean }) {
               <Pressable
                 accessibilityRole="tab"
                 accessibilityLabel={t(`nav.${label}`)}
-                accessibilityState={{ selected: current }}
+                aria-selected={current}
                 onPress={() => router.navigate(href)}
                 style={({ pressed }) => ({
                   flexDirection: "row",

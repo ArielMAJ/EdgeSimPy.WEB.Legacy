@@ -35,7 +35,7 @@ import {
   useTheme,
 } from "@/lib/theme";
 
-import { Reveal, Swap, Thumb, useSmooth } from "./motion";
+import { Reveal, Swap, Thumb, useSlide, useSmooth } from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -236,7 +236,8 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: inactive, busy }}
+      aria-disabled={inactive}
+      aria-busy={busy}
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -397,7 +398,7 @@ export function NumberField({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={name}
-      accessibilityState={{ disabled: off }}
+      aria-disabled={off}
       disabled={off}
       onPress={() => change(next)}
       style={{
@@ -477,7 +478,7 @@ export interface Option<T extends string | number> {
   label: string;
 }
 
-/** A few options, all visible. */
+/** A few options, all visible: press one, or drag the chosen one. */
 export function Choice<T extends string | number>({
   label,
   tip,
@@ -493,6 +494,11 @@ export function Choice<T extends string | number>({
 }) {
   const theme = useTheme();
   const height = useControlHeight();
+  const slide = useSlide({
+    index: options.findIndex((option) => option.value === value),
+    count: options.length,
+    onChange: (index) => onChange(options[index].value),
+  });
   return (
     <View style={{ gap: 4 }}>
       {label && (
@@ -503,17 +509,21 @@ export function Choice<T extends string | number>({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
-        style={{
-          backgroundColor: theme.ground,
-          borderRadius: RADIUS.control + 2,
-          borderWidth: 1,
-          borderColor: theme.edge,
-          padding: 3,
-        }}
+        {...slide.around}
+        style={[
+          slide.around.style,
+          {
+            backgroundColor: theme.ground,
+            borderRadius: RADIUS.control + 2,
+            borderWidth: 1,
+            borderColor: theme.edge,
+            padding: 3,
+          },
+        ]}
       >
-        <View style={{ flexDirection: "row" }}>
+        <View style={{ flexDirection: "row" }} {...slide.row}>
           <Thumb
-            index={options.findIndex((option) => option.value === value)}
+            position={slide.position}
             count={options.length}
             style={{
               borderRadius: RADIUS.control - 1,
@@ -522,14 +532,13 @@ export function Choice<T extends string | number>({
               backgroundColor: theme.surface,
             }}
           />
-          {options.map((option) => {
-            const chosen = option.value === value;
+          {options.map((option, index) => {
             return (
               <Pressable
                 key={option.value}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: chosen }}
-                onPress={() => onChange(option.value)}
+                aria-checked={option.value === value}
+                onPress={slide.pressed(() => onChange(option.value))}
                 style={{
                   flex: 1,
                   minHeight: height - 6,
@@ -541,7 +550,7 @@ export function Choice<T extends string | number>({
                 <Text
                   kind="strong"
                   numberOfLines={1}
-                  tone={chosen ? "ink" : "muted"}
+                  tone={index === slide.shown ? "ink" : "muted"}
                 >
                   {option.label}
                 </Text>
@@ -658,7 +667,7 @@ export function Toggle({
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={label}
-        accessibilityState={{ checked: value }}
+        aria-checked={value}
         onPress={() => onChange(!value)}
         style={{
           flexDirection: "row",
@@ -748,7 +757,7 @@ export function OptionCard({
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={label}
-        accessibilityState={{ checked: value }}
+        aria-checked={value}
         onPress={() => onChange(!value)}
         style={{ flex: 1, gap: 6 }}
       >

@@ -122,7 +122,7 @@ const CREDIT_CHANGE = "id amount reason createdAt";
 export const PAGE_SIZE = 100;
 
 export const queries = {
-  currentUser: "{ currentUser { id name email isAdmin isEmailConfirmed } }",
+  currentUser: "{ currentUser { name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
   activeFeatures: "{ activeFeatures }",

@@ -205,7 +205,7 @@ function Group({
       <Row style={{ paddingRight: 12 }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
           onPress={() => setOpen(!open)}
           style={{
             flex: 1,

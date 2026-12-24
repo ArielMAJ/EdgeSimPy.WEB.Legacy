@@ -47,15 +47,13 @@ export default function Account() {
       >
         <View style={column}>
           <Fetched query={user} loading={t("account.loading")}>
-            {({ id, name, email }) => (
+            {({ name, email }) => (
               <Panel>
                 <Row gap={14}>
                   <Avatar name={name} size={52} />
                   <View style={{ flex: 1 }}>
                     <Text kind="title">{name}</Text>
-                    <Text tone="muted">
-                      {t("account.number", { email, id })}
-                    </Text>
+                    <Text tone="muted">{email}</Text>
                   </View>
                 </Row>
               </Panel>

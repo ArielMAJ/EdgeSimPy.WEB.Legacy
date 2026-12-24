@@ -163,7 +163,7 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
             key={person.id}
             accessibilityRole="button"
             accessibilityLabel={t("admin.openPerson", {
-              name: person.name || person.id,
+              name: nameOf(person),
             })}
             onPress={() => setOpenId(person.id)}
             style={{
@@ -217,8 +217,7 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
   );
 }
 
-const nameOf = ({ name, id }: Person) =>
-  name || i18n.t("admin.accountName", { id });
+const nameOf = ({ name }: Person) => name || i18n.t("admin.nameless");
 
 function PersonSheet({
   person,
@@ -241,9 +240,7 @@ function PersonSheet({
     <Sheet open title={nameOf(person)} onClose={onClose}>
       <Text tone="muted">
         {t("admin.personText", {
-          who: person.email
-            ? t("account.number", { email: person.email, id: person.id })
-            : t("admin.accountName", { id: person.id }),
+          who: person.email || t("admin.notRecently"),
           date: fullDate(person.joinedAt),
           simulations: counted(person.runsStarted, "simulation"),
           saved: person.savedRuns,
