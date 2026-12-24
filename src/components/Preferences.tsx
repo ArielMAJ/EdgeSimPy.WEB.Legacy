@@ -6,7 +6,8 @@ import { languagePreference } from "@/i18n/language";
 import { RADIUS, themePreference, useMode, useTheme } from "@/lib/theme";
 import { NIGHT } from "./auth/LiveCity";
 import { Flag } from "./Flag";
-import { Choice, Icon, type IconName, Panel, Select, Sheet, Text } from "./ui";
+import { TwoWaySwitch } from "./TwoWaySwitch";
+import { Choice, Icon, Panel, Select, Sheet, Text } from "./ui";
 
 /** The language, and light or dark. Both stay in this device. */
 export function Preferences() {
@@ -54,32 +55,20 @@ export function PreferencesPanel() {
   );
 }
 
-/** Always at hand: the language on the left, and one press for light or dark. */
+/** Always at hand: the language on the left, and light or dark. */
 export function PreferencesBar({ night }: { night?: boolean }) {
   const { t, i18n } = useTranslation();
-  const mode = useMode();
   const [open, setOpen] = useState(false);
-  const other = mode === "dark" ? "light" : "dark";
   return (
     <View style={{ flexDirection: "row", gap: 6 }}>
       <BarButton
-        grows
         night={night}
         picture={<Flag of={i18n.language as Language} />}
         label={t("preferences.title")}
         text={LANGUAGES[i18n.language as Language]}
         onPress={() => setOpen(true)}
       />
-      <BarButton
-        night={night}
-        icon={other === "dark" ? "moon" : "sun"}
-        label={
-          other === "dark"
-            ? t("preferences.useDark")
-            : t("preferences.useLight")
-        }
-        onPress={() => themePreference.save(other)}
-      />
+      <DarkSwitch night={night} />
       <Sheet
         open={open}
         title={t("preferences.title")}
@@ -91,22 +80,59 @@ export function PreferencesBar({ night }: { night?: boolean }) {
   );
 }
 
+/** A sun and a moon, with the current one highlighted. */
+function DarkSwitch({ night }: { night?: boolean }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const line = night ? NIGHT.cell : theme.line;
+  const color = (chosen: boolean) =>
+    night
+      ? chosen
+        ? NIGHT.text
+        : NIGHT.quiet
+      : chosen
+        ? theme.ink
+        : theme.waiting;
+  return (
+    <TwoWaySwitch
+      label={t("preferences.darkMode")}
+      on={useMode() === "dark"}
+      onChange={(on) => themePreference.save(on ? "dark" : "light")}
+      style={{
+        padding: 3,
+        borderRadius: RADIUS.control,
+        borderWidth: 1,
+        borderColor: line,
+        backgroundColor: night ? undefined : theme.ground,
+      }}
+      sideStyle={{ width: night ? 27 : 34, height: 30 }}
+      thumbStyle={{
+        borderRadius: RADIUS.control - 3,
+        backgroundColor: night ? NIGHT.cell : theme.surface,
+        borderWidth: night ? 0 : 1,
+        borderColor: line,
+      }}
+    >
+      {(shown) => [
+        <Icon key="sun" name="sun" size={15} color={color(shown === 0)} />,
+        <Icon key="moon" name="moon" size={15} color={color(shown === 1)} />,
+      ]}
+    </TwoWaySwitch>
+  );
+}
+
 function BarButton({
-  icon,
   picture,
   label,
   text,
   night,
-  grows,
   onPress,
 }: {
-  icon?: IconName;
-  picture?: ReactNode;
+  picture: ReactNode;
   label: string;
-  text?: string;
+  text: string;
   /** On the dark blue of the navigation */
   night?: boolean;
-  grows?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -117,14 +143,14 @@ function BarButton({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        flexGrow: grows && night ? 1 : 0,
+        flexGrow: night ? 1 : 0,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: 8,
+        gap: night ? 6 : 8,
         minHeight: 38,
         minWidth: 42,
-        paddingHorizontal: 12,
+        paddingHorizontal: night ? 8 : 12,
         borderRadius: RADIUS.control,
         borderWidth: 1,
         borderColor: night ? NIGHT.cell : theme.line,
@@ -132,12 +158,9 @@ function BarButton({
       })}
     >
       {picture}
-      {icon && <Icon name={icon} size={15} color={color} />}
-      {text && (
-        <Text kind="strong" style={{ color }}>
-          {text}
-        </Text>
-      )}
+      <Text kind="strong" style={{ color }}>
+        {text}
+      </Text>
     </Pressable>
   );
 }

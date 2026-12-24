@@ -52,8 +52,7 @@
     "appearance": "Apariencia",
     "light": "Claro",
     "dark": "Oscuro",
-    "useLight": "Usar el modo claro",
-    "useDark": "Usar el modo oscuro"
+    "darkMode": "Modo oscuro"
   },
   "auth": {
     "welcomeBack": "Te damos la bienvenida",
@@ -63,13 +62,12 @@
     "createAccount": "Crear cuenta",
     "name": "Nombre y apellido",
     "addSurname": "Añade también tu apellido",
-    "stillNeeds": "Todavía falta: {{list}}",
-    "goodPassword": "Esta contraseña es buena",
+    "passwordNeeds": "Una contraseña nueva necesita:",
     "rules": {
-      "length": "8 caracteres",
-      "letter": "una letra",
-      "number": "un número",
-      "symbol": "uno de estos: @$!%*?&"
+      "length": "8 caracteres o más",
+      "letter": "Una letra",
+      "number": "Un número",
+      "symbol": "Un símbolo: @$!%*?&"
     },
     "full": "Todas las cuentas están ocupadas. Solo puedes crear una si te reservaron un lugar.",
     "forgot": "¿Olvidaste tu contraseña?",

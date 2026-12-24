@@ -10,6 +10,7 @@ import {
   TextLink,
 } from "@/components/auth/AuthScreen";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
+import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Reveal } from "@/components/motion";
 import { Button, Notice, Sheet } from "@/components/ui";
 import { AboutThisApp, AboutTheSimulator } from "@/components/About";
@@ -17,7 +18,7 @@ import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { APP_NAME } from "@/lib/about";
 import { graphql, queries } from "@/lib/api";
 import { useSomeHave } from "@/lib/data";
-import { missingInPassword } from "@/lib/password";
+import { isGoodPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 
 export default function Login() {
@@ -44,11 +45,10 @@ export default function Login() {
 
   if (session.token) return <Redirect href="/" />;
 
-  const missing = registering ? missingInPassword(password) : [];
   const incomplete =
     !email.trim() ||
     !password ||
-    (registering && (!/\S\s+\S/.test(name) || missing.length > 0));
+    (registering && (!/\S\s+\S/.test(name) || !isGoodPassword(password)));
 
   const submit = async () => {
     if (incomplete || busy) return;
@@ -100,17 +100,13 @@ export default function Login() {
       <PasswordField
         label={t("common.password")}
         autoComplete={registering ? "new-password" : "current-password"}
-        hint={
-          !registering
-            ? undefined
-            : missing.length
-              ? t("auth.stillNeeds", { list: missing.join(", ") })
-              : t("auth.goodPassword")
-        }
         value={password}
         onChangeText={setPassword}
         onSubmitEditing={submit}
       />
+      <Reveal open={registering} gap={FORM_GAP}>
+        <PasswordRules password={password} />
+      </Reveal>
       <Reveal open={!!error} gap={FORM_GAP}>
         <Notice>{error?.message}</Notice>
       </Reveal>
