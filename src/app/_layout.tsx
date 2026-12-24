@@ -5,14 +5,19 @@ import {
   useFonts,
 } from "@expo-google-fonts/schibsted-grotesk";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { SessionProvider } from "@/lib/session";
-import { paintBrowser, themePreference, useMode } from "@/lib/theme";
+import {
+  paintBrowser,
+  themePreference,
+  useMode,
+  useTheme,
+} from "@/lib/theme";
 
 /** Trying again only helps when the problem can go away by itself. */
 const shouldRetry = (attempts: number, error: Error) =>
@@ -36,6 +41,7 @@ export default function RootLayout() {
   const language = languagePreference.use();
   const theme = themePreference.use();
   const mode = useMode();
+  const { ground } = useTheme();
   useEffect(() => paintBrowser(mode), [mode]);
   if ((!fontsLoaded && !fontsError) || !language || !theme) return null;
   return (
@@ -43,7 +49,21 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <StatusBar style={mode === "dark" ? "light" : "dark"} />
-          <Stack screenOptions={{ headerShown: false }} />
+          {/* What is seen of a page while it loads */}
+          <ThemeProvider
+            value={{
+              ...DefaultTheme,
+              dark: mode === "dark",
+              colors: { ...DefaultTheme.colors, background: ground },
+            }}
+          >
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: ground },
+              }}
+            />
+          </ThemeProvider>
         </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

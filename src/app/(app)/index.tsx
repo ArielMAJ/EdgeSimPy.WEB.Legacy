@@ -209,7 +209,8 @@ function RunRow({
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={t("runs.compareRun", { run: name })}
-        accessibilityState={{ checked: chosen, disabled: !summary }}
+        aria-checked={chosen}
+        aria-disabled={!summary}
         disabled={!summary}
         onPress={onToggle}
         hitSlop={12}

@@ -64,6 +64,8 @@ export const useTheme = (): Theme => (useMode() === "dark" ? dark : light);
 /** What the browser draws on its own, such as scroll bars and the first moment. */
 export function paintBrowser(mode: Mode): void {
   if (Platform.OS !== "web") return;
+  // The first moment, before this runs, is in public/index.html
+  document.documentElement.dataset.mode = mode;
   document.documentElement.style.colorScheme = mode;
   document.body.style.backgroundColor = (mode === "dark" ? dark : light).ground;
 }

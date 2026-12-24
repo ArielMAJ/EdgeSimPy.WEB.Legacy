@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
 import {
   FORM_GAP,
   AuthField,
@@ -10,8 +9,9 @@ import {
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
-import { Reveal, Thumb } from "@/components/motion";
-import { Button, Notice, Sheet, Text } from "@/components/ui";
+import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
+import { Reveal } from "@/components/motion";
+import { Button, Notice, Sheet } from "@/components/ui";
 import { AboutThisApp, AboutTheSimulator } from "@/components/About";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { APP_NAME } from "@/lib/about";
@@ -19,9 +19,6 @@ import { graphql, queries } from "@/lib/api";
 import { useSomeHave } from "@/lib/data";
 import { missingInPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
-import { useTheme } from "@/lib/theme";
-
-type Mode = "login" | "register";
 
 export default function Login() {
   const { t } = useTranslation();
@@ -147,59 +144,5 @@ export default function Login() {
         <AboutTheSimulator />
       </Sheet>
     </AuthScreen>
-  );
-}
-
-function ModeSwitch({
-  mode,
-  onChange,
-}: {
-  mode: Mode;
-  onChange: (mode: Mode) => void;
-}) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const options: [Mode, string][] = [
-    ["login", t("auth.logIn")],
-    ["register", t("auth.createAccount")],
-  ];
-  return (
-    <View
-      accessibilityRole="radiogroup"
-      style={{
-        padding: 4,
-        borderRadius: 12,
-        backgroundColor: theme.ground,
-      }}
-    >
-      <View style={{ flexDirection: "row" }}>
-        <Thumb
-          index={options.findIndex(([value]) => value === mode)}
-          count={options.length}
-          style={{ borderRadius: 8, backgroundColor: theme.surface }}
-        />
-        {options.map(([value, label]) => {
-          const chosen = value === mode;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chosen }}
-              onPress={() => onChange(value)}
-              style={{
-                flex: 1,
-                minHeight: 40,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text kind="strong" tone={chosen ? "ink" : "muted"}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
   );
 }
