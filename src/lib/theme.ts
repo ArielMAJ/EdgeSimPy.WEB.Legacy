@@ -1,14 +1,20 @@
 import { useColorScheme, useWindowDimensions } from "react-native";
 
 const light = {
-  ground: "#E6EDF2",
+  ground: "#EDF2F6",
   surface: "#FFFFFF",
   sunken: "#F2F6F9",
   ink: "#132A3E",
   muted: "#52677A",
   line: "#C9D5DE",
+  /** Around panels and between rows, quieter than `line` */
+  edge: "#DCE5EC",
   action: "#132A3E",
   onAction: "#FFFFFF",
+  /** The one thing to do on a page, and what is chosen */
+  accent: "#1F6FD1",
+  onAccent: "#FFFFFF",
+  accentSoft: "#E4EEFA",
   onTime: "#1F6FD1",
   late: "#D4500F",
   waiting: "#8496A5",
@@ -23,8 +29,12 @@ const dark: typeof light = {
   ink: "#E8F0F6",
   muted: "#A2B4C2",
   line: "#2F475A",
+  edge: "#223748",
   action: "#E8F0F6",
   onAction: "#132A3E",
+  accent: "#5B9DEB",
+  onAccent: "#0D1924",
+  accentSoft: "#1C3853",
   onTime: "#4A90E2",
   late: "#E0662A",
   waiting: "#7F93A3",
@@ -41,7 +51,9 @@ export const WIDE = 900;
 export const useIsWide = (): boolean => useWindowDimensions().width >= WIDE;
 
 /** Height of buttons and fields: fingers need more than a mouse. */
-export const useControlHeight = (): number => (useIsWide() ? 34 : 42);
+export const useControlHeight = (): number => (useIsWide() ? 36 : 44);
+
+export const RADIUS = { control: 9, panel: 14 };
 
 export const font = {
   regular: "SchibstedGrotesk_400Regular",

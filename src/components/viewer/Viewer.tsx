@@ -19,7 +19,7 @@ import type { Player } from "./usePlayer";
 type Details = "step" | "notes";
 type Tab = "map" | "timeline" | "charts" | "notes";
 /** Height of the title, summary and buttons that stay around it */
-const AROUND = 208;
+const AROUND = 236;
 const AROUND_PHONE = 470;
 
 /** Everything about one step, with the whole run around it. */

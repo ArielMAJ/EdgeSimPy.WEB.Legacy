@@ -26,13 +26,24 @@ export function RunStatusText({ run }: { run: RunInfo }) {
   return <Text tone="muted">{STATUS[run.status]}</Text>;
 }
 
+/** The number that says the most about a run: how many answers were on time. */
+export function OnTime({ summary }: { summary: RunSummary }) {
+  const onTime = summary.answeredRequests - summary.lateRequests;
+  const share = Math.round((100 * onTime) / Math.max(1, summary.requests));
+  return (
+    <Text kind="title" accessibilityLabel={`${share}% on time`}>
+      {share}%
+    </Text>
+  );
+}
+
 /** All the requests of a run, split by how they ended. */
 export function OutcomeBar({
   summary,
   short,
 }: {
   summary: RunSummary;
-  /** Only says how much was on time. The colours show the rest */
+  /** Only the colours, next to `OnTime` */
   short?: boolean;
 }) {
   const theme = useTheme();
@@ -46,7 +57,7 @@ export function OutcomeBar({
     <View style={{ gap: 4 }}>
       <View
         aria-hidden
-        style={{ flexDirection: "row", height: short ? 8 : 10, gap: 2 }}
+        style={{ flexDirection: "row", height: short ? 6 : 8, gap: 2 }}
       >
         {parts
           .filter((part) => part.amount > 0)
@@ -56,18 +67,21 @@ export function OutcomeBar({
               style={{
                 flex: part.amount,
                 backgroundColor: part.color,
-                borderRadius: 2,
+                borderRadius: 4,
               }}
             />
           ))}
       </View>
-      <Text kind="small">
-        {(short ? parts.slice(0, 1) : parts)
-          .map(
-            (part) => `${percent(part.amount, summary.requests)} ${part.label}`
-          )
-          .join(", ")}
-      </Text>
+      {!short && (
+        <Text kind="small" tone="muted">
+          {parts
+            .map(
+              (part) =>
+                `${percent(part.amount, summary.requests)} ${part.label}`
+            )
+            .join(", ")}
+        </Text>
+      )}
     </View>
   );
 }

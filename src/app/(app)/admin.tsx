@@ -2,7 +2,9 @@ import { useDeferredValue, useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditHistory, credits } from "@/components/Credits";
 import {
+  Avatar,
   Button,
+  Choice,
   ConfirmSheet,
   Fetched,
   Field,
@@ -60,30 +62,54 @@ export default function Admin() {
   );
 }
 
+type Section = "people" | "limits" | "features";
+
 function Everything() {
   const admin = useAdmin();
   const wide = useIsWide();
+  // On a computer everything fits
+  const [section, setSection] = useState<Section>("people");
   return (
     <Fetched query={admin} loading="Loading the limits">
-      {({ limits, grants }) => (
-        <View
-          style={{
-            flexDirection: wide ? "row" : "column",
-            alignItems: wide ? "flex-start" : undefined,
-            gap: 12,
-          }}
-        >
-          <View style={{ flex: wide ? 3 : undefined, gap: 12 }}>
+      {({ limits, grants }) => {
+        const people = (
+          <>
             <People grants={grants} everyone={limits.limits} />
             <Invites grants={grants} />
-          </View>
-          <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>
-            {/* Starts again from what was saved, also by another admin */}
-            <LimitsForm key={JSON.stringify(limits.limits)} inUse={limits} />
-            <FeaturesPanel />
-          </View>
-        </View>
-      )}
+          </>
+        );
+        // Starts again from what was saved, also by another admin
+        const form = (
+          <LimitsForm key={JSON.stringify(limits.limits)} inUse={limits} />
+        );
+        if (wide) {
+          return (
+            <Row gap={14} style={{ alignItems: "flex-start" }}>
+              <View style={{ flex: 3, gap: 14 }}>{people}</View>
+              <View style={{ flex: 2, gap: 14 }}>
+                {form}
+                <FeaturesPanel />
+              </View>
+            </Row>
+          );
+        }
+        return (
+          <>
+            <Choice<Section>
+              options={[
+                { value: "people", label: "People" },
+                { value: "limits", label: "Limits" },
+                { value: "features", label: "Features" },
+              ]}
+              value={section}
+              onChange={setSection}
+            />
+            {section === "people" && people}
+            {section === "limits" && form}
+            {section === "features" && <FeaturesPanel />}
+          </>
+        );
+      }}
     </Fetched>
   );
 }
@@ -136,11 +162,12 @@ function People({ grants, everyone }: { grants: Grant[]; everyone: Limits }) {
               flexDirection: "row",
               alignItems: "center",
               gap: 12,
-              paddingVertical: 6,
+              paddingVertical: 9,
               borderTopWidth: 1,
-              borderColor: theme.line,
+              borderColor: theme.edge,
             }}
           >
+            <Avatar name={person.name} />
             <View style={{ flex: 1 }}>
               <Text kind="strong" numberOfLines={1}>
                 {nameOf(person)}
@@ -373,7 +400,7 @@ function Invites({ grants }: { grants: Grant[] }) {
               key={grant.id}
               style={{
                 borderTopWidth: 1,
-                borderColor: theme.line,
+                borderColor: theme.edge,
                 paddingVertical: 4,
               }}
             >

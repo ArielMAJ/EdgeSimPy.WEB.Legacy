@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { hideHint, useHiddenHints } from "@/lib/hints";
-import { useTheme } from "@/lib/theme";
+import { RADIUS, useTheme } from "@/lib/theme";
 import { Icon, Row, Text } from "./ui";
 
 /** What a page is for. It goes away for good once closed; the guide brings it back. */
@@ -14,15 +14,13 @@ export function Intro({ id, children }: { id: string; children: ReactNode }) {
       gap={10}
       style={{
         alignItems: "flex-start",
-        padding: 10,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: theme.onTime,
-        backgroundColor: theme.surface,
+        padding: 12,
+        borderRadius: RADIUS.control,
+        backgroundColor: theme.accentSoft,
       }}
     >
       <View style={{ paddingTop: 2 }}>
-        <Icon name="info" color={theme.onTime} />
+        <Icon name="info" color={theme.accent} />
       </View>
       <Text style={{ flex: 1 }}>{children}</Text>
       <Pressable

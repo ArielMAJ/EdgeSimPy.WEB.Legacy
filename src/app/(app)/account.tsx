@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { AskForMore } from "@/components/AskForMore";
 import { CreditHistory } from "@/components/Credits";
 import {
+  Avatar,
   Button,
   Fetched,
   Label,
@@ -22,7 +23,7 @@ export default function Account() {
   const usage = useUsage();
   const user = useCurrentUser();
   const history = useCreditHistory();
-  const column = { flex: wide ? 1 : undefined, gap: 12 };
+  const column = { flex: wide ? 1 : undefined, gap: 14 };
   return (
     <Screen
       title="Account"
@@ -32,17 +33,22 @@ export default function Account() {
         style={{
           flexDirection: wide ? "row" : "column",
           alignItems: wide ? "flex-start" : undefined,
-          gap: 12,
+          gap: 14,
         }}
       >
         <View style={column}>
           <Fetched query={user} loading="Loading your account">
             {({ id, name, email }) => (
-              <Panel style={{ gap: 0 }}>
-                <Text kind="heading">{name}</Text>
-                <Text tone="muted">
-                  {email}, account number {id}
-                </Text>
+              <Panel>
+                <Row gap={14}>
+                  <Avatar name={name} size={52} />
+                  <View style={{ flex: 1 }}>
+                    <Text kind="title">{name}</Text>
+                    <Text tone="muted">
+                      {email}, account number {id}
+                    </Text>
+                  </View>
+                </Row>
               </Panel>
             )}
           </Fetched>
@@ -114,12 +120,12 @@ function Meter({
       </Row>
       {limit !== null && (
         <View
-          style={{ height: 6, borderRadius: 2, backgroundColor: theme.line }}
+          style={{ height: 8, borderRadius: 4, backgroundColor: theme.edge }}
         >
           <View
             style={{
-              height: 6,
-              borderRadius: 2,
+              height: 8,
+              borderRadius: 4,
               width: `${Math.min(100, (used / Math.max(limit, 1)) * 100)}%`,
               backgroundColor: full ? theme.late : theme.onTime,
             }}

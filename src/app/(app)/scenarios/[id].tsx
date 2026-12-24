@@ -8,7 +8,7 @@ export default function EditScenario() {
   const scenario = useScenarioFile(id);
   const save = useSaveScenario();
   return (
-    <Screen title={scenario.data?.info.name ?? "Scenario"} tip="scenario">
+    <Screen full title={scenario.data?.info.name ?? "Scenario"} tip="scenario">
       <Fetched query={scenario} loading="Loading the scenario">
         {({ info, content }) => (
           <ScenarioEditor

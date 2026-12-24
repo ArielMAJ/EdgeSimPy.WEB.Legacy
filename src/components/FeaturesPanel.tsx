@@ -55,9 +55,9 @@ export function FeaturesPanel() {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 12,
-                  paddingVertical: 6,
+                  paddingVertical: 10,
                   borderTopWidth: 1,
-                  borderColor: theme.line,
+                  borderColor: theme.edge,
                 }}
               >
                 <View style={{ flex: 1 }}>
@@ -245,7 +245,7 @@ function PeopleList({
       {emails.map((email) => (
         <Row
           key={email}
-          style={{ borderTopWidth: 1, borderColor: theme.line, paddingTop: 4 }}
+          style={{ borderTopWidth: 1, borderColor: theme.edge, paddingTop: 4 }}
         >
           <Text style={{ flex: 1 }} numberOfLines={1}>
             {email}
