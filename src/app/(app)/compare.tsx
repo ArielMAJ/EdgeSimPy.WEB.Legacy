@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
-import { OutcomeBar, percent } from "@/components/RunResult";
+import { OnTime, OutcomeBar, percent } from "@/components/RunResult";
 import {
   Empty,
   Fetched,
@@ -118,6 +118,8 @@ function Table({
   // On a phone the measure goes above its values, so that two runs fit side by side
   const wide = useIsWide();
   const column = wide ? COLUMN : NARROW_COLUMN;
+  // They share the room there is, and scroll when there are many
+  const cell = { flexGrow: 1, flexBasis: column, minWidth: column };
   const comparable =
     new Set(runs.map((run) => `${run.scenarioId}-${run.summary.steps}`))
       .size === 1;
@@ -130,14 +132,14 @@ function Table({
         </Notice>
       )}
       <Panel>
-        <ScrollView horizontal>
-          <View>
+        <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
+          <View style={{ flexGrow: 1 }}>
             <View style={{ flexDirection: "row", paddingBottom: 12 }}>
               {wide && <View style={{ width: column }} />}
               {runs.map((run) => (
                 <View
                   key={run.id}
-                  style={{ width: column, paddingRight: 16, gap: 8 }}
+                  style={{ ...cell, paddingRight: 24, gap: 8 }}
                 >
                   <View>
                     <Text kind="heading">{nameOf(run.algorithm)}</Text>
@@ -145,7 +147,8 @@ function Table({
                       {run.scenarioName}
                     </Text>
                   </View>
-                  <OutcomeBar summary={run.summary} />
+                  <OnTime summary={run.summary} />
+                  <OutcomeBar short summary={run.summary} />
                 </View>
               ))}
             </View>
@@ -162,8 +165,8 @@ function Table({
                   style={{
                     flexDirection: wide ? "row" : "column",
                     borderTopWidth: 1,
-                    borderColor: theme.line,
-                    paddingVertical: 6,
+                    borderColor: theme.edge,
+                    paddingVertical: 10,
                   }}
                 >
                   <View style={{ width: wide ? column : undefined }}>
@@ -171,7 +174,7 @@ function Table({
                       {measure.label}
                     </Label>
                   </View>
-                  <View style={{ flexDirection: "row" }}>
+                  <View style={{ flexDirection: "row", flexGrow: 1 }}>
                     {runs.map((run, index) => {
                       const value = values[index];
                       const isBest = best !== null && value === best;
@@ -179,7 +182,7 @@ function Table({
                         <Text
                           key={run.id}
                           kind={isBest ? "strong" : "body"}
-                          style={{ width: column }}
+                          style={cell}
                         >
                           {value === null
                             ? "None"

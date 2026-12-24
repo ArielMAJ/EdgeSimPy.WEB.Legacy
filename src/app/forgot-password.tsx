@@ -1,11 +1,26 @@
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { AuthField, AuthScreen, TextLink } from "@/components/auth/AuthScreen";
+import {
+  AuthField,
+  AuthScreen,
+  FORM_GAP,
+  TextLink,
+} from "@/components/auth/AuthScreen";
+import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
+import { Reveal } from "@/components/motion";
 import { Button, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
 
 export default function ForgotPassword() {
+  return (
+    <OnlyWithEmails>
+      <Page />
+    </OnlyWithEmails>
+  );
+}
+
+function Page() {
   const [email, setEmail] = useState("");
   const ask = useMutation({
     mutationFn: () => graphql(mutations.requestPasswordReset, { email }),
@@ -38,7 +53,9 @@ export default function ForgotPassword() {
               onChangeText={setEmail}
               onSubmitEditing={submit}
             />
-            {ask.error && <Notice>{ask.error.message}</Notice>}
+            <Reveal open={!!ask.error} gap={FORM_GAP}>
+              <Notice>{ask.error?.message}</Notice>
+            </Reveal>
             <Button
               kind="main"
               roomy

@@ -8,6 +8,7 @@ import {
   usePeople,
 } from "@/lib/data";
 import { rulesOf, whoHas } from "@/lib/features";
+import { Reveal } from "./motion";
 import { useTheme } from "@/lib/theme";
 import {
   Button,
@@ -55,9 +56,9 @@ export function FeaturesPanel() {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 12,
-                  paddingVertical: 6,
+                  paddingVertical: 10,
                   borderTopWidth: 1,
-                  borderColor: theme.line,
+                  borderColor: theme.edge,
                 }}
               >
                 <View style={{ flex: 1 }}>
@@ -145,7 +146,7 @@ function FeatureSheet({
         value={rules.rollout}
         onChange={(rollout) => set({ rollout })}
       />
-      {rules.rollout === "percentage" && (
+      <Reveal open={rules.rollout === "percentage"} gap={12}>
         <NumberField
           label="Percentage of the people"
           tip={{
@@ -157,15 +158,15 @@ function FeatureSheet({
           max={100}
           step={5}
         />
-      )}
-      {rules.rollout !== "everyone" && (
+      </Reveal>
+      <Reveal open={rules.rollout !== "everyone"} gap={12}>
         <PeopleList
           label="Always have it"
           emails={rules.people}
           others={rules.excludedPeople}
           onChange={(people) => set({ people })}
         />
-      )}
+      </Reveal>
       <PeopleList
         label="Never have it"
         emails={rules.excludedPeople}
@@ -245,7 +246,7 @@ function PeopleList({
       {emails.map((email) => (
         <Row
           key={email}
-          style={{ borderTopWidth: 1, borderColor: theme.line, paddingTop: 4 }}
+          style={{ borderTopWidth: 1, borderColor: theme.edge, paddingTop: 4 }}
         >
           <Text style={{ flex: 1 }} numberOfLines={1}>
             {email}

@@ -4,16 +4,19 @@ import type { CreditChange } from "@/lib/api";
 import { useUsage } from "@/lib/data";
 import { counted } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
+import { NIGHT } from "./auth/LiveCity";
 import { Icon, Row, Text, Tip } from "./ui";
 
 export const credits = (amount: number) => counted(amount, "credit");
 
 /** Always in sight, so nobody finds out only when they end. */
-export function CreditsLeft() {
+export function CreditsLeft({ night }: { night?: boolean }) {
   const theme = useTheme();
   const left = useUsage().data?.credits;
   // Admins don't use them
   if (left === undefined || left === null) return null;
+  const color = night ? NIGHT.text : theme.ink;
+  const ended = night ? NIGHT.late : theme.late;
   return (
     <Row gap={5}>
       <Pressable
@@ -26,21 +29,24 @@ export function CreditsLeft() {
           alignItems: "center",
           gap: 6,
           paddingHorizontal: 10,
-          minHeight: 28,
-          borderRadius: 14,
+          minHeight: 32,
+          borderRadius: 16,
           borderWidth: 1,
-          borderColor: left === 0 ? theme.late : theme.line,
-          backgroundColor: theme.surface,
+          borderColor: left === 0 ? ended : night ? NIGHT.cell : theme.line,
+          backgroundColor: night ? "transparent" : theme.surface,
         }}
       >
         <Icon
           name="zap"
           size={14}
-          color={left === 0 ? theme.late : theme.onTime}
+          color={left === 0 ? ended : night ? NIGHT.onTime : theme.onTime}
         />
-        <Text kind="strong">{credits(left)}</Text>
+        <Text kind="strong" style={{ color }}>
+          {credits(left)}
+        </Text>
       </Pressable>
-      <Tip about="credits" />
+      {/* On a phone there is only room for the credits */}
+      {night && <Tip about="credits" color={NIGHT.quiet} />}
     </Row>
   );
 }
@@ -61,9 +67,9 @@ export function CreditHistory({ changes }: { changes: CreditChange[] }) {
         <Row
           key={id}
           style={{
-            minHeight: 30,
+            minHeight: 38,
             borderTopWidth: 1,
-            borderColor: theme.line,
+            borderColor: theme.edge,
           }}
         >
           <Text style={{ flex: 1 }} numberOfLines={1}>

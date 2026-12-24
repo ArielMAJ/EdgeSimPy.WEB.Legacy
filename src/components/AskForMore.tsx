@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Linking } from "react-native";
 import { ApiError, SystemOwner, graphql, queries } from "@/lib/api";
+import { APP_NAME } from "@/lib/about";
 import { Button, Panel, Row, Text } from "./ui";
 
 /** Whether an error is about a limit someone can ask to be raised. */
@@ -21,7 +22,7 @@ export function AskForMore({ what }: { what: "account" | "limits" }) {
   if (!owner.data) return null;
   const { name, email, donationUrl } = owner.data;
   const title = what === "account" ? "Get an account" : "Get more credits";
-  const subject = `EdgeSimPy: ${what === "account" ? "new account" : "more credits"}`;
+  const subject = `${APP_NAME}: ${what === "account" ? "new account" : "more credits"}`;
   return (
     <Panel>
       <Text kind="heading">{title}</Text>

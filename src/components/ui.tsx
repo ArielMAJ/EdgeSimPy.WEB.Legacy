@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Modal,
   Pressable,
@@ -25,12 +26,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GLOSSARY, Term, TermName } from "@/lib/glossary";
 import {
+  RADIUS,
   Theme,
   font,
   useControlHeight,
   useIsWide,
   useTheme,
 } from "@/lib/theme";
+
+import { Reveal, Swap, Thumb, useSmooth } from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -48,8 +52,8 @@ export function Icon({
 }
 
 const TEXT_STYLES = {
-  title: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
-  heading: { fontFamily: font.bold, fontSize: 15, lineHeight: 20 },
+  title: { fontFamily: font.bold, fontSize: 24, lineHeight: 30 },
+  heading: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
   strong: { fontFamily: font.medium, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
@@ -78,7 +82,13 @@ export function Text({
 const TIP_WIDTH = 288;
 
 /** A small question mark that explains the word next to it. */
-export function Tip({ about }: { about: TermName | Term }) {
+export function Tip({
+  about,
+  color,
+}: {
+  about: TermName | Term;
+  color?: string;
+}) {
   const { title, text } = typeof about === "string" ? GLOSSARY[about] : about;
   const theme = useTheme();
   const screen = useWindowDimensions();
@@ -101,7 +111,7 @@ export function Tip({ about }: { about: TermName | Term }) {
         onPress={open}
         style={{ alignSelf: "center" }}
       >
-        <Icon name="help-circle" size={14} color={theme.muted} />
+        <Icon name="help-circle" size={14} color={color ?? theme.muted} />
       </Pressable>
       <Modal
         visible={at !== null}
@@ -129,7 +139,7 @@ export function Tip({ about }: { about: TermName | Term }) {
                 width: TIP_WIDTH,
                 padding: 12,
                 gap: 4,
-                borderRadius: 8,
+                borderRadius: RADIUS.control,
                 backgroundColor: theme.action,
               }}
             >
@@ -216,7 +226,7 @@ export function Button({
   const inactive = disabled || busy;
   const color =
     kind === "main"
-      ? theme.onAction
+      ? theme.onAccent
       : kind === "danger"
         ? theme.danger
         : theme.ink;
@@ -230,16 +240,15 @@ export function Button({
       style={({ pressed }) => ({
         minHeight: roomy ? 50 : height,
         minWidth: height,
-        paddingHorizontal: iconOnly ? 8 : 12,
+        paddingHorizontal: iconOnly ? 8 : 14,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
-        borderRadius: roomy ? 10 : 6,
+        borderRadius: roomy ? 10 : RADIUS.control,
         borderWidth: kind === "main" ? 0 : 1,
         borderColor: theme.line,
-        backgroundColor:
-          kind !== "main" ? theme.surface : roomy ? theme.onTime : theme.action,
+        backgroundColor: kind === "main" ? theme.accent : theme.surface,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
@@ -249,13 +258,17 @@ export function Button({
         icon && <Icon name={icon} color={color} />
       )}
       {!iconOnly && (
-        <Text
-          kind="strong"
-          style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
+        <Swap text={label}>
+          {(shown) => (
+            <Text
+              kind="strong"
+              style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+              numberOfLines={1}
+            >
+              {shown}
+            </Text>
+          )}
+        </Swap>
       )}
     </Pressable>
   );
@@ -274,9 +287,11 @@ export function Panel({
       style={[
         {
           backgroundColor: theme.surface,
-          borderRadius: 8,
-          padding: 12,
-          gap: 10,
+          borderRadius: RADIUS.panel,
+          borderWidth: 1,
+          borderColor: theme.edge,
+          padding: 16,
+          gap: 12,
         },
         style,
       ]}
@@ -328,9 +343,9 @@ export function Field({
             borderColor: error
               ? theme.danger
               : focused
-                ? theme.onTime
+                ? theme.accent
                 : theme.line,
-            borderRadius: 6,
+            borderRadius: RADIUS.control,
             minHeight: height,
             paddingHorizontal: 10,
             paddingVertical: 6,
@@ -338,11 +353,11 @@ export function Field({
           style,
         ]}
       />
-      {(error || hint) && (
+      <Reveal open={!!(error || hint)} gap={4}>
         <Text kind="small" tone={error ? "danger" : "muted"}>
           {error ?? hint}
         </Text>
-      )}
+      </Reveal>
     </View>
   );
 }
@@ -409,8 +424,8 @@ export function NumberField({
         gap={0}
         style={{
           borderWidth: 1,
-          borderColor: draft === null ? theme.line : theme.onTime,
-          borderRadius: 6,
+          borderColor: draft === null ? theme.line : theme.accent,
+          borderRadius: RADIUS.control,
           backgroundColor: theme.sunken,
         }}
       >
@@ -476,42 +491,51 @@ export function Choice<T extends string | number>({
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         style={{
-          flexDirection: "row",
-          backgroundColor: theme.sunken,
-          borderRadius: 6,
+          backgroundColor: theme.ground,
+          borderRadius: RADIUS.control + 2,
           borderWidth: 1,
-          borderColor: theme.line,
-          padding: 2,
+          borderColor: theme.edge,
+          padding: 3,
         }}
       >
-        {options.map((option) => {
-          const chosen = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chosen }}
-              onPress={() => onChange(option.value)}
-              style={{
-                flex: 1,
-                minHeight: height - 6,
-                paddingHorizontal: 8,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 4,
-                backgroundColor: chosen ? theme.action : "transparent",
-              }}
-            >
-              <Text
-                kind="strong"
-                numberOfLines={1}
-                style={{ color: chosen ? theme.onAction : theme.ink }}
+        <View style={{ flexDirection: "row" }}>
+          <Thumb
+            index={options.findIndex((option) => option.value === value)}
+            count={options.length}
+            style={{
+              borderRadius: RADIUS.control - 1,
+              borderWidth: 1,
+              borderColor: theme.line,
+              backgroundColor: theme.surface,
+            }}
+          />
+          {options.map((option) => {
+            const chosen = option.value === value;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: chosen }}
+                onPress={() => onChange(option.value)}
+                style={{
+                  flex: 1,
+                  minHeight: height - 6,
+                  paddingHorizontal: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text
+                  kind="strong"
+                  numberOfLines={1}
+                  tone={chosen ? "ink" : "muted"}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -552,7 +576,7 @@ export function Select<T extends string | number>({
           gap: 8,
           minHeight: height,
           paddingHorizontal: 10,
-          borderRadius: 6,
+          borderRadius: RADIUS.control,
           borderWidth: 1,
           borderColor: theme.line,
           backgroundColor: theme.sunken,
@@ -631,7 +655,7 @@ export function Toggle({
           alignItems: "center",
         }}
       >
-        <Checkbox on={value} />
+        <Switch on={value} />
         <View style={{ flexShrink: 1 }}>
           <Text kind="strong">{label}</Text>
           {hint && (
@@ -646,6 +670,125 @@ export function Toggle({
   );
 }
 
+/** Drawn, as the pressable around it is what is pressed and read aloud. */
+function Switch({ on }: { on: boolean }) {
+  const theme = useTheme();
+  const position = useSmooth(on ? 1 : 0);
+  return (
+    <Animated.View
+      style={{
+        width: 36,
+        height: 22,
+        padding: 3,
+        borderRadius: 11,
+        backgroundColor: position.interpolate({
+          inputRange: [0, 1],
+          outputRange: [theme.waiting, theme.accent],
+        }),
+      }}
+    >
+      <Animated.View
+        style={{
+          width: 16,
+          height: 16,
+          borderRadius: 8,
+          marginLeft: position.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 14],
+          }),
+          backgroundColor: theme.surface,
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+/** An option with its explanation, which can be chosen together with others. */
+export function OptionCard({
+  label,
+  hint,
+  tip,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  tip?: TermName | Term;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: "row",
+        gap: 6,
+        padding: 14,
+        borderRadius: RADIUS.control + 2,
+        borderWidth: 2,
+        borderColor: value ? theme.accent : theme.edge,
+        backgroundColor: value ? theme.accentSoft : theme.surface,
+      }}
+    >
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={label}
+        accessibilityState={{ checked: value }}
+        onPress={() => onChange(!value)}
+        style={{ flex: 1, gap: 6 }}
+      >
+        <Row gap={10}>
+          <Checkbox on={value} />
+          <Text kind="heading">{label}</Text>
+        </Row>
+        <Text kind="small" tone={value ? "ink" : "muted"}>
+          {hint}
+        </Text>
+      </Pressable>
+      {tip && (
+        <View style={{ alignSelf: "flex-start", paddingTop: 4 }}>
+          <Tip about={tip} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The first letters of a name, in a circle. */
+export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
+  const theme = useTheme();
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters = [words[0], words.length > 1 ? words[words.length - 1] : ""]
+    .map((word) => word?.[0] ?? "")
+    .join("")
+    .toUpperCase();
+  return (
+    <View
+      aria-hidden
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.accentSoft,
+      }}
+    >
+      {letters ? (
+        <Text
+          kind="strong"
+          style={{ fontSize: size * 0.38, lineHeight: size * 0.5 }}
+        >
+          {letters}
+        </Text>
+      ) : (
+        <Icon name="user" size={size * 0.5} />
+      )}
+    </View>
+  );
+}
+
 export function Checkbox({ on }: { on: boolean }) {
   const theme = useTheme();
   return (
@@ -653,15 +796,15 @@ export function Checkbox({ on }: { on: boolean }) {
       style={{
         width: 18,
         height: 18,
-        borderRadius: 4,
+        borderRadius: 5,
         borderWidth: 1.5,
-        borderColor: theme.ink,
-        backgroundColor: on ? theme.action : "transparent",
+        borderColor: on ? theme.accent : theme.waiting,
+        backgroundColor: on ? theme.accent : "transparent",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      {on && <Icon name="check" size={13} color={theme.onAction} />}
+      {on && <Icon name="check" size={13} color={theme.onAccent} />}
     </View>
   );
 }
@@ -718,13 +861,13 @@ export function Sheet({
             maxWidth: 560,
             maxHeight: "88%",
             backgroundColor: theme.surface,
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-            borderBottomLeftRadius: wide ? 12 : 0,
-            borderBottomRightRadius: wide ? 12 : 0,
-            padding: 16,
-            paddingBottom: 16 + insets.bottom,
-            gap: 12,
+            borderTopLeftRadius: 18,
+            borderTopRightRadius: 18,
+            borderBottomLeftRadius: wide ? 18 : 0,
+            borderBottomRightRadius: wide ? 18 : 0,
+            padding: 20,
+            paddingBottom: 20 + insets.bottom,
+            gap: 14,
           }}
         >
           <Row style={{ justifyContent: "space-between" }}>
@@ -804,8 +947,8 @@ export function Notice({
       style={{
         flexDirection: "row",
         gap: 8,
-        padding: 10,
-        borderRadius: 6,
+        padding: 12,
+        borderRadius: RADIUS.control,
         borderWidth: 1,
         borderColor: theme[tone],
         backgroundColor: theme.surface,
@@ -889,7 +1032,7 @@ export function Screen({
   actions,
   children,
   footer,
-  narrow,
+  full,
 }: {
   title: string;
   tip?: TermName | Term;
@@ -898,22 +1041,24 @@ export function Screen({
   children: ReactNode;
   /** Stays visible below the content */
   footer?: ReactNode;
-  narrow?: boolean;
+  /** For maps and charts, which use all the room there is */
+  full?: boolean;
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const around = useIsWide() ? (full ? 16 : 28) : 14;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          padding: 12,
-          paddingTop: 12 + insets.top,
-          paddingBottom: 20,
+          padding: around,
+          paddingTop: around + insets.top,
+          paddingBottom: 28,
           alignItems: "center",
         }}
       >
-        <View style={{ width: "100%", maxWidth: narrow ? 640 : 1600, gap: 12 }}>
+        <View style={{ width: "100%", maxWidth: full ? 1600 : 1160, gap: 14 }}>
           <Row gap={8}>
             <View style={{ flex: 1 }}>
               <Label kind="title" accessibilityRole="header" tip={tip}>

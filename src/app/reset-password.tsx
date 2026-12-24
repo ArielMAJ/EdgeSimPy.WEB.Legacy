@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { AuthScreen, PasswordField } from "@/components/auth/AuthScreen";
+import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
 import { Button, Notice, Text } from "@/components/ui";
 import { ApiError, graphql, mutations } from "@/lib/api";
 import { takeLinkToken } from "@/lib/link-token";
@@ -9,6 +10,14 @@ import { missingInPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
 
 export default function ResetPassword() {
+  return (
+    <OnlyWithEmails>
+      <Page />
+    </OnlyWithEmails>
+  );
+}
+
+function Page() {
   const [token] = useState(takeLinkToken);
   const [password, setPassword] = useState("");
   const { logout } = useSession();

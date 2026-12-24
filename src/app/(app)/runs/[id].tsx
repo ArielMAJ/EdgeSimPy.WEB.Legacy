@@ -113,6 +113,7 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
   const { summary } = trace;
   return (
     <Screen
+      full
       title={`${name} on ${run.scenarioName}`}
       actions={<RunActions run={run} />}
       footer={
@@ -169,7 +170,7 @@ function Summary({ summary }: { summary: RunSummary }) {
       <Row gap={wide ? 24 : 8} style={{ justifyContent: "space-between" }}>
         {numbers.map(([label, value, tip]) => (
           <View key={label}>
-            <Text kind="strong">{value}</Text>
+            <Text kind="heading">{value}</Text>
             <Label kind="small" tone="muted" tip={tip}>
               {label}
             </Label>

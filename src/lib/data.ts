@@ -75,16 +75,34 @@ export function useScenarioFile(id: string | undefined) {
     // What is being edited must not change underneath
     staleTime: Infinity,
     gcTime: 0,
-    queryFn: async () => {
-      const { scenario } = await request<{
-        scenario: ScenarioInfo & { downloadUrl: string | null };
-      }>(queries.scenario, { id });
-      const content = scenario.downloadUrl
-        ? parseScenario(await downloadText(scenario.downloadUrl))
-        : {};
-      return { info: scenario, content };
-    },
+    queryFn: () => readScenario(request, id!),
   });
+}
+
+/** To draw it in a list or before simulating, so it can be from some minutes ago. */
+export function useScenarioPicture(info: ScenarioInfo | undefined) {
+  const { request } = useSession();
+  return useQuery({
+    // Drawn again when it was changed
+    queryKey: ["scenarioPicture", info?.id, info?.updatedAt],
+    enabled: !!info,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => (await readScenario(request, info!.id)).content,
+  });
+}
+
+async function readScenario(
+  request: ReturnType<typeof useSession>["request"],
+  id: string
+) {
+  const { scenario } = await request<{
+    scenario: ScenarioInfo & { downloadUrl: string | null };
+  }>(queries.scenario, { id });
+  const content = scenario.downloadUrl
+    ? parseScenario(await downloadText(scenario.downloadUrl))
+    : {};
+  return { info: scenario, content };
 }
 
 export function useSaveScenario() {
@@ -214,15 +232,23 @@ export function useCurrentUser() {
   });
 }
 
-/** Whether some people have a feature, for who didn't log in. Off until it is known. */
-export function useIsOnForSome(feature: "emails"): boolean {
+/** How long a page that stays open takes to notice that a feature was changed */
+const NOTICE_FEATURES_MS = 30_000;
+
+/**
+ * Whether some people have a feature, for who didn't log in. Undefined until it is known,
+ * and off when it can't be.
+ */
+export function useSomeHave(feature: "emails"): boolean | undefined {
   const active = useQuery({
     queryKey: ["activeFeatures"],
+    refetchInterval: NOTICE_FEATURES_MS,
     queryFn: async () =>
       (await graphql<{ activeFeatures: string[] }>(queries.activeFeatures))
         .activeFeatures,
   });
-  return !!active.data?.includes(feature);
+  if (active.data) return active.data.includes(feature);
+  return active.isError ? false : undefined;
 }
 
 /** All of them, for admins */

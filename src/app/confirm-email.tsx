@@ -2,12 +2,21 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { AuthScreen } from "@/components/auth/AuthScreen";
+import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
 import { Button, Loading, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
 import { takeLinkToken } from "@/lib/link-token";
 import { useSession } from "@/lib/session";
 
 export default function ConfirmEmail() {
+  return (
+    <OnlyWithEmails>
+      <Page />
+    </OnlyWithEmails>
+  );
+}
+
+function Page() {
   const [token] = useState(takeLinkToken);
   const session = useSession();
   const queryClient = useQueryClient();
@@ -48,7 +57,7 @@ export default function ConfirmEmail() {
           <Button
             kind="main"
             roomy
-            label={session.token ? "Open EdgeSimPy" : "Log in"}
+            label={session.token ? "Open the app" : "Log in"}
             onPress={() => router.replace(session.token ? "/" : "/login")}
           />
         </>

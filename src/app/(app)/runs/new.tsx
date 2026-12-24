@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { CreditsLeft, credits } from "@/components/Credits";
+import { CityPicture } from "@/components/CityPicture";
 import { Intro } from "@/components/Intro";
+import { Reveal } from "@/components/motion";
 import { StartHere } from "@/components/StartHere";
 import {
   Button,
@@ -12,6 +14,7 @@ import {
   Label,
   Notice,
   NumberField,
+  OptionCard,
   Panel,
   Row,
   Screen,
@@ -23,6 +26,7 @@ import type { Algorithm, ScenarioInfo } from "@/lib/api";
 import {
   useAlgorithms,
   useCurrentUser,
+  useScenarioPicture,
   useScenarios,
   useStartRuns,
   useUsage,
@@ -37,7 +41,6 @@ export default function NewRun() {
   const algorithms = useAlgorithms();
   return (
     <Screen
-      narrow
       title="New simulation"
       tip="simulation"
       actions={!wide && <CreditsLeft />}
@@ -65,18 +68,26 @@ function Form({
   scenarios: ScenarioInfo[];
   algorithms: Algorithm[];
 }) {
-  const params = useLocalSearchParams<{ scenarioId?: string }>();
+  const params = useLocalSearchParams<{
+    scenarioId?: string;
+    algorithm?: string;
+  }>();
+  const wide = useIsWide();
   const left = useUsage().data?.credits;
   const [scenarioId, setScenarioId] = useState(
     scenarios.find(({ id }) => id === params.scenarioId)?.id ?? scenarios[0].id
   );
-  const [chosen, setChosen] = useState([algorithms[0]?.id]);
+  const [chosen, setChosen] = useState([
+    algorithms.find(({ id }) => id === params.algorithm)?.id ??
+      algorithms[0]?.id,
+  ]);
   const [maxSteps, setMaxSteps] = useState(60);
   const [seed, setSeed] = useState(428956419);
   const [stopWhenPlaced, setStopWhenPlaced] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const start = useStartRuns();
   const scenario = scenarios.find(({ id }) => id === scenarioId);
+  const picture = useScenarioPicture(scenario);
   const unconfirmed = useCurrentUser().data?.isEmailConfirmed === false;
   // Admins have null, and don't use them
   const tooFew = typeof left === "number" && left < chosen.length;
@@ -92,12 +103,16 @@ function Form({
       }
     );
 
-  return (
+  const city = scenario && (
+    <View style={{ gap: 8 }}>
+      <CityPicture scenario={picture.data} height={wide ? 300 : 150} />
+      <Text kind={wide ? "body" : "small"} tone="muted">
+        {summarize(scenario)}
+      </Text>
+    </View>
+  );
+  const form = (
     <>
-      <Intro id="new-simulation">
-        Choose a city and who decides where its services run. Mark both
-        algorithms to see which one does better in the same city.
-      </Intro>
       <Panel>
         <Select
           label="Scenario"
@@ -109,35 +124,33 @@ function Form({
             label: name,
           }))}
         />
-        {scenario && (
-          <Text kind="small" tone="muted">
-            {summarize(scenario)}
-          </Text>
-        )}
-        <View>
+        {!wide && city}
+        <View style={{ gap: 8 }}>
           <Label kind="strong" tip="algorithm">
             Algorithms
           </Label>
-          {algorithms.map((algorithm) => (
-            <Toggle
-              key={algorithm.id}
-              label={algorithm.name}
-              hint={algorithm.description}
-              tip={
-                algorithm.id in GLOSSARY
-                  ? (algorithm.id as TermName)
-                  : undefined
-              }
-              value={chosen.includes(algorithm.id)}
-              onChange={(on) =>
-                setChosen((current) =>
-                  on
-                    ? [...current, algorithm.id]
-                    : current.filter((id) => id !== algorithm.id)
-                )
-              }
-            />
-          ))}
+          <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
+            {algorithms.map((algorithm) => (
+              <OptionCard
+                key={algorithm.id}
+                label={algorithm.name}
+                hint={algorithm.description}
+                tip={
+                  algorithm.id in GLOSSARY
+                    ? (algorithm.id as TermName)
+                    : undefined
+                }
+                value={chosen.includes(algorithm.id)}
+                onChange={(on) =>
+                  setChosen((current) =>
+                    on
+                      ? [...current, algorithm.id]
+                      : current.filter((id) => id !== algorithm.id)
+                  )
+                }
+              />
+            ))}
+          </View>
         </View>
         <NumberField
           label="Steps"
@@ -158,8 +171,8 @@ function Form({
             <Text kind="strong">More options</Text>
           </Row>
         </Pressable>
-        {showMore && (
-          <>
+        <Reveal open={showMore} gap={12}>
+          <View style={{ gap: 12 }}>
             <NumberField
               label="Seed"
               tip="seed"
@@ -175,8 +188,8 @@ function Form({
               value={stopWhenPlaced}
               onChange={setStopWhenPlaced}
             />
-          </>
-        )}
+          </View>
+        </Reveal>
       </Panel>
       {start.error && <Notice>{start.error.message}</Notice>}
       <Row wrap style={{ justifyContent: "space-between" }}>
@@ -206,6 +219,26 @@ function Form({
         />
       </Row>
       {(tooFew || isAboutLimits(start.error)) && <AskForMore what="limits" />}
+    </>
+  );
+
+  return (
+    <>
+      <Intro id="new-simulation">
+        Choose a city and who decides where its services run. Mark both
+        algorithms to see which one does better in the same city.
+      </Intro>
+      {wide ? (
+        <Row gap={14} style={{ alignItems: "flex-start" }}>
+          <View style={{ flex: 1.15, gap: 14 }}>{form}</View>
+          <Panel style={{ flex: 1 }}>
+            <Text kind="heading">{scenario?.name}</Text>
+            {city}
+          </Panel>
+        </Row>
+      ) : (
+        form
+      )}
     </>
   );
 }
