@@ -73,7 +73,7 @@
       "length": "8 caracteres ou mais",
       "letter": "Uma letra",
       "number": "Um número",
-      "symbol": "Um símbolo: @$!%*?&"
+      "symbol": "Um símbolo, como ! ou #"
     },
     "full": "Todas as contas estão ocupadas. Só é possível criar uma se alguém reservou um lugar para você.",
     "forgot": "Esqueceu a senha?",

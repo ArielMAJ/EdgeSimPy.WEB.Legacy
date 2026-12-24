@@ -67,7 +67,7 @@
       "length": "8 or more characters",
       "letter": "A letter",
       "number": "A number",
-      "symbol": "A symbol: @$!%*?&"
+      "symbol": "A symbol, such as ! or #"
     },
     "full": "All the accounts are taken. You can only create one if you were given a place.",
     "forgot": "Forgot your password?",
