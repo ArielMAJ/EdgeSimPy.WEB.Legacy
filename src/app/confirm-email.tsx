@@ -57,7 +57,7 @@ function Page() {
           <Button
             kind="main"
             roomy
-            label={session.token ? "Open EdgeSimPy" : "Log in"}
+            label={session.token ? "Open the app" : "Log in"}
             onPress={() => router.replace(session.token ? "/" : "/login")}
           />
         </>

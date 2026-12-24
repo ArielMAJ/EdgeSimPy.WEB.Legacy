@@ -3,13 +3,17 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import {
+  FORM_GAP,
   AuthField,
   AuthScreen,
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
-import { Button, Notice, Text } from "@/components/ui";
+import { Reveal, Thumb } from "@/components/motion";
+import { Button, Notice, Sheet, Text } from "@/components/ui";
+import { AboutThisApp, AboutTheSimulator } from "@/components/About";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
+import { APP_NAME } from "@/lib/about";
 import { graphql, queries } from "@/lib/api";
 import { useSomeHave } from "@/lib/data";
 import { missingInPassword } from "@/lib/password";
@@ -26,6 +30,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [about, setAbout] = useState(false);
 
   const sendsEmails = useSomeHave("emails");
   const registering = mode === "register";
@@ -76,7 +81,7 @@ export default function Login() {
           setError(null);
         }}
       />
-      {registering && (
+      <Reveal open={registering} gap={FORM_GAP}>
         <AuthField
           label="Name and surname"
           hint={
@@ -88,7 +93,7 @@ export default function Login() {
           value={name}
           onChangeText={setName}
         />
-      )}
+      </Reveal>
       <AuthField
         label="Email"
         autoCapitalize="none"
@@ -111,13 +116,15 @@ export default function Login() {
         onChangeText={setPassword}
         onSubmitEditing={submit}
       />
-      {error && <Notice>{error.message}</Notice>}
-      {full && !error && (
+      <Reveal open={!!error} gap={FORM_GAP}>
+        <Notice>{error?.message}</Notice>
+      </Reveal>
+      <Reveal open={full && !error} gap={FORM_GAP}>
         <Notice tone="late">
           All the accounts are taken. You can only create one if you were given
           a place.
         </Notice>
-      )}
+      </Reveal>
       <Button
         kind="main"
         roomy
@@ -126,13 +133,24 @@ export default function Login() {
         busy={busy}
         onPress={submit}
       />
-      {!registering && sendsEmails && (
+      <Reveal open={!registering && !!sendsEmails} gap={FORM_GAP}>
         <TextLink
           label="Forgot your password?"
           onPress={() => router.push("/forgot-password")}
         />
-      )}
-      {(full || isAboutLimits(error)) && <AskForMore what="account" />}
+      </Reveal>
+      <Reveal open={full || isAboutLimits(error)} gap={FORM_GAP}>
+        <AskForMore what="account" />
+      </Reveal>
+      <TextLink label="About this app" onPress={() => setAbout(true)} />
+      <Sheet
+        open={about}
+        title={`About ${APP_NAME}`}
+        onClose={() => setAbout(false)}
+      >
+        <AboutThisApp />
+        <AboutTheSimulator />
+      </Sheet>
     </AuthScreen>
   );
 }
@@ -153,35 +171,39 @@ function ModeSwitch({
     <View
       accessibilityRole="radiogroup"
       style={{
-        flexDirection: "row",
         padding: 4,
         borderRadius: 12,
         backgroundColor: theme.ground,
       }}
     >
-      {options.map(([value, label]) => {
-        const chosen = value === mode;
-        return (
-          <Pressable
-            key={value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: chosen }}
-            onPress={() => onChange(value)}
-            style={{
-              flex: 1,
-              minHeight: 40,
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: 8,
-              backgroundColor: chosen ? theme.surface : "transparent",
-            }}
-          >
-            <Text kind="strong" tone={chosen ? "ink" : "muted"}>
-              {label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      <View style={{ flexDirection: "row" }}>
+        <Thumb
+          index={options.findIndex(([value]) => value === mode)}
+          count={options.length}
+          style={{ borderRadius: 8, backgroundColor: theme.surface }}
+        />
+        {options.map(([value, label]) => {
+          const chosen = value === mode;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: chosen }}
+              onPress={() => onChange(value)}
+              style={{
+                flex: 1,
+                minHeight: 40,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text kind="strong" tone={chosen ? "ink" : "muted"}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

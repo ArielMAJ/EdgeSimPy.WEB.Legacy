@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
+import { APP_NAME } from "@/lib/about";
 import { NIGHT } from "./auth/LiveCity";
 import { Text } from "./ui";
 
@@ -17,7 +18,7 @@ export function Brand() {
         <Circle cx={9} cy={24} r={3} fill={NIGHT.late} />
       </Svg>
       <Text kind="heading" style={{ color: NIGHT.text }}>
-        EdgeSimPy
+        {APP_NAME}
       </Text>
     </View>
   );
