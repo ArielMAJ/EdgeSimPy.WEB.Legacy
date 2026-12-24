@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { LANGUAGES, type Language } from "@/i18n";
 import { languagePreference } from "@/i18n/language";
 import { RADIUS, themePreference, useMode, useTheme } from "@/lib/theme";
 import { NIGHT } from "./auth/LiveCity";
+import { Flag } from "./Flag";
 import { Choice, Icon, type IconName, Panel, Select, Sheet, Text } from "./ui";
 
 /** The language, and light or dark. Both stay in this device. */
@@ -17,10 +18,15 @@ export function Preferences() {
         value={languagePreference.use()}
         onChange={languagePreference.save}
         options={[
-          { value: "device", label: t("preferences.automatic") },
+          {
+            value: "device",
+            label: t("preferences.automatic"),
+            picture: <Icon name="globe" size={21} />,
+          },
           ...Object.entries(LANGUAGES).map(([value, label]) => ({
             value: value as Language,
             label,
+            picture: <Flag of={value as Language} />,
           })),
         ]}
       />
@@ -59,7 +65,7 @@ export function PreferencesBar({ night }: { night?: boolean }) {
       <BarButton
         grows
         night={night}
-        icon="globe"
+        picture={<Flag of={i18n.language as Language} />}
         label={t("preferences.title")}
         text={LANGUAGES[i18n.language as Language]}
         onPress={() => setOpen(true)}
@@ -87,13 +93,15 @@ export function PreferencesBar({ night }: { night?: boolean }) {
 
 function BarButton({
   icon,
+  picture,
   label,
   text,
   night,
   grows,
   onPress,
 }: {
-  icon: IconName;
+  icon?: IconName;
+  picture?: ReactNode;
   label: string;
   text?: string;
   /** On the dark blue of the navigation */
@@ -123,7 +131,8 @@ function BarButton({
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <Icon name={icon} size={15} color={color} />
+      {picture}
+      {icon && <Icon name={icon} size={15} color={color} />}
       {text && (
         <Text kind="strong" style={{ color }}>
           {text}
