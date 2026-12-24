@@ -2,10 +2,19 @@ import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { AuthField, AuthScreen, TextLink } from "@/components/auth/AuthScreen";
+import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
 import { Button, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
 
 export default function ForgotPassword() {
+  return (
+    <OnlyWithEmails>
+      <Page />
+    </OnlyWithEmails>
+  );
+}
+
+function Page() {
   const [email, setEmail] = useState("");
   const ask = useMutation({
     mutationFn: () => graphql(mutations.requestPasswordReset, { email }),
