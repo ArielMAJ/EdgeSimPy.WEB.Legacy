@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { Swap } from "@/components/motion";
 import { Button, Choice, Panel, Row, Screen, Text } from "@/components/ui";
 import { GUIDE, explain } from "@/lib/glossary";
 import { showAllHints, useHiddenHints } from "@/lib/hints";
@@ -78,24 +79,28 @@ export default function Guide() {
         onChange={setPart}
       />
       <Panel style={{ padding: wide ? 28 : 18 }}>
-        <View
-          style={{
-            flexDirection: wide ? "row" : "column",
-            flexWrap: wide ? "wrap" : "nowrap",
-            columnGap: 40,
-            rowGap: 20,
-          }}
-        >
-          {GUIDE.find(({ id }) => id === part)!.terms.map((term) => (
+        <Swap text={part}>
+          {(shown) => (
             <View
-              key={term}
-              style={{ width: wide ? "47%" : undefined, gap: 2 }}
+              style={{
+                flexDirection: wide ? "row" : "column",
+                flexWrap: wide ? "wrap" : "nowrap",
+                columnGap: 40,
+                rowGap: 20,
+              }}
             >
-              <Text kind="heading">{explain(term).title}</Text>
-              <Text tone="muted">{explain(term).text}</Text>
+              {GUIDE.find(({ id }) => id === shown)!.terms.map((term) => (
+                <View
+                  key={term}
+                  style={{ width: wide ? "47%" : undefined, gap: 2 }}
+                >
+                  <Text kind="heading">{explain(term).title}</Text>
+                  <Text tone="muted">{explain(term).text}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          )}
+        </Swap>
       </Panel>
     </Screen>
   );

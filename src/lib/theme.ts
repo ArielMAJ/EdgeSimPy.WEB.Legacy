@@ -53,6 +53,20 @@ export const themePreference = createPreference(
   "device"
 );
 
+/** How long the colours take to change. The rest of it is in public/index.html */
+const CHANGE_MS = 400;
+
+// Before anything else hears of it, so that no colour changes at once
+if (Platform.OS === "web") {
+  let timer: ReturnType<typeof setTimeout>;
+  themePreference.subscribe(() => {
+    const { classList } = document.documentElement;
+    classList.add("changing");
+    clearTimeout(timer);
+    timer = setTimeout(() => classList.remove("changing"), CHANGE_MS + 50);
+  });
+}
+
 export function useMode(): Mode {
   const ofDevice = useColorScheme() === "dark" ? "dark" : "light";
   const chosen = themePreference.use() ?? "device";
