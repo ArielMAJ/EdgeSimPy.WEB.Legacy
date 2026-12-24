@@ -15,6 +15,18 @@
         color-scheme: dark;
         background-color: #0d1924;
       }
+      /* While someone changes between light and dark */
+      @media (prefers-reduced-motion: no-preference) {
+        html.changing,
+        html.changing * {
+          transition:
+            background-color 400ms ease,
+            border-color 400ms ease,
+            color 400ms ease,
+            fill 400ms ease,
+            stroke 400ms ease !important;
+        }
+      }
     </style>
     <script>
       (function () {

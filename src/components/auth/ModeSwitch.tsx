@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { Thumb, useSlide } from "@/components/motion";
+import { softColor, Thumb, useSlide } from "@/components/motion";
 import { Text } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
 
@@ -58,7 +58,11 @@ export function ModeSwitch({
                 justifyContent: "center",
               }}
             >
-              <Text kind="strong" tone={i === slide.shown ? "ink" : "muted"}>
+              <Text
+                kind="strong"
+                tone={i === slide.shown ? "ink" : "muted"}
+                style={softColor}
+              >
                 {label}
               </Text>
             </View>

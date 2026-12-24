@@ -35,7 +35,7 @@ import {
   useTheme,
 } from "@/lib/theme";
 
-import { Reveal, Swap, Thumb, useSlide, useSmooth } from "./motion";
+import { Reveal, Swap, Thumb, softColor, useSlide, useSmooth } from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -553,6 +553,7 @@ export function Choice<T extends string | number>({
                   kind="strong"
                   numberOfLines={1}
                   tone={index === slide.shown ? "ink" : "muted"}
+                  style={softColor}
                 >
                   {option.label}
                 </Text>
