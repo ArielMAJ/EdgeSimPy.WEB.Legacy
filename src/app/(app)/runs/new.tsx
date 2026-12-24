@@ -164,7 +164,7 @@ function Form({
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: showMore }}
+          aria-expanded={showMore}
           onPress={() => setShowMore(!showMore)}
         >
           <Row gap={4} style={{ minHeight: 28 }}>

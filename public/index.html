@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The background of the app before the app itself loads. Same colours as src/lib/theme.ts -->
+    <style>
+      html {
+        color-scheme: light;
+        background-color: #edf2f6;
+      }
+      html[data-mode="dark"] {
+        color-scheme: dark;
+        background-color: #0d1924;
+      }
+    </style>
+    <script>
+      (function () {
+        var chosen = null;
+        try {
+          chosen = localStorage.getItem("edgesimpy.theme");
+        } catch (problem) {}
+        var dark =
+          chosen === "dark" ||
+          (chosen !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.dataset.mode = "dark";
+      })();
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+</body>
+</html>

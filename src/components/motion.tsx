@@ -1,8 +1,10 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
   Easing,
+  type LayoutChangeEvent,
+  PanResponder,
   type StyleProp,
   View,
   type ViewStyle,
@@ -131,17 +133,102 @@ export function Swap({
   return <Animated.View style={{ opacity }}>{children(shown)}</Animated.View>;
 }
 
-/** Behind the chosen one of some options with the same width, and slides to the next. */
-export function Thumb({
+/** Less than this is a press of someone whose hand moved a little */
+const DRAG_PX = 5;
+/** Pixels per millisecond: a quick flick is enough, without going past the middle */
+const FLICK = 0.3;
+
+/**
+ * Options side by side with the same width, where the chosen one can also be dragged.
+ * The parts go in what is around them, in the row with them, and in `Thumb`.
+ */
+export function useSlide({
   index,
   count,
-  style,
+  onChange,
 }: {
   index: number;
   count: number;
+  onChange: (index: number) => void;
+}) {
+  const [position] = useState(() => new Animated.Value(index));
+  /** The one under the thumb while it is dragged */
+  const [over, setOver] = useState<number | null>(null);
+  const width = useRef(0);
+  // On the web, letting go is also a click
+  const dragged = useRef(false);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    const animation = go(position, index, MOVE_MS);
+    animation.start();
+    return () => animation.stop();
+  }, [position, index]);
+
+  const responder = useMemo(() => {
+    const inside = (place: number) => Math.min(count - 1, Math.max(0, place));
+    const place = (dx: number) =>
+      inside(index + dx / (width.current / count || 1));
+    const letGo = (next: number) => {
+      setOver(null);
+      if (next === index) go(position, index, MOVE_MS).start();
+      else latest.current(next);
+      setTimeout(() => (dragged.current = false));
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
+        Math.abs(dx) > DRAG_PX && Math.abs(dx) > Math.abs(dy),
+      onPanResponderGrant: () => {
+        dragged.current = true;
+        position.stopAnimation();
+      },
+      onPanResponderMove: (_, { dx }) => {
+        position.setValue(place(dx));
+        setOver(Math.round(place(dx)));
+      },
+      onPanResponderRelease: (_, { dx, vx }) => {
+        const nearest = Math.round(place(dx));
+        const flicked = Math.abs(vx) > FLICK && nearest === index;
+        letGo(flicked ? inside(index + Math.sign(vx)) : nearest);
+      },
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminate: () => letGo(index),
+    });
+  }, [index, count, position]);
+
+  return {
+    position,
+    /** The one that looks chosen now */
+    shown: over ?? index,
+    around: {
+      ...responder.panHandlers,
+      // Up and down still scrolls the page
+      style: { touchAction: "pan-y", userSelect: "none" } as object,
+    },
+    row: {
+      onLayout: ({ nativeEvent }: LayoutChangeEvent) =>
+        (width.current = nativeEvent.layout.width),
+    },
+    /** Only when it was a press, and not the end of a drag */
+    pressed: (then: () => void) => () => {
+      if (!dragged.current) then();
+    },
+  };
+}
+
+/** Behind the chosen one of some options with the same width. */
+export function Thumb({
+  position,
+  count,
+  style,
+}: {
+  position: Animated.Value;
+  count: number;
   style: StyleProp<ViewStyle>;
 }) {
-  const position = useSmooth(index);
   return (
     <Animated.View
       style={[
