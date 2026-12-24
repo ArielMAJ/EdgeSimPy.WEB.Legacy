@@ -1,5 +1,3 @@
-import i18n from "@/i18n";
-
 const RULES = [
   ["length", (text: string) => text.length >= 8],
   ["letter", (text: string) => /\p{L}/u.test(text)],
@@ -7,8 +5,9 @@ const RULES = [
   ["symbol", (text: string) => /[@$!%*?&]/.test(text)],
 ] as const;
 
-/** What a new password still needs. The server has the same rules. */
-export const missingInPassword = (password: string): string[] =>
-  RULES.filter(([, isRight]) => !isRight(password.trim())).map(([name]) =>
-    i18n.t(`auth.rules.${name}`)
-  );
+/** What a new password needs, and what this one has. The server has the same rules. */
+export const checkPassword = (password: string) =>
+  RULES.map(([name, isRight]) => ({ name, done: isRight(password.trim()) }));
+
+export const isGoodPassword = (password: string): boolean =>
+  checkPassword(password).every(({ done }) => done);
