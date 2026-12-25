@@ -3,6 +3,17 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/:kind(algorithms|scenarios|runs)/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterestbot|redditbot|Iframely).*"
+        }
+      ],
+      "destination": "https://edge-sim-py-web-bff.vercel.app/preview/:kind/:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

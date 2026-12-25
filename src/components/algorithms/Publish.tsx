@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { CopyLink } from "@/components/CopyLink";
 import { PaperDetails } from "@/components/Paper";
-import { Button, Fetched, Field, Notice, Row, Text } from "@/components/ui";
+import {
+  Button,
+  Fetched,
+  Field,
+  Icon,
+  Notice,
+  Row,
+  Text,
+} from "@/components/ui";
 import type { Algorithm, Paper, Publication } from "@/lib/api";
 import {
   useAskToPublish,
@@ -19,10 +28,10 @@ const EMPTY: Paper = { url: "", title: "", authors: "", abstract: "" };
 /** Everyone only sees an algorithm after an admin says yes. */
 export function Publish({
   algorithm,
-  onDone,
+  onAsked,
 }: {
   algorithm: Algorithm;
-  onDone: () => void;
+  onAsked: (publication: Publication) => void;
 }) {
   const { t } = useTranslation();
   const publication = usePublication(algorithm.id);
@@ -33,7 +42,7 @@ export function Publish({
           key={last?.id ?? ""}
           algorithm={algorithm}
           last={last}
-          onDone={onDone}
+          onAsked={onAsked}
         />
       )}
     </Fetched>
@@ -43,11 +52,11 @@ export function Publish({
 function Asked({
   algorithm,
   last,
-  onDone,
+  onAsked,
 }: {
   algorithm: Algorithm;
   last: Publication | null;
-  onDone: () => void;
+  onAsked: (publication: Publication) => void;
 }) {
   const { t } = useTranslation();
   const [changing, setChanging] = useState(false);
@@ -61,6 +70,7 @@ function Asked({
         {last.paper && <PaperDetails paper={last.paper} />}
         {giveUp.error && <Notice>{giveUp.error.message}</Notice>}
         <Row wrap style={{ justifyContent: "flex-end" }}>
+          <CopyLink kind="algorithm" id={algorithm.id} />
           <Button
             icon="x"
             label={t("publish.giveUp")}
@@ -81,7 +91,7 @@ function Asked({
       algorithm={algorithm}
       start={last?.paper ?? algorithm.paper ?? EMPTY}
       refused={last?.status === "refused" ? last : null}
-      onDone={onDone}
+      onAsked={onAsked}
     />
   );
 }
@@ -90,19 +100,20 @@ function Form({
   algorithm,
   start,
   refused,
-  onDone,
+  onAsked,
 }: {
   algorithm: Algorithm;
   start: Paper;
   refused: Publication | null;
-  onDone: () => void;
+  onAsked: (publication: Publication) => void;
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const isAdmin = useCurrentUser().data?.isAdmin;
   const [paper, setPaper] = useState(start);
   const read = useReadPaper();
-  const ask = useAskToPublish(algorithm.id);
+  // Not with `mutate`, which says nothing after the form is replaced by the answer
+  const ask = useAskToPublish(algorithm.id, onAsked);
   const isPublic = algorithm.visibility === "public";
   const change = (changes: Partial<Paper>) =>
     setPaper((current) => ({ ...current, ...changes }));
@@ -175,7 +186,8 @@ function Form({
         onChangeText={(abstract) => change({ abstract })}
       />
       {problem && <Notice>{problem.message}</Notice>}
-      <Row style={{ justifyContent: "flex-end" }}>
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <CopyLink kind="algorithm" id={algorithm.id} />
         <Button
           kind="main"
           icon={isAdmin ? "globe" : "send"}
@@ -189,13 +201,41 @@ function Form({
                 : "publish.ask"
           )}
           busy={ask.isPending}
-          // For who waits, what comes next is shown here
-          onPress={() =>
-            ask.mutate(paper, {
-              onSuccess: ({ status }) => status === "approved" && onDone(),
-            })
-          }
+          onPress={() => ask.mutate(paper)}
         />
+      </Row>
+    </View>
+  );
+}
+
+/** The end, for every answer: what happened, the link, and a way out. */
+export function Published({
+  algorithm,
+  publication,
+  onDone,
+}: {
+  algorithm: Algorithm;
+  publication: Publication;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const isApproved = publication.status === "approved";
+  return (
+    <View style={{ gap: 14 }}>
+      <Row gap={10} style={{ alignItems: "flex-start" }}>
+        <Icon name={isApproved ? "check-circle" : "clock"} size={20} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text kind="heading">
+            {t(isApproved ? "publish.doneTitle" : "publish.askedTitle")}
+          </Text>
+          <Text tone="muted">
+            {t(isApproved ? "publish.doneText" : "publish.askedText")}
+          </Text>
+        </View>
+      </Row>
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <CopyLink kind="algorithm" id={algorithm.id} />
+        <Button kind="main" label={t("common.ok")} onPress={onDone} />
       </Row>
     </View>
   );

@@ -20,7 +20,8 @@
     "amountOf": "{{used}} of {{total}}",
     "on": "{{algorithm}} on {{scenario}}",
     "notFound": "Nothing matches.",
-    "back": "Back"
+    "back": "Back",
+    "ok": "OK"
   },
   "count": {
     "credit_one": "{{count}} credit",
@@ -715,7 +716,9 @@
     "changeHere": "Change it right here",
     "bigger": "Use the whole screen",
     "smaller": "Leave the whole screen",
-    "height": "Height of the editor"
+    "height": "Height of the editor",
+    "formatted": "Formatted",
+    "alreadyTidy": "Already tidy"
   },
   "zoom": {
     "all": "See all of it",
@@ -752,7 +755,7 @@
     "less": "Show less"
   },
   "publish": {
-    "text": "An admin reads it before everyone can see it. Until then, only the people you chose can.",
+    "text": "You can share its link right away. It only shows up in the public list after an admin approves it.",
     "changeText": "Everyone sees it already. An admin reads the changes to its paper before they appear.",
     "paper": "Its paper",
     "paperText": "Optional. Paste the link or the DOI and we fill in the rest, or write it yourself.",
@@ -764,11 +767,16 @@
     "ask": "Ask to publish",
     "askChange": "Ask to change",
     "publish": "Publish",
-    "waiting": "You asked on {{date}}. An admin still has to answer.",
+    "waiting": "You asked on {{date}}. An admin still has to answer. Until then, whoever has the link can open it, but it is not in the public list.",
     "giveUp": "Cancel the request",
     "change": "Change it",
     "refused": "An admin didn't approve it. You can change it and ask again.",
-    "refusedBecause": "An admin didn't approve it: {{reason}}"
+    "refusedBecause": "An admin didn't approve it: {{reason}}",
+    "askedTitle": "Waiting for an admin",
+    "askedText": "You can already share the link: anyone with an account opens it. It will show up for everyone once it is approved.",
+    "doneTitle": "Everyone can see it now",
+    "doneText": "It is in the public list, and anyone with an account can open its link.",
+    "waitingHere": "Waiting for an admin to show it to everyone. Until then, it opens only by its link."
   },
   "requests": {
     "title": "Waiting for your answer",

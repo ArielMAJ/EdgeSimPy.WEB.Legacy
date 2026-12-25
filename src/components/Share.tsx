@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { Algorithm, Shareable, Shared, Sharing } from "@/lib/api";
+import type {
+  Algorithm,
+  Publication,
+  Shareable,
+  Shared,
+  Sharing,
+} from "@/lib/api";
 import { useCurrentUser, useShare, useSharing } from "@/lib/data";
-import { Publish } from "./algorithms/Publish";
+import { Publish, Published } from "./algorithms/Publish";
 import { CopyLink } from "./CopyLink";
 import { Button, Choice, Fetched, Field, Notice, Row, Sheet, Text } from "./ui";
 
@@ -83,6 +89,7 @@ function Form({
   const [visibility, setVisibility] = useState(saved.visibility);
   const [emails, setEmails] = useState(saved.emails);
   const [draft, setDraft] = useState("");
+  const [asked, setAsked] = useState<Publication | null>(null);
   const typed = draft.trim().toLowerCase();
   const isEmail = EMAIL.test(typed);
   const withTyped =
@@ -93,6 +100,11 @@ function Form({
     setEmails(withTyped);
     setDraft("");
   };
+  if (algorithm && asked) {
+    return (
+      <Published algorithm={algorithm} publication={asked} onDone={onDone} />
+    );
+  }
   return (
     <>
       <Choice
@@ -143,10 +155,11 @@ function Form({
       )}
       {kind === "run" && <Text tone="muted">{t("share.runText")}</Text>}
       {share.error && <Notice>{share.error.message}</Notice>}
-      {needsApproval && <Publish algorithm={algorithm} onDone={onDone} />}
-      <Row wrap style={{ justifyContent: "space-between" }}>
-        <CopyLink kind={kind} id={id} />
-        {!needsApproval && (
+      {needsApproval ? (
+        <Publish algorithm={algorithm} onAsked={setAsked} />
+      ) : (
+        <Row wrap style={{ justifyContent: "space-between" }}>
+          <CopyLink kind={kind} id={id} />
           <Button
             kind="main"
             label={t("share.save")}
@@ -159,8 +172,8 @@ function Form({
               )
             }
           />
-        )}
-      </Row>
+        </Row>
+      )}
     </>
   );
 }

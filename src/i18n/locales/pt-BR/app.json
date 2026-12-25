@@ -20,7 +20,8 @@
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} em {{scenario}}",
     "notFound": "Nada encontrado.",
-    "back": "Voltar"
+    "back": "Voltar",
+    "ok": "OK"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -733,7 +734,9 @@
     "changeHere": "Mude aqui mesmo",
     "bigger": "Usar a tela inteira",
     "smaller": "Sair da tela inteira",
-    "height": "Altura do editor"
+    "height": "Altura do editor",
+    "formatted": "Formatado",
+    "alreadyTidy": "Já estava certo"
   },
   "zoom": {
     "all": "Ver tudo",
@@ -770,7 +773,7 @@
     "less": "Mostrar menos"
   },
   "publish": {
-    "text": "Um admin lê antes de todos poderem ver. Até lá, só quem você escolheu pode.",
+    "text": "Você já pode compartilhar o link. Ele só aparece na lista pública depois que um admin aprovar.",
     "changeText": "Todos já podem ver. Um admin lê as mudanças no artigo antes de elas aparecerem.",
     "paper": "O artigo dele",
     "paperText": "Opcional. Cole o link ou o DOI e preenchemos o resto, ou escreva você.",
@@ -782,11 +785,16 @@
     "ask": "Pedir para publicar",
     "askChange": "Pedir a mudança",
     "publish": "Publicar",
-    "waiting": "Você pediu em {{date}}. Um admin ainda precisa responder.",
+    "waiting": "Você pediu em {{date}}. Um admin ainda precisa responder. Até lá, quem tem o link pode abrir, mas ele não está na lista pública.",
     "giveUp": "Cancelar o pedido",
     "change": "Mudar",
     "refused": "Um admin não aprovou. Você pode mudar e pedir de novo.",
-    "refusedBecause": "Um admin não aprovou: {{reason}}"
+    "refusedBecause": "Um admin não aprovou: {{reason}}",
+    "askedTitle": "Esperando um admin",
+    "askedText": "Você já pode compartilhar o link: qualquer pessoa com conta consegue abrir. Ele aparece para todos quando for aprovado.",
+    "doneTitle": "Agora todos podem ver",
+    "doneText": "Está na lista pública, e qualquer pessoa com conta pode abrir o link.",
+    "waitingHere": "Esperando um admin para aparecer para todos. Até lá, só abre pelo link."
   },
   "requests": {
     "title": "Esperando sua resposta",

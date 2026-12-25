@@ -20,7 +20,8 @@
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} en {{scenario}}",
     "notFound": "No hay resultados.",
-    "back": "Volver"
+    "back": "Volver",
+    "ok": "OK"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -715,7 +716,9 @@
     "changeHere": "Cámbialo aquí mismo",
     "bigger": "Usar toda la pantalla",
     "smaller": "Salir de toda la pantalla",
-    "height": "Altura del editor"
+    "height": "Altura del editor",
+    "formatted": "Formateado",
+    "alreadyTidy": "Ya estaba bien"
   },
   "zoom": {
     "all": "Ver todo",
@@ -752,7 +755,7 @@
     "less": "Mostrar menos"
   },
   "publish": {
-    "text": "Un admin lo lee antes de que todos puedan verlo. Hasta entonces, solo pueden quienes elegiste.",
+    "text": "Ya puedes compartir su enlace. Solo aparece en la lista pública cuando un admin lo aprueba.",
     "changeText": "Todos ya pueden verlo. Un admin lee los cambios del artículo antes de que aparezcan.",
     "paper": "Su artículo",
     "paperText": "Opcional. Pega el enlace o el DOI y completamos el resto, o escríbelo tú.",
@@ -764,11 +767,16 @@
     "ask": "Pedir que se publique",
     "askChange": "Pedir el cambio",
     "publish": "Publicar",
-    "waiting": "Lo pediste el {{date}}. Un admin todavía tiene que responder.",
+    "waiting": "Lo pediste el {{date}}. Un admin todavía tiene que responder. Hasta entonces, quien tenga el enlace puede abrirlo, pero no está en la lista pública.",
     "giveUp": "Cancelar la petición",
     "change": "Cambiarlo",
     "refused": "Un admin no lo aprobó. Puedes cambiarlo y pedirlo de nuevo.",
-    "refusedBecause": "Un admin no lo aprobó: {{reason}}"
+    "refusedBecause": "Un admin no lo aprobó: {{reason}}",
+    "askedTitle": "Esperando a un admin",
+    "askedText": "Ya puedes compartir el enlace: cualquiera con una cuenta puede abrirlo. Aparecerá para todos cuando se apruebe.",
+    "doneTitle": "Ahora todos pueden verlo",
+    "doneText": "Está en la lista pública, y cualquiera con una cuenta puede abrir su enlace.",
+    "waitingHere": "Esperando a que un admin lo muestre a todos. Hasta entonces, solo se abre con su enlace."
   },
   "requests": {
     "title": "Esperando tu respuesta",
