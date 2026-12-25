@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 import { Button, Icon, Row, Text } from "./ui";
+import { Failed } from "@/components/Toasts";
 
 /** On top of every page until the person opens the link of the email. */
 export function ConfirmEmailNotice() {
@@ -33,15 +34,11 @@ export function ConfirmEmailNotice() {
     >
       <Row wrap gap={8}>
         <Icon name="mail" color={theme.late} />
-        <Text
-          tone={send.error ? "danger" : "ink"}
-          style={{ flexShrink: 1, flexGrow: 1, minWidth: 200 }}
-        >
-          {send.error
-            ? send.error.message
-            : send.isSuccess
-              ? t("notice.sent", { email: user.email })
-              : t("notice.confirm", { email: user.email })}
+        <Failed error={send.error} />
+        <Text style={{ flexShrink: 1, flexGrow: 1, minWidth: 200 }}>
+          {send.isSuccess
+            ? t("notice.sent", { email: user.email })
+            : t("notice.confirm", { email: user.email })}
         </Text>
         {!send.isSuccess && (
           <Button

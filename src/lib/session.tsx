@@ -24,6 +24,8 @@ interface Session {
   account: string | null;
   /** Why the last login ended, when the person didn't ask for it */
   ended: Ending | null;
+  /** After the person was told, so that it is only said once */
+  forgetEnding: () => void;
   /** Who was here before nobody was. Null when nobody was */
   left: string | null;
   login: (email: string, password: string) => Promise<void>;
@@ -73,6 +75,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
     void open();
   }, [change]);
+
+  const forgetEnding = useCallback(() => setEnded(null), []);
 
   const logout = useCallback(async () => {
     const leaving = current.current;
@@ -136,13 +140,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       token,
       account: accountOf(token),
       ended,
+      forgetEnding,
       left,
       login,
       register,
       logout,
       request,
     }),
-    [token, ended, left, login, register, logout, request]
+    [token, ended, forgetEnding, left, login, register, logout, request]
   );
   return (
     <SessionContext.Provider value={session}>

@@ -2,6 +2,7 @@
   "common": {
     "save": "Save",
     "close": "Close",
+    "dismiss": "Dismiss",
     "keepIt": "Keep it",
     "tryAgain": "Try again",
     "remove": "Remove",

@@ -6,12 +6,13 @@ import { DraftNotice } from "@/components/DraftNotice";
 import { CodeDiff } from "@/components/code/CodeDiff";
 import { EditorFrame } from "@/components/code/EditorFrame";
 import type { EditorHandle } from "@/components/code/types";
-import { Button, Field, Notice, Row, Sheet, Text } from "@/components/ui";
+import { Button, Field, Row, Sheet, Text } from "@/components/ui";
 import { countChanges } from "@/lib/algorithms/compare";
 import type { Algorithm } from "@/lib/api";
 import { useSaveVersion } from "@/lib/data";
 import { useKeepDraft } from "@/lib/drafts";
 import { RADIUS, useTheme } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 /** The editor and what is around it, like in an IDE. */
 export function Workbench({
@@ -172,7 +173,7 @@ function SaveVersion({
       >
         <CodeDiff before={before} after={after} layout="inline" />
       </View>
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
       <Row style={{ justifyContent: "flex-end" }}>
         <Button
           kind="main"

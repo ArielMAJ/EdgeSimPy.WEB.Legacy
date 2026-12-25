@@ -22,6 +22,7 @@ import { useSomeHave } from "@/lib/data";
 import { isGoodPassword } from "@/lib/password";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toasts";
 
 function GoBack({ account }: { account: string | null }) {
   const [page] = useState(() => returnTo.read(account));
@@ -51,6 +52,16 @@ export default function Login() {
   });
   const full = registering && accepts.data === false;
 
+  const { ended, forgetEnding } = session;
+  useEffect(() => {
+    if (!ended) return;
+    toast.show(
+      ended === "elsewhere" ? t("auth.elsewhere") : i18n.t("errors:expired"),
+      "late"
+    );
+    forgetEnding();
+  }, [ended, forgetEnding, t]);
+
   if (session.token) return <GoBack account={session.account} />;
 
   const incomplete =
@@ -61,6 +72,7 @@ export default function Login() {
   const submit = async () => {
     if (incomplete || busy) return;
     setBusy(true);
+    toast.hide(error?.message);
     setError(null);
     let isCreated = false;
     try {
@@ -71,8 +83,13 @@ export default function Login() {
       await session.login(email, password);
     } catch (problem) {
       // Creating it again would only say that there is already one with this email
-      if (isCreated) setMode("login");
-      setError(isCreated ? new Error(t("auth.created")) : (problem as Error));
+      if (isCreated) {
+        setMode("login");
+        toast.show(t("auth.created"), "late");
+        return;
+      }
+      setError(problem as Error);
+      toast.show((problem as Error).message);
     } finally {
       setBusy(false);
     }
@@ -121,17 +138,7 @@ export default function Login() {
       <Reveal open={registering} gap={FORM_GAP}>
         <PasswordRules password={password} />
       </Reveal>
-      <Reveal open={!!session.ended && !error} gap={FORM_GAP}>
-        <Notice tone="muted">
-          {session.ended === "elsewhere"
-            ? t("auth.elsewhere")
-            : i18n.t("errors:expired")}
-        </Notice>
-      </Reveal>
-      <Reveal open={!!error} gap={FORM_GAP}>
-        <Notice>{error?.message}</Notice>
-      </Reveal>
-      <Reveal open={full && !error} gap={FORM_GAP}>
+      <Reveal open={full} gap={FORM_GAP}>
         <Notice tone="late">{t("auth.full")}</Notice>
       </Reveal>
       <Button

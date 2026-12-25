@@ -2,16 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  AuthField,
-  AuthScreen,
-  FORM_GAP,
-  TextLink,
-} from "@/components/auth/AuthScreen";
+import { AuthField, AuthScreen, TextLink } from "@/components/auth/AuthScreen";
 import { OnlyWithEmails } from "@/components/auth/OnlyWithEmails";
-import { Reveal } from "@/components/motion";
-import { Button, Notice, Text } from "@/components/ui";
+import { Button, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
+import { Failed } from "@/components/Toasts";
 
 export default function ForgotPassword() {
   return (
@@ -49,9 +44,7 @@ function Page() {
               onChangeText={setEmail}
               onSubmitEditing={submit}
             />
-            <Reveal open={!!ask.error} gap={FORM_GAP}>
-              <Notice>{ask.error?.message}</Notice>
-            </Reveal>
+            <Failed error={ask.error} />
             <Button
               kind="main"
               roomy

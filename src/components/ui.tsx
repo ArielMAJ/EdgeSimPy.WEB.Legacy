@@ -47,6 +47,7 @@ import {
   useSlide,
   useSmooth,
 } from "./motion";
+import { Toasts } from "@/components/Toasts";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -991,6 +992,8 @@ export function Sheet({
           {footer}
         </View>
       </View>
+      {/* On a phone's own system, nothing outside of it appears over it */}
+      {open && Platform.OS !== "web" && <Toasts />}
     </Modal>
   );
 }
@@ -1035,6 +1038,9 @@ export function ConfirmSheet({
   );
 }
 
+const ICON_OF = { danger: "alert-circle", late: "alert-triangle" } as const;
+
+/** What stays in the page. For what goes away by itself, see Toasts. */
 export function Notice({
   tone = "danger",
   children,
@@ -1051,13 +1057,12 @@ export function Notice({
         gap: 8,
         padding: 12,
         borderRadius: RADIUS.control,
-        borderWidth: 1,
-        borderColor: theme[tone],
-        backgroundColor: theme.surface,
+        // Only a hint of the colour, on top of whatever is behind
+        backgroundColor: `${theme[tone]}1A`,
       }}
     >
       <Icon
-        name={tone === "muted" ? "info" : "alert-triangle"}
+        name={tone === "muted" ? "info" : ICON_OF[tone]}
         color={theme[tone]}
       />
       <Text style={{ flex: 1 }}>{children}</Text>

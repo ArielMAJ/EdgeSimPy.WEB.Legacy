@@ -7,7 +7,8 @@ import { DEFAULT_SETTINGS, buildScenario } from "@/lib/scenario/build";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 import { AskForMore, isAboutLimits } from "./AskForMore";
 import { LiveCity, NIGHT } from "./auth/LiveCity";
-import { Button, Notice, Row, Text } from "./ui";
+import { Button, Row, Text } from "./ui";
+import { Failed } from "@/components/Toasts";
 
 /** The first thing someone new sees: a result in two taps, or their own city. */
 export function StartHere() {
@@ -52,7 +53,7 @@ export function StartHere() {
           <Text style={{ fontSize: 15, lineHeight: 23 }}>
             {t("start.text")}
           </Text>
-          {save.error && <Notice>{save.error.message}</Notice>}
+          <Failed error={save.error} />
           <View style={{ gap: 8, maxWidth: 340 }}>
             <Button
               kind="main"

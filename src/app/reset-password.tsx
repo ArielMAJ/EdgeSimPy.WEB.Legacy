@@ -10,6 +10,7 @@ import { takeLinkToken } from "@/lib/link-token";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { isGoodPassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
+import { Failed } from "@/components/Toasts";
 
 export default function ResetPassword() {
   return (
@@ -70,7 +71,7 @@ function Page() {
               onSubmitEditing={submit}
             />
             <PasswordRules password={password} />
-            {reset.error && <Notice>{reset.error.message}</Notice>}
+            <Failed error={reset.error} />
             <Button
               kind="main"
               roomy

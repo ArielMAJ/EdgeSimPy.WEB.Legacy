@@ -12,7 +12,6 @@ import {
   Choice,
   Fetched,
   Field,
-  Notice,
   Row,
   Screen,
   Text,
@@ -23,6 +22,8 @@ import { useAlgorithms, useCreateAlgorithm, useReadCode } from "@/lib/data";
 import { useDraft, useKeepDraft } from "@/lib/drafts";
 import { pickTextFile } from "@/lib/files";
 import { useIsWide } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
+import { toast } from "@/lib/toasts";
 
 interface Draft {
   name: string;
@@ -70,7 +71,6 @@ function Editor({
   const [came, setCame] = useState(draft ? null : BLANK);
   /** What was there before choosing another start, if it was changed by hand */
   const [replaced, setReplaced] = useState<Draft | null>(null);
-  const [error, setError] = useState<string>();
   const readCode = useReadCode();
   const create = useCreateAlgorithm();
   const { name, description, from, code } = now;
@@ -95,7 +95,6 @@ function Editor({
     show(next);
   };
   const choose = async (value: string) => {
-    setError(undefined);
     try {
       if (value === "blank") return start({ from: value, code: BLANK });
       if (value === "file") {
@@ -111,13 +110,12 @@ function Editor({
       const { id, latestVersion } = examples.find((it) => it.id === value)!;
       start({ from: value, code: await readCode(id, latestVersion) });
     } catch (problem) {
-      setError((problem as Error).message);
+      toast.show((problem as Error).message);
     }
   };
   const save = (then?: "simulate") => {
     if (create.isPending || create.isSuccess) return;
-    if (!name.trim()) return setError(t("algorithms.nameFirst"));
-    setError(undefined);
+    if (!name.trim()) return toast.show(t("algorithms.nameFirst"), "late");
     const basedOn = examples.find(({ id }) => id === from)?.name;
     create.mutate(
       { input: { name, description, code, ...(basedOn && { basedOn }) } },
@@ -134,7 +132,6 @@ function Editor({
       }
     );
   };
-  const problem = error ?? create.error?.message;
 
   return (
     <>
@@ -191,7 +188,7 @@ function Editor({
           />
         </Row>
       </Reveal>
-      {problem && <Notice>{problem}</Notice>}
+      <Failed error={create.error} />
       {isAboutLimits(create.error) && <AskForMore what="limits" />}
       <EditorFrame
         ref={editor}

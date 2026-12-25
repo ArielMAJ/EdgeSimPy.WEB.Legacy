@@ -20,7 +20,6 @@ import {
   Field,
   Icon,
   Label,
-  Notice,
   NumberField,
   Panel,
   Row,
@@ -28,6 +27,7 @@ import {
   Text,
   Toggle,
 } from "./ui";
+import { Failed } from "@/components/Toasts";
 
 /** Where admins turn features on and off, and choose who has them. */
 export function FeaturesPanel() {
@@ -119,7 +119,7 @@ function FeatureSheet({
       onClose={onClose}
       footer={
         <>
-          {change.error && <Notice>{change.error.message}</Notice>}
+          <Failed error={change.error} />
           <Row style={{ justifyContent: "flex-end" }}>
             <Text tone="muted" kind="small" style={{ flex: 1 }}>
               {whoHas(rules)}

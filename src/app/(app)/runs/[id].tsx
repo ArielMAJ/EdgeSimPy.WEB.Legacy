@@ -32,6 +32,7 @@ import { useSession } from "@/lib/session";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
 import { Trace, findNotableSteps } from "@/lib/trace";
+import { Failed } from "@/components/Toasts";
 
 export default function RunScreen() {
   const { t } = useTranslation();
@@ -102,7 +103,7 @@ function UnfinishedRun({ run }: { run: RunInfo }) {
           />
         </Row>
       )}
-      {start.error && <Notice>{start.error.message}</Notice>}
+      <Failed error={start.error} />
       {isAboutLimits(start.error) && <AskForMore what="limits" />}
     </Panel>
   );
@@ -253,11 +254,10 @@ function RunActions({ run, children }: { run: RunInfo; children?: ReactNode }) {
   const remove = useDeleteRun();
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   const save = async () => {
     setSaving(true);
-    setError(null);
     try {
       const { run: files } = await request<{ run: { metricsUrl: string } }>(
         queries.runFiles,
@@ -268,7 +268,7 @@ function RunActions({ run, children }: { run: RunInfo; children?: ReactNode }) {
         await downloadText(files.metricsUrl)
       );
     } catch (problem) {
-      setError((problem as Error).message);
+      setError(problem as Error);
     } finally {
       setSaving(false);
     }
@@ -276,7 +276,8 @@ function RunActions({ run, children }: { run: RunInfo; children?: ReactNode }) {
 
   return (
     <Row wrap gap={wide ? 6 : 8}>
-      {error && <Notice>{error}</Notice>}
+      <Failed error={remove.error} />
+      <Failed error={error} />
       {run.status === "succeeded" && (
         <Button
           icon="download"
@@ -310,7 +311,7 @@ function RunActions({ run, children }: { run: RunInfo; children?: ReactNode }) {
       )}
       <ConfirmSheet
         title={t("runs.deleteThis")}
-        message={remove.error?.message ?? t("runs.deleteText")}
+        message={t("runs.deleteText")}
         action={t("runs.delete")}
         open={asking}
         busy={remove.isPending}
