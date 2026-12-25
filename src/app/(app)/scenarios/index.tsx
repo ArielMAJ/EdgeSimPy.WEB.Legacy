@@ -2,7 +2,13 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { HubBar, NothingHere, Whose, isNew, useHub } from "@/components/Hub";
+import {
+  HubBar,
+  NothingHere,
+  Whose,
+  isAllMine,
+  useHub,
+} from "@/components/Hub";
 import { ShareButton } from "@/components/Share";
 import { Intro } from "@/components/Intro";
 import { CityPicture } from "@/components/CityPicture";
@@ -33,6 +39,8 @@ export default function Scenarios() {
   const wide = useIsWide();
   const hub = useHub();
   const scenarios = useScenarios(hub.listed);
+  // The same in every list, so that it does not come and go with the one that is chosen
+  const isNew = useScenarios().data?.length === 0;
   const remove = useDeleteScenario();
   const [removing, setRemoving] = useState<ScenarioInfo | null>(null);
   return (
@@ -48,21 +56,19 @@ export default function Scenarios() {
         />
       }
     >
+      {isNew && <StartHere />}
       <Fetched query={scenarios} loading={t("scenarios.loading")}>
         {(items) =>
-          items.length === 0 && isNew(hub) ? (
-            <>
-              <StartHere />
-              <HubBar hub={hub} />
-            </>
-          ) : items.length === 0 ? (
+          items.length === 0 ? (
             <>
               <HubBar hub={hub} />
-              <NothingHere listed={hub.listed} />
+              {!(isNew && isAllMine(hub)) && (
+                <NothingHere listed={hub.listed} />
+              )}
             </>
           ) : (
             <>
-              <Intro id="scenarios">{t("scenarios.intro")}</Intro>
+              {!isNew && <Intro id="scenarios">{t("scenarios.intro")}</Intro>}
               <HubBar hub={hub} />
               <View
                 style={{

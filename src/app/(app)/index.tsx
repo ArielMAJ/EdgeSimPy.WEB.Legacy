@@ -3,7 +3,13 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
-import { HubBar, NothingHere, Whose, isNew, useHub } from "@/components/Hub";
+import {
+  HubBar,
+  NothingHere,
+  Whose,
+  isAllMine,
+  useHub,
+} from "@/components/Hub";
 import { Intro } from "@/components/Intro";
 import { OnTime, OutcomeBar, RunStatusText } from "@/components/RunResult";
 import { NextStep } from "@/components/NextStep";
@@ -31,6 +37,8 @@ export default function Runs() {
   const wide = useIsWide();
   const hub = useHub();
   const runs = useRuns(hub.listed);
+  // The same in every list, so that it does not come and go with the one that is chosen
+  const isNew = useRuns().data?.length === 0;
   const nameOf = useAlgorithmNames();
   const algorithms = useAlgorithms();
   const [chosen, setChosen] = useState<string[]>([]);
@@ -67,23 +75,21 @@ export default function Runs() {
         )
       }
     >
+      {isNew && <StartHere />}
       <Fetched query={runs} loading={t("runs.loading")}>
         {(items) =>
-          items.length === 0 && isNew(hub) ? (
-            <>
-              <StartHere />
-              <HubBar hub={hub} />
-            </>
-          ) : items.length === 0 ? (
+          items.length === 0 ? (
             <>
               <HubBar hub={hub} />
-              <NothingHere listed={hub.listed} />
+              {!(isNew && isAllMine(hub)) && (
+                <NothingHere listed={hub.listed} />
+              )}
             </>
           ) : (
             <>
-              <Intro id="simulations">{t("runs.intro")}</Intro>
+              {!isNew && <Intro id="simulations">{t("runs.intro")}</Intro>}
               <HubBar hub={hub} />
-              {isNew(hub) && !chosen.length && algorithms.data && (
+              {isAllMine(hub) && !chosen.length && algorithms.data && (
                 <NextStep runs={items} algorithms={algorithms.data} />
               )}
               <Panel style={{ paddingVertical: 4, gap: 0 }}>
