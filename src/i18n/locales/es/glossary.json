@@ -156,6 +156,10 @@
       "title": "Escenarios guardados",
       "text": "Cuántos escenarios puede guardar tu cuenta. Borra uno para hacer espacio para otro."
     },
+    "savedAlgorithms": {
+      "title": "Algoritmos guardados",
+      "text": "Cuántos algoritmos puede guardar tu cuenta, con las versiones que tengan. Borra uno para dar lugar a otro."
+    },
     "savedSimulations": {
       "title": "Simulaciones guardadas",
       "text": "Cuántas simulaciones puede guardar tu cuenta. Borra una para hacer espacio para otra."

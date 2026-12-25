@@ -204,11 +204,11 @@ const VERSION = "number note createdAt";
 const RUN = `id scenarioId scenarioName algorithm algorithmId algorithmName algorithmVersion ${SHARED} maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
 const LIMITS =
-  "maxAccounts maxScenarios maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
+  "maxAccounts maxScenarios maxAlgorithms maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
 const FEATURE =
   "key name description isOn rollout percentage people excludedPeople changedBy changedAt";
 const LIMITS_IN_USE = `limits { ${LIMITS} } defaults { ${LIMITS} } accounts runsToday changedAt`;
-const GRANT = "id email maxScenarios maxSavedRuns maxRunsAtOnce";
+const GRANT = "id email maxScenarios maxAlgorithms maxSavedRuns maxRunsAtOnce";
 
 const PERSON = "id name email credits scenarios savedRuns runsStarted joinedAt";
 const CREDIT_CHANGE = "id amount reason createdAt";
@@ -268,6 +268,7 @@ export interface Usage {
 export interface Limits {
   maxAccounts: number;
   maxScenarios: number;
+  maxAlgorithms: number;
   maxSavedRuns: number;
   maxRunsAtOnce: number;
   maxRunsPerDayOverall: number;
@@ -285,6 +286,7 @@ export interface LimitsInUse {
 /** What one person has of their own. null is like everyone. */
 export interface OwnLimits {
   maxScenarios: number | null;
+  maxAlgorithms: number | null;
   maxSavedRuns: number | null;
   maxRunsAtOnce: number | null;
 }

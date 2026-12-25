@@ -156,6 +156,10 @@
       "title": "Saved scenarios",
       "text": "How many scenarios your account can keep. Delete one to make room for another."
     },
+    "savedAlgorithms": {
+      "title": "Saved algorithms",
+      "text": "How many algorithms your account can keep, whatever versions each has. Delete one to make room for another."
+    },
     "savedSimulations": {
       "title": "Saved simulations",
       "text": "How many simulations your account can keep. Delete one to make room for another."
