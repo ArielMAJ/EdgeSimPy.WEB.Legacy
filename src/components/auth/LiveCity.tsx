@@ -16,6 +16,8 @@ import { MOVE_TAKES, type Person, type Spot, buildCity, walk } from "./city";
 export const NIGHT = {
   ground: "#132A3E",
   cell: "#1E3C55",
+  /** A cell under the mouse */
+  raised: "#2A4F6E",
   text: "#FFFFFF",
   quiet: "#B4C6D4",
   onTime: "#5BA3F5",

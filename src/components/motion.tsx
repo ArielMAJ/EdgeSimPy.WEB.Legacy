@@ -1,4 +1,5 @@
 import {
+  type ComponentRef,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -123,6 +124,64 @@ export function Reveal({
   );
 }
 
+/**
+ * Shows people what they asked to see in a page with other things: brings it into sight,
+ * and a line around it comes and goes.
+ */
+export function Pointed({
+  on,
+  color,
+  radius,
+  onSeen,
+  children,
+}: {
+  on: boolean;
+  color: string;
+  radius: number;
+  /** So that it can be asked for again */
+  onSeen: () => void;
+  children: ReactNode;
+}) {
+  const [line] = useState(() => new Animated.Value(0));
+  const place = useRef<ComponentRef<typeof View>>(null);
+  const latest = useRef(onSeen);
+  useEffect(() => {
+    latest.current = onSeen;
+  });
+  useEffect(() => {
+    if (!on) return;
+    if (Platform.OS === "web") {
+      (place.current as unknown as HTMLElement | null)?.scrollIntoView({
+        behavior: still ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+    // Not stopped when `on` changes, which happens right after this
+    Animated.sequence([
+      go(line, 1, ANSWER_MS),
+      Animated.delay(900),
+      go(line, 0, MOVE_MS * 2),
+    ]).start();
+    latest.current();
+  }, [on, line]);
+  return (
+    <View ref={place}>
+      {children}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: radius,
+          borderWidth: 2,
+          borderColor: color,
+          opacity: line,
+        }}
+      />
+    </View>
+  );
+}
+
 /** Changes a text, or what depends on it, by fading instead of replacing at once. */
 export function Swap({
   text,
@@ -142,7 +201,11 @@ export function Swap({
     animation.start(({ finished }) => finished && setShown(text));
     return () => animation.stop();
   }, [opacity, shown, text]);
-  return <Animated.View style={{ opacity }}>{children(shown)}</Animated.View>;
+  return (
+    <Animated.View style={{ opacity, flexShrink: 1 }}>
+      {children(shown)}
+    </Animated.View>
+  );
 }
 
 /**
@@ -344,6 +407,14 @@ export function useSlide({
 /** For the name of an option, whose colour changes little by little. Only on the web. */
 export const softColor = Platform.select({
   web: { transitionProperty: "color", transitionDuration: "250ms" } as object,
+});
+
+/** For what answers to the mouse and to a press. Only on the web. */
+export const softPress = Platform.select({
+  web: {
+    transitionProperty: "background-color, transform",
+    transitionDuration: "140ms",
+  } as object,
 });
 
 /** Behind the chosen one of some options with the same width. */

@@ -116,13 +116,12 @@
   },
   "about": {
     "title": "Sobre o {{app}}",
-    "role": "Engenheiro de software, professor e doutorando",
-    "author": "Construo sistemas de backend e de IA que resolvem problemas do dia a dia. Sou engenheiro de software na Certisign, professor no SENAI CIMATEC e doutorando em Ciência da Computação na UFBA.",
-    "app": "Fiz o {{app}} para que qualquer pessoa possa criar uma cidade, simulá-la e ver onde os serviços dela rodam, sem escrever código.",
+    "made": "Fez este app",
+    "helped": "Ajudou a desenvolvê-lo",
+    "app": "Com o {{app}}, qualquer pessoa pode criar uma cidade, simulá-la e ver onde os serviços dela rodam, sem escrever código.",
     "portfolio": "Portfólio",
     "code": "Código deste app",
-    "ignis": "Este é nosso. Escrevi o artigo com {{coauthor}} e os outros autores abaixo.",
-    "others": "Os próximos são de outros pesquisadores. Estão aqui para comparar.",
+    "ignis": "Nosso próprio algoritmo, deste artigo.",
     "simulator": "O {{app}} é um projeto independente. As simulações rodam no EdgeSimPy, de Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros.",
     "simulatorPaper": "Se usar os resultados, cite o artigo deles."
   },
@@ -146,11 +145,11 @@
   "more": {
     "getAccount": "Consiga uma conta",
     "getCredits": "Consiga mais créditos",
-    "donateAccount": "Doe para {{name}} no GitHub e depois envie um e-mail dizendo qual endereço você quer usar.",
-    "donateCredits": "Doe para {{name}} no GitHub e depois envie um e-mail dizendo de quantos créditos precisa, ou qual limite é baixo demais.",
+    "why": "Manter isto no ar exige servidores, domínio, tokens de IA e muitas horas de trabalho. Por isso, infelizmente, o espaço e o processamento têm limites, e nem tudo pode ser de graça.",
+    "helpAccount": "Se você gostou, pode apoiar pelo GitHub ou falando direto comigo. Me diga qual e-mail você quer usar, e eu vejo o que consigo fazer.",
+    "helpCredits": "Se você gostou, pode apoiar pelo GitHub ou falando direto comigo. Me diga de quantos créditos precisa, ou qual limite está atrapalhando.",
     "talkTo": "Fale com {{name}}.",
     "donate": "Doar no GitHub",
-    "emailTo": "Escrever para {{email}}",
     "subjectAccount": "nova conta",
     "subjectCredits": "mais créditos"
   },

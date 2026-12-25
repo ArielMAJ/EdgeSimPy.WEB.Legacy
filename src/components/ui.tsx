@@ -266,6 +266,7 @@ export function Button({
       style={({ pressed }) => ({
         minHeight: roomy ? 50 : height,
         minWidth: height,
+        maxWidth: "100%",
         paddingHorizontal: iconOnly ? 8 : 14,
         flexDirection: "row",
         alignItems: "center",

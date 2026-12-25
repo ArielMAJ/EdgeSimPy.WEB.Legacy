@@ -31,13 +31,17 @@ export function AskForMore({ what }: { what: "account" | "limits" }) {
   return (
     <Panel>
       <Text kind="heading">{title}</Text>
-      <Text>
-        {donationUrl && email
-          ? what === "account"
-            ? t("more.donateAccount", { name })
-            : t("more.donateCredits", { name })
-          : t("more.talkTo", { name })}
-      </Text>
+      {donationUrl && email ? (
+        <>
+          <Text>{t("more.why")}</Text>
+          <Text>
+            {t(what === "account" ? "more.helpAccount" : "more.helpCredits")}
+          </Text>
+          <Text tone="muted">{name}</Text>
+        </>
+      ) : (
+        <Text>{t("more.talkTo", { name })}</Text>
+      )}
       <Row wrap>
         {donationUrl && (
           <Button
@@ -50,7 +54,7 @@ export function AskForMore({ what }: { what: "account" | "limits" }) {
         {email && (
           <Button
             icon="mail"
-            label={t("more.emailTo", { email })}
+            label={email}
             onPress={() =>
               Linking.openURL(
                 `mailto:${email}?subject=${encodeURIComponent(subject)}`
