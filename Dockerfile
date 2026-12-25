@@ -21,6 +21,11 @@ RUN npm run build:web \
 # Runs as a user that isn't root
 FROM nginxinc/nginx-unprivileged:1.29-alpine-slim
 
+# Fixes that came out after this image
+USER root
+RUN apk upgrade --no-cache
+USER 101
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY protection.conf /etc/nginx/protection.conf
 COPY --from=build /app/dist /usr/share/nginx/html
