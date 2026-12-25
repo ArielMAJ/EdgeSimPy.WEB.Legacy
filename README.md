@@ -43,6 +43,7 @@ npm run typecheck
 | `src/lib/scenario` | Creates, changes and checks scenarios. No interface here |
 | `src/lib/trace.ts` | Reads the recording of a run |
 | `src/lib/api.ts`, `data.ts` | GraphQL requests and their cache |
+| `tests` | Opens the whole app and uses it by what is on the screen. `tests/helpers/app.tsx` answers in the place of the BFF |
 
 ## Languages
 

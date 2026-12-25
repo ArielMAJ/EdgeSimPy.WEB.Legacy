@@ -299,6 +299,8 @@ function Face({
 const DRAG_PX = 5;
 /** Pixels per millisecond: a quick flick is enough, without going far */
 const FLICK = 0.3;
+/** Held still for longer than this, letting go is not a flick */
+const REST_MS = 100;
 /** How much of the way to the next option has to be passed. More than half, so that a
  * hand that shakes in the middle doesn't change it back and forth */
 const THRESHOLD = 0.6;
@@ -341,6 +343,7 @@ export function useSlide({
   const [drag] = useState(() => {
     let from = 0;
     let near = 0;
+    let movedAt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const inside = (place: number) =>
       Math.min(latest.current.count - 1, Math.max(0, place));
@@ -363,6 +366,7 @@ export function useSlide({
         position.stopAnimation();
       },
       onPanResponderMove: (_, { dx }) => {
+        movedAt = Date.now();
         const place = inside(
           from + dx / (width.current / latest.current.count || 1)
         );
@@ -374,7 +378,9 @@ export function useSlide({
         timer = setTimeout(choose, STAY_MS, near);
       },
       onPanResponderRelease: (_, { vx }) => {
-        const flicked = Math.abs(vx) > FLICK && near === from;
+        // The speed is the one of the last move, even if it stopped since
+        const isMoving = Date.now() - movedAt < REST_MS;
+        const flicked = isMoving && Math.abs(vx) > FLICK && near === from;
         letGo(flicked ? inside(from + Math.sign(vx)) : near);
       },
       onPanResponderTerminationRequest: () => false,

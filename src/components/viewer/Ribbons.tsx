@@ -5,6 +5,7 @@ import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
 import { Choice, Label, Panel, Row } from "../ui";
 import { font, useTheme } from "@/lib/theme";
 import type { Related, Ribbon, ServerInfo } from "@/lib/trace";
+import { placeOf } from "@/lib/press-place";
 
 const ROW = 20;
 const BAR = 15;
@@ -79,7 +80,9 @@ export function Ribbons({
           <Pressable
             accessibilityLabel={t("viewer.timelineLabel")}
             onPress={(event) => {
-              const { locationX: x, locationY: y } = event.nativeEvent;
+              const place = placeOf(event);
+              if (!place) return;
+              const { x, y } = place;
               const row = rows[Math.floor(y / ROW)];
               if (row) onSelect(row.service.id);
               if (x > LABEL) onStep(Math.floor((x - LABEL) / step));
