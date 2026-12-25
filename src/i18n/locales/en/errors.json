@@ -4,6 +4,7 @@
   "wrongLogin": "Invalid email or password.",
   "logInFailed": "An error occurred while logging in.",
   "expired": "Your session expired. Log in again.",
+  "commonPassword": "This password is too common. Choose another one.",
   "logInFirst": "Log in to continue.",
   "loginDown": "The login service is not available. Try again soon.",
   "simulatorDown": "The simulation service is not available. Try again soon.",

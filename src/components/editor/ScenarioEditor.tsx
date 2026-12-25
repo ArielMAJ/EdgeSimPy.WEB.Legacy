@@ -14,7 +14,9 @@ import {
   Tip,
 } from "../ui";
 import { Intro } from "../Intro";
+import { DraftNotice } from "../DraftNotice";
 import { AskForMore, isAboutLimits } from "../AskForMore";
+import { useKeepDraft } from "@/lib/drafts";
 import { saveTextFile } from "@/lib/files";
 import { createRandom } from "@/lib/scenario/random";
 import {
@@ -47,10 +49,19 @@ export interface Draft {
 }
 
 interface ScenarioEditorProps {
+  /** What it is, to keep what wasn't saved */
+  id: string;
+  /** Changes when it is saved somewhere else */
+  version: string;
   initial: Draft;
+  /** What was changed before, and not saved */
+  restored?: Draft | null;
+  /** What to do when that isn't wanted. Without it, the saved one comes back */
+  onDiscard?: () => void;
   saving: boolean;
   saveError?: Error | null;
-  onSave: (draft: Draft) => void;
+  /** `forget` is for when it was really saved */
+  onSave: (draft: Draft, forget: () => void) => void;
 }
 
 type Tab = "map" | "items" | "problems";
@@ -58,16 +69,24 @@ const MAX_UNDO = 50;
 const PAGE = 50;
 
 export function ScenarioEditor({
-  initial,
+  id,
+  version,
+  initial: saved,
+  restored,
+  onDiscard,
   saving,
   saveError,
   onSave,
 }: ScenarioEditorProps) {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const [name, setName] = useState(initial.name);
-  const [description, setDescription] = useState(initial.description);
-  const [content, setContent] = useState(initial.content);
+  // It can be read again meanwhile, which changes nothing here
+  const [initial] = useState(saved);
+  const start = restored ?? initial;
+  const [name, setName] = useState(start.name);
+  const [description, setDescription] = useState(start.description);
+  const [content, setContent] = useState(start.content);
+  const [showsRestored, setShowsRestored] = useState(!!restored);
   const [past, setPast] = useState<Scenario[]>([]);
   const [tab, setTab] = useState<Tab>("map");
   const [place, setPlace] = useState<Point | null>(null);
@@ -85,6 +104,28 @@ export function ScenarioEditor({
     },
     [content]
   );
+  const changed =
+    !!onDiscard ||
+    name !== initial.name ||
+    description !== initial.description ||
+    content !== initial.content;
+  const draft = useMemo(
+    () => (changed ? { name, description, content } : null),
+    [changed, name, description, content]
+  );
+  const forget = useKeepDraft(`scenario.${id}`, version, draft);
+  const discard = () => {
+    setShowsRestored(false);
+    if (onDiscard) {
+      forget();
+      onDiscard();
+      return;
+    }
+    setName(initial.name);
+    setDescription(initial.description);
+    setContent(initial.content);
+    setPast([]);
+  };
   const undo = () => {
     setContent(past[past.length - 1]);
     setPast(past.slice(0, -1));
@@ -101,6 +142,7 @@ export function ScenarioEditor({
 
   return (
     <>
+      <DraftNotice open={showsRestored} onDiscard={discard} />
       <Panel>
         <View
           style={{
@@ -133,7 +175,7 @@ export function ScenarioEditor({
               label={t("common.save")}
               disabled={!name.trim() || errors > 0}
               busy={saving}
-              onPress={() => onSave({ name, description, content })}
+              onPress={() => onSave({ name, description, content }, forget)}
             />
             <Button
               iconOnly

@@ -6,6 +6,7 @@ import { AlgorithmPicker, type Chosen } from "@/components/algorithms/Picker";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import { CreditsLeft, credits } from "@/components/Credits";
 import { CityPicture } from "@/components/CityPicture";
+import { DraftNotice } from "@/components/DraftNotice";
 import { Intro } from "@/components/Intro";
 import { Reveal } from "@/components/motion";
 import { StartHere } from "@/components/StartHere";
@@ -33,6 +34,7 @@ import {
   useStartRuns,
   useUsage,
 } from "@/lib/data";
+import { useDraft, useKeepDraft } from "@/lib/drafts";
 import { summarize } from "@/lib/scenario/summary";
 import { useIsWide } from "@/lib/theme";
 
@@ -54,7 +56,9 @@ export default function NewRun() {
             <StartHere />
           ) : (
             <Fetched query={algorithms} loading={t("newRun.loadingAlgorithms")}>
-              {(options) => <Form scenarios={ready} algorithms={options} />}
+              {(options) => (
+                <FormWithDraft scenarios={ready} algorithms={options} />
+              )}
             </Fetched>
           );
         }}
@@ -63,12 +67,47 @@ export default function NewRun() {
   );
 }
 
+interface Settings {
+  scenarioId: string;
+  chosen: Chosen[];
+  maxSteps: number;
+  seed: number;
+  stopWhenPlaced: boolean;
+}
+interface FormProps {
+  scenarios: ScenarioInfo[];
+  algorithms: Algorithm[];
+}
+
+function FormWithDraft(props: FormProps) {
+  const { scenarioId, algorithm, version } = useLocalSearchParams();
+  // Only for who comes to simulate the same
+  const base = JSON.stringify([scenarioId, algorithm, version]);
+  const draft = useDraft<Settings>("run", base);
+  const [discarded, setDiscarded] = useState(false);
+  if (draft === undefined) return null;
+  const stillThere = props.scenarios.some(({ id }) => id === draft?.scenarioId);
+  return (
+    <Form
+      key={String(discarded)}
+      {...props}
+      base={base}
+      restored={stillThere && !discarded ? draft : null}
+      onDiscard={() => setDiscarded(true)}
+    />
+  );
+}
+
 function Form({
   scenarios,
   algorithms,
-}: {
-  scenarios: ScenarioInfo[];
-  algorithms: Algorithm[];
+  base,
+  restored,
+  onDiscard,
+}: FormProps & {
+  base: string;
+  restored: Settings | null;
+  onDiscard: () => void;
 }) {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{
@@ -80,18 +119,29 @@ function Form({
   const usage = useUsage().data;
   const left = usage?.credits;
   const atOnce = usage?.runsAtOnce.limit;
-  const [scenarioId, setScenarioId] = useState(
-    scenarios.find(({ id }) => id === params.scenarioId)?.id ?? scenarios[0].id
-  );
-  const [chosen, setChosen] = useState<Chosen[]>(() => {
-    const { algorithm: id = algorithms[0].id, version } = params;
-    return algorithms.some((example) => example.id === id)
-      ? [{ id }]
-      : [{ id, version: Number(version) || undefined }];
+  const [initial] = useState<Settings>(() => {
+    const { scenarioId, algorithm: id = algorithms[0].id, version } = params;
+    const isExample = algorithms.some((example) => example.id === id);
+    return {
+      scenarioId:
+        scenarios.find(({ id }) => id === scenarioId)?.id ?? scenarios[0].id,
+      chosen: [
+        isExample ? { id } : { id, version: Number(version) || undefined },
+      ],
+      maxSteps: 60,
+      seed: 428956419,
+      stopWhenPlaced: false,
+    };
   });
-  const [maxSteps, setMaxSteps] = useState(60);
-  const [seed, setSeed] = useState(428956419);
-  const [stopWhenPlaced, setStopWhenPlaced] = useState(false);
+  const [settings, setSettings] = useState(restored ?? initial);
+  const { scenarioId, chosen, maxSteps, seed, stopWhenPlaced } = settings;
+  const change = (part: Partial<Settings>) =>
+    setSettings((current) => ({ ...current, ...part }));
+  const forget = useKeepDraft(
+    "run",
+    base,
+    settings === initial ? null : settings
+  );
   const [showMore, setShowMore] = useState(false);
   const start = useStartRuns();
   const scenario = scenarios.find(({ id }) => id === scenarioId);
@@ -105,10 +155,10 @@ function Form({
     start.mutate(
       { scenarioId, algorithms: chosen, maxSteps, seed, stopWhenPlaced },
       {
-        onSuccess: (ids) =>
-          ids.length === 1
-            ? router.replace(`/runs/${ids[0]}`)
-            : router.replace("/"),
+        onSuccess: (ids) => {
+          forget();
+          router.replace(ids.length === 1 ? `/runs/${ids[0]}` : "/");
+        },
       }
     );
 
@@ -122,12 +172,19 @@ function Form({
   );
   const form = (
     <>
+      <DraftNotice
+        open={!!restored}
+        onDiscard={() => {
+          forget();
+          onDiscard();
+        }}
+      />
       <Panel>
         <Select
           label={t("newRun.scenario")}
           tip="scenario"
           value={scenarioId}
-          onChange={setScenarioId}
+          onChange={(scenarioId) => change({ scenarioId })}
           options={scenarios.map(({ id, name, mine, ownerName }) => ({
             value: id,
             label:
@@ -144,7 +201,7 @@ function Form({
           <AlgorithmPicker
             examples={algorithms}
             chosen={chosen}
-            onChange={setChosen}
+            onChange={(chosen) => change({ chosen })}
           />
         </View>
         <NumberField
@@ -152,7 +209,7 @@ function Form({
           tip="steps"
           hint={t("newRun.seconds")}
           value={maxSteps}
-          onChange={setMaxSteps}
+          onChange={(maxSteps) => change({ maxSteps })}
           min={1}
           max={2000}
         />
@@ -174,14 +231,14 @@ function Form({
               hint={t("newRun.sameSeed")}
               width={104}
               value={seed}
-              onChange={setSeed}
+              onChange={(seed) => change({ seed })}
               max={4294967295}
             />
             <Toggle
               label={t("newRun.stopWhenPlaced")}
               tip="stopWhenPlaced"
               value={stopWhenPlaced}
-              onChange={setStopWhenPlaced}
+              onChange={(stopWhenPlaced) => change({ stopWhenPlaced })}
             />
           </View>
         </Reveal>

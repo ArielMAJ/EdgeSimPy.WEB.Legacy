@@ -57,7 +57,12 @@
     "dark": "Dark",
     "darkMode": "Dark mode"
   },
+  "draft": {
+    "text": "These are your changes from before, which weren't saved yet.",
+    "discard": "Discard them"
+  },
   "auth": {
+    "elsewhere": "You logged in somewhere else, so this login ended. Log in to continue here.",
     "welcomeBack": "Welcome back",
     "createYour": "Create your account",
     "itIsFree": "It is free, and an example city is ready to try.",
@@ -663,8 +668,6 @@
     "deleteText": "All its versions are deleted. The simulations made with it stay, but can't open its code any more.",
     "saved": "Saved",
     "notSaved": "Not saved yet",
-    "draft": "These are your changes from before, which weren't saved yet.",
-    "discard": "Discard them",
     "oldVersion": "This is version {{number}}. The last one is {{last}}.",
     "openLast": "Open the last one",
     "restore": "Bring this version back",

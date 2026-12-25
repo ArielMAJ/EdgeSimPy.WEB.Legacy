@@ -1,14 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
-import { ScenarioEditor } from "@/components/editor/ScenarioEditor";
+import { Draft, ScenarioEditor } from "@/components/editor/ScenarioEditor";
 import { Fetched, Notice, Screen } from "@/components/ui";
+import type { ScenarioInfo } from "@/lib/api";
 import { useSaveScenario, useScenarioFile } from "@/lib/data";
+import { useDraft } from "@/lib/drafts";
+import type { Scenario } from "@/lib/scenario/types";
 
 export default function EditScenario() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const scenario = useScenarioFile(id);
-  const save = useSaveScenario();
   return (
     <Screen
       full
@@ -25,25 +27,39 @@ export default function EditScenario() {
                 })}
               </Notice>
             )}
-            <ScenarioEditor
-              initial={{
-                name: info.name,
-                description: info.description,
-                content,
-              }}
-              saving={save.isPending}
-              saveError={save.error}
-              onSave={(draft) =>
-                save.mutate(
-                  // Of someone else, it becomes a new one
-                  { ...(info.mine && { id }), ...draft },
-                  { onSuccess: () => router.replace("/scenarios") }
-                )
-              }
-            />
+            <Editor info={info} content={content} />
           </>
         )}
       </Fetched>
     </Screen>
+  );
+}
+
+function Editor({ info, content }: { info: ScenarioInfo; content: Scenario }) {
+  const { id } = info;
+  const save = useSaveScenario();
+  const restored = useDraft<Draft>(`scenario.${id}`, info.updatedAt);
+  if (restored === undefined) return null;
+  return (
+    <ScenarioEditor
+      id={id}
+      version={info.updatedAt}
+      initial={{ name: info.name, description: info.description, content }}
+      restored={restored}
+      saving={save.isPending}
+      saveError={save.error}
+      onSave={(draft, forget) =>
+        save.mutate(
+          // Of someone else, it becomes a new one
+          { ...(info.mine && { id }), ...draft },
+          {
+            onSuccess: () => {
+              forget();
+              router.replace("/scenarios");
+            },
+          }
+        )
+      }
+    />
   );
 }

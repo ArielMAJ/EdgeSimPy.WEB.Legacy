@@ -1,6 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { Href, Redirect, Slot, router, usePathname } from "expo-router";
-import { Fragment, useEffect } from "react";
+import {
+  Href,
+  Redirect,
+  Slot,
+  router,
+  useGlobalSearchParams,
+  usePathname,
+} from "expo-router";
+import { Fragment, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PreferencesBar } from "@/components/Preferences";
@@ -11,6 +18,7 @@ import { CreditsLeft } from "@/components/Credits";
 import { Avatar, Button, Icon, IconName, Text } from "@/components/ui";
 import { useCurrentUser } from "@/lib/data";
 import { preloadPages } from "@/lib/preload";
+import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
@@ -66,7 +74,7 @@ export default function AppLayout() {
   const wide = useIsWide();
   useEffect(() => (token ? preloadPages() : undefined), [token]);
   if (token === undefined) return null;
-  if (token === null) return <Redirect href="/login" />;
+  if (token === null) return <LogInFirst />;
   return (
     <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
       <Navigation wide={wide} />
@@ -76,6 +84,29 @@ export default function AppLayout() {
       </View>
     </View>
   );
+}
+
+/** And come back to the same page */
+function LogInFirst() {
+  const { ended, left } = useSession();
+  const path = usePathname();
+  const params = useGlobalSearchParams<Record<string, string>>();
+  const [address] = useState(() => {
+    const inPath = new Set(path.split("/"));
+    const rest = Object.entries(params).filter(
+      ([, value]) => typeof value === "string" && !inPath.has(value)
+    );
+    const search = new URLSearchParams(rest).toString();
+    return search ? `${path}?${search}` : path;
+  });
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    // Who logs out in the page of the account has finished
+    if (left && !ended && address === "/account") returnTo.clear();
+    else returnTo.save(address, left);
+    setSaved(true);
+  }, [address, ended, left]);
+  return saved ? <Redirect href="/login" /> : null;
 }
 
 function Navigation({ wide }: { wide: boolean }) {

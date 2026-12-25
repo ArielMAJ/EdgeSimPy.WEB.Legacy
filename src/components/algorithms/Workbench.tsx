@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, View, useWindowDimensions } from "react-native";
+import { DraftNotice } from "@/components/DraftNotice";
 import { CodeDiff } from "@/components/code/CodeDiff";
 import { CodeEditor } from "@/components/code/CodeEditor";
 import { ProblemList } from "@/components/code/ProblemList";
@@ -9,13 +10,11 @@ import type { EditorHandle } from "@/components/code/types";
 import { useProblems } from "@/components/code/useProblems";
 import { Button, Field, Icon, Notice, Row, Sheet, Text } from "@/components/ui";
 import { countChanges } from "@/lib/algorithms/compare";
-import { keepDraft } from "@/lib/algorithms/drafts";
 import { format } from "@/lib/algorithms/ruff";
 import type { Algorithm } from "@/lib/api";
 import { useSaveVersion } from "@/lib/data";
+import { useKeepDraft } from "@/lib/drafts";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
-
-const DRAFT_MS = 500;
 
 /** The editor and what is around it, like in an IDE. */
 export function Workbench({
@@ -57,14 +56,11 @@ export function Workbench({
   const changed = code !== saved.code;
   const { id } = algorithm;
 
-  useEffect(() => {
-    if (readOnly) return;
-    const timer = setTimeout(
-      () => keepDraft(id, changed ? { version: saved.version, code } : null),
-      DRAFT_MS
-    );
-    return () => clearTimeout(timer);
-  }, [readOnly, id, changed, saved.version, code]);
+  useKeepDraft(
+    `algorithm.${id}`,
+    String(saved.version),
+    changed && !readOnly ? code : null
+  );
 
   useEffect(() => {
     if (!line) return;
@@ -118,14 +114,7 @@ export function Workbench({
 
   return (
     <>
-      {restored && changed && (
-        <Row wrap>
-          <Text tone="muted" style={{ flexShrink: 1 }}>
-            {t("algorithms.draft")}
-          </Text>
-          <Button label={t("algorithms.discard")} onPress={discard} />
-        </Row>
-      )}
+      <DraftNotice open={restored && changed} onDiscard={discard} />
       <View
         style={{
           height: Math.max(

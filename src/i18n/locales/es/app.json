@@ -57,7 +57,12 @@
     "dark": "Oscuro",
     "darkMode": "Modo oscuro"
   },
+  "draft": {
+    "text": "Estos son tus cambios de antes, que aún no se guardaron.",
+    "discard": "Descartarlos"
+  },
   "auth": {
+    "elsewhere": "Entraste en otro lugar, así que esta sesión terminó. Entra para seguir aquí.",
     "welcomeBack": "Te damos la bienvenida",
     "createYour": "Crea tu cuenta",
     "itIsFree": "Es gratis, y hay una ciudad de ejemplo lista para probar.",
@@ -663,8 +668,6 @@
     "deleteText": "Se eliminan todas sus versiones. Las simulaciones hechas con él se quedan, pero ya no abren su código.",
     "saved": "Guardado",
     "notSaved": "Aún sin guardar",
-    "draft": "Estos son tus cambios de antes, que aún no se guardaron.",
-    "discard": "Descartarlos",
     "oldVersion": "Esta es la versión {{number}}. La última es la {{last}}.",
     "openLast": "Abrir la última",
     "restore": "Recuperar esta versión",

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { GuidedSetup } from "@/components/editor/GuidedSetup";
 import { Intro } from "@/components/Intro";
-import { ScenarioEditor } from "@/components/editor/ScenarioEditor";
+import { Draft, ScenarioEditor } from "@/components/editor/ScenarioEditor";
 import {
   Button,
   Choice,
@@ -15,6 +15,7 @@ import {
   Text,
 } from "@/components/ui";
 import { useSaveScenario } from "@/lib/data";
+import { useDraft } from "@/lib/drafts";
 import { downloadText, pickTextFile } from "@/lib/files";
 import { parseScenario } from "@/lib/scenario/json";
 import type { Scenario } from "@/lib/scenario/types";
@@ -29,17 +30,32 @@ export default function NewScenario() {
     content: Scenario;
   } | null>(null);
   const save = useSaveScenario();
+  const draft = useDraft<Draft>("scenario.new", "");
+  const [discarded, setDiscarded] = useState(false);
+  const restored = discarded ? null : draft;
 
-  if (start) {
+  if (restored === undefined) return null;
+  const initial = restored ?? (start && { ...start, description: "" });
+  if (initial) {
     return (
       <Screen full title={t("scenarios.new")} tip="scenario">
         <ScenarioEditor
-          initial={{ ...start, description: "" }}
+          id="new"
+          version=""
+          initial={initial}
+          restored={restored}
+          onDiscard={() => {
+            setDiscarded(true);
+            setStart(null);
+          }}
           saving={save.isPending}
           saveError={save.error}
-          onSave={(draft) =>
-            save.mutate(draft, {
-              onSuccess: () => router.replace("/scenarios"),
+          onSave={(city, forget) =>
+            save.mutate(city, {
+              onSuccess: () => {
+                forget();
+                router.replace("/scenarios");
+              },
             })
           }
         />

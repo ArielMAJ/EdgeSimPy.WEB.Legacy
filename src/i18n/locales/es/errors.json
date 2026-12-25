@@ -4,6 +4,7 @@
   "wrongLogin": "Correo o contraseña incorrectos.",
   "logInFailed": "Ocurrió un error al entrar.",
   "expired": "Tu sesión expiró. Entra de nuevo.",
+  "commonPassword": "Esta contraseña es demasiado común. Elige otra.",
   "logInFirst": "Entra para continuar.",
   "loginDown": "El servicio de inicio de sesión no está disponible. Inténtalo pronto.",
   "simulatorDown": "El servicio de simulación no está disponible. Inténtalo pronto.",

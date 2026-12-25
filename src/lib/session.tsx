@@ -6,14 +6,24 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { accountOf } from "./account-of";
 import { ApiError, graphql, mutations } from "./api";
 import { tokenStorage } from "./token-storage";
+
+type Ending = "expired" | "elsewhere";
 
 interface Session {
   /** undefined while the saved session is being read */
   token: string | null | undefined;
+  /** Which account it is, only to keep apart what stays in this browser */
+  account: string | null;
+  /** Why the last login ended, when the person didn't ask for it */
+  ended: Ending | null;
+  /** Who was here before nobody was. Null when nobody was */
+  left: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (
     fullName: string,
@@ -32,28 +42,50 @@ const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [ended, setEnded] = useState<Ending | null>(null);
+  const [left, setLeft] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  /** The one in use now, for requests that started before it changed */
+  const current = useRef<string | null>(null);
+
+  const change = useCallback(
+    (next: string | null) => {
+      const before = accountOf(current.current);
+      if (accountOf(next) !== before) queryClient.clear();
+      setLeft(before);
+      current.current = next;
+      setToken(next);
+    },
+    [queryClient]
+  );
 
   useEffect(() => {
     tokenStorage
       .read()
       .catch(() => null)
-      .then(setToken);
-  }, []);
+      .then(change);
+  }, [change]);
 
   const logout = useCallback(async () => {
-    setToken(null);
-    queryClient.clear();
+    const leaving = current.current;
+    setEnded(null);
+    change(null);
+    // Leaving doesn't wait for the server, or fail without it
+    if (leaving) graphql(mutations.logOut, {}, leaving).catch(() => null);
     await tokenStorage.clear();
-  }, [queryClient]);
+  }, [change]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { loginRequest } = await graphql<{
-      loginRequest: { accessToken: string };
-    }>(mutations.login, { input: { email: email.trim(), password } });
-    await tokenStorage.save(loginRequest.accessToken);
-    setToken(loginRequest.accessToken);
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const { loginRequest } = await graphql<{
+        loginRequest: { accessToken: string };
+      }>(mutations.login, { input: { email: email.trim(), password } });
+      await tokenStorage.save(loginRequest.accessToken);
+      setEnded(null);
+      change(loginRequest.accessToken);
+    },
+    [change]
+  );
 
   const register = useCallback(
     async (fullName: string, email: string, password: string) => {
@@ -70,18 +102,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         return await graphql<T>(query, variables, token);
       } catch (error) {
-        if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
-          await logout();
+        if (!(error instanceof ApiError) || error.code !== "UNAUTHENTICATED") {
+          throw error;
+        }
+        const saved = await tokenStorage.read().catch(() => null);
+        if (saved && saved !== token) {
+          // Someone logged in again in another tab of this browser
+          change(saved);
+          if (accountOf(saved) === accountOf(token)) {
+            return graphql<T>(query, variables, saved);
+          }
+        } else if (token && current.current === token) {
+          setEnded(error.reason === "REPLACED" ? "elsewhere" : "expired");
+          change(null);
+          await tokenStorage.clear();
         }
         throw error;
       }
     },
-    [token, logout]
+    [token, change]
   );
 
   const session = useMemo(
-    () => ({ token, login, register, logout, request }),
-    [token, login, register, logout, request]
+    () => ({
+      token,
+      account: accountOf(token),
+      ended,
+      left,
+      login,
+      register,
+      logout,
+      request,
+    }),
+    [token, ended, left, login, register, logout, request]
   );
   return (
     <SessionContext.Provider value={session}>
