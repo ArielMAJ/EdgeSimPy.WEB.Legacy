@@ -19,7 +19,8 @@
     "password": "Password",
     "amountOf": "{{used}} of {{total}}",
     "on": "{{algorithm}} on {{scenario}}",
-    "notFound": "Nothing matches."
+    "notFound": "Nothing matches.",
+    "back": "Back"
   },
   "count": {
     "credit_one": "{{count}} credit",
@@ -504,7 +505,8 @@
       "simulation": "Simulation",
       "results": "Results",
       "account": "Account"
-    }
+    },
+    "up": "Go up to the options"
   },
   "account": {
     "loading": "Loading your account",
@@ -633,7 +635,9 @@
     "remove": "Remove {{email}}",
     "save": "Save",
     "moderate": "This is not yours. As an admin, you can make it private again.",
-    "makePrivate": "Make it private"
+    "makePrivate": "Make it private",
+    "copyLink": "Copy link",
+    "copied": "Link copied"
   },
   "algorithms": {
     "hints": {
@@ -655,11 +659,8 @@
     "description": "Description",
     "descriptionHint": "How it decides, in a sentence",
     "startFrom": "Start from",
-    "blank": "Small example",
+    "blank": "Simple",
     "file": "My file",
-    "fileText": "A Python file with a function called algorithm.",
-    "chooseFile": "Choose the file",
-    "create": "Create and open the editor",
     "code": "Code",
     "history": "History",
     "save": "Save version",
@@ -705,7 +706,16 @@
       "async": "Asynchronous code can't be used here.",
       "entry": "It needs a function “def algorithm(parameters):”, which runs in every step.",
       "tooLong": "The code is too long. It can have up to 100 thousand characters."
-    }
+    },
+    "myAlgorithm": "My algorithm",
+    "nameFirst": "Give it a name first.",
+    "replaced": "The code you had changed was replaced.",
+    "bringBack": "Bring it back",
+    "draftKept": "Draft, not saved yet",
+    "changeHere": "Change it right here",
+    "bigger": "Use the whole screen",
+    "smaller": "Leave the whole screen",
+    "height": "Height of the editor"
   },
   "zoom": {
     "all": "See all of it",
@@ -729,5 +739,9 @@
     "asYouChange": "The city is drawn again as you change these.",
     "whenYouPress": "This city changed after it was drawn, so these only count when you draw everything again.",
     "drawThis": "Draw a city like this"
+  },
+  "notHere": {
+    "title": "You can't open this",
+    "text": "It may have been deleted, or it isn't shared with this account. If someone sent you the link, ask them to share it with the email you logged in with."
   }
 }

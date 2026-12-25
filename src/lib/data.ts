@@ -373,11 +373,10 @@ export function useAlgorithmVersions(id: string) {
 }
 
 /** A version never changes, so it is only read once. */
-export function useAlgorithmCode(id: string | undefined, version?: number) {
+function useCodeQuery() {
   const { request } = useSession();
-  return useQuery({
+  return (id: string | undefined, version?: number) => ({
     queryKey: ["algorithmCode", id, version],
-    enabled: !!id && !!version,
     staleTime: Infinity,
     queryFn: async () =>
       (
@@ -387,6 +386,19 @@ export function useAlgorithmCode(id: string | undefined, version?: number) {
         })
       ).algorithmCode,
   });
+}
+
+export function useAlgorithmCode(id: string | undefined, version?: number) {
+  const queryOf = useCodeQuery();
+  return useQuery({ ...queryOf(id, version), enabled: !!id && !!version });
+}
+
+/** To read one when it is chosen. */
+export function useReadCode() {
+  const queryClient = useQueryClient();
+  const queryOf = useCodeQuery();
+  return async (id: string, version: number) =>
+    (await queryClient.fetchQuery(queryOf(id, version))).code;
 }
 
 export const useSavedAlgorithms = (listed = MINE) =>

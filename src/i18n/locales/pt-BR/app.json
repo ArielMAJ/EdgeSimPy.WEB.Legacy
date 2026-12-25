@@ -19,7 +19,8 @@
     "password": "Senha",
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} em {{scenario}}",
-    "notFound": "Nada encontrado."
+    "notFound": "Nada encontrado.",
+    "back": "Voltar"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -520,7 +521,8 @@
       "simulation": "Simulação",
       "results": "Resultados",
       "account": "Conta"
-    }
+    },
+    "up": "Subir até as opções"
   },
   "account": {
     "loading": "Carregando sua conta",
@@ -651,7 +653,9 @@
     "remove": "Remover {{email}}",
     "save": "Salvar",
     "moderate": "Isto não é seu. Como admin, você pode deixar privado de novo.",
-    "makePrivate": "Deixar privado"
+    "makePrivate": "Deixar privado",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado"
   },
   "algorithms": {
     "hints": {
@@ -673,11 +677,8 @@
     "description": "Descrição",
     "descriptionHint": "Como ele decide, em uma frase",
     "startFrom": "Começar com",
-    "blank": "Exemplo pequeno",
+    "blank": "Simples",
     "file": "Meu arquivo",
-    "fileText": "Um arquivo Python com uma função chamada algorithm.",
-    "chooseFile": "Escolher o arquivo",
-    "create": "Criar e abrir o editor",
     "code": "Código",
     "history": "Histórico",
     "save": "Salvar versão",
@@ -723,7 +724,16 @@
       "async": "Código assíncrono não pode ser usado aqui.",
       "entry": "Precisa de uma função “def algorithm(parameters):”, que roda em cada passo.",
       "tooLong": "O código é longo demais. Pode ter até 100 mil caracteres."
-    }
+    },
+    "myAlgorithm": "Meu algoritmo",
+    "nameFirst": "Dê um nome primeiro.",
+    "replaced": "O código que você tinha mudado foi trocado.",
+    "bringBack": "Trazer de volta",
+    "draftKept": "Rascunho, ainda não salvo",
+    "changeHere": "Mude aqui mesmo",
+    "bigger": "Usar a tela inteira",
+    "smaller": "Sair da tela inteira",
+    "height": "Altura do editor"
   },
   "zoom": {
     "all": "Ver tudo",
@@ -747,5 +757,9 @@
     "asYouChange": "A cidade é sorteada de novo conforme você muda isto.",
     "whenYouPress": "Esta cidade mudou depois do sorteio, então isto só vale quando sortear tudo de novo.",
     "drawThis": "Sortear uma cidade assim"
+  },
+  "notHere": {
+    "title": "Você não pode abrir isto",
+    "text": "Pode ter sido excluído, ou não foi compartilhado com esta conta. Se alguém enviou o link, peça para compartilhar com o e-mail que você usou para entrar."
   }
 }

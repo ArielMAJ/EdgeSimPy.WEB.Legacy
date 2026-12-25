@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { Shareable, Shared, Sharing } from "@/lib/api";
 import { useCurrentUser, useShare, useSharing } from "@/lib/data";
+import { CopyLink } from "./CopyLink";
 import { Button, Choice, Fetched, Field, Notice, Row, Sheet, Text } from "./ui";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** For its owner, and for admins when it is public. */
+/** For its owner, and for admins when it is public. The others can still pass the link. */
 export function ShareButton({
   kind,
   item,
@@ -22,7 +23,9 @@ export function ShareButton({
   const { t } = useTranslation();
   const isAdmin = useCurrentUser().data?.isAdmin;
   const [open, setOpen] = useState(false);
-  if (!item.mine && !(isAdmin && item.visibility === "public")) return null;
+  if (!item.mine && !(isAdmin && item.visibility === "public")) {
+    return <CopyLink iconOnly={iconOnly} kind={kind} id={item.id} />;
+  }
   const close = () => setOpen(false);
   return (
     <>
@@ -125,7 +128,8 @@ function Form({ kind, id, saved, onDone }: FormProps & { saved: Sharing }) {
       )}
       {kind === "run" && <Text tone="muted">{t("share.runText")}</Text>}
       {share.error && <Notice>{share.error.message}</Notice>}
-      <Row style={{ justifyContent: "flex-end" }}>
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <CopyLink kind={kind} id={id} />
         <Button
           kind="main"
           label={t("share.save")}

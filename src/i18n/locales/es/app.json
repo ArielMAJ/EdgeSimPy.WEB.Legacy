@@ -19,7 +19,8 @@
     "password": "Contraseña",
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} en {{scenario}}",
-    "notFound": "No hay resultados."
+    "notFound": "No hay resultados.",
+    "back": "Volver"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -504,7 +505,8 @@
       "simulation": "Simulación",
       "results": "Resultados",
       "account": "Cuenta"
-    }
+    },
+    "up": "Subir a las opciones"
   },
   "account": {
     "loading": "Cargando tu cuenta",
@@ -633,7 +635,9 @@
     "remove": "Quitar {{email}}",
     "save": "Guardar",
     "moderate": "Esto no es tuyo. Como admin, puedes volver a hacerlo privado.",
-    "makePrivate": "Hacerlo privado"
+    "makePrivate": "Hacerlo privado",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado"
   },
   "algorithms": {
     "hints": {
@@ -655,11 +659,8 @@
     "description": "Descripción",
     "descriptionHint": "Cómo decide, en una frase",
     "startFrom": "Empezar con",
-    "blank": "Ejemplo pequeño",
+    "blank": "Simple",
     "file": "Mi archivo",
-    "fileText": "Un archivo Python con una función llamada algorithm.",
-    "chooseFile": "Elegir el archivo",
-    "create": "Crear y abrir el editor",
     "code": "Código",
     "history": "Historial",
     "save": "Guardar versión",
@@ -705,7 +706,16 @@
       "async": "El código asíncrono no se puede usar aquí.",
       "entry": "Necesita una función “def algorithm(parameters):”, que se ejecuta en cada paso.",
       "tooLong": "El código es demasiado largo. Puede tener hasta 100 mil caracteres."
-    }
+    },
+    "myAlgorithm": "Mi algoritmo",
+    "nameFirst": "Primero ponle un nombre.",
+    "replaced": "Se reemplazó el código que habías cambiado.",
+    "bringBack": "Recuperarlo",
+    "draftKept": "Borrador, aún sin guardar",
+    "changeHere": "Cámbialo aquí mismo",
+    "bigger": "Usar toda la pantalla",
+    "smaller": "Salir de toda la pantalla",
+    "height": "Altura del editor"
   },
   "zoom": {
     "all": "Ver todo",
@@ -729,5 +739,9 @@
     "asYouChange": "La ciudad se sortea de nuevo mientras cambias esto.",
     "whenYouPress": "Esta ciudad cambió después del sorteo, así que esto solo cuenta cuando sorteas todo de nuevo.",
     "drawThis": "Sortear una ciudad así"
+  },
+  "notHere": {
+    "title": "No puedes abrir esto",
+    "text": "Puede que se haya eliminado, o que no se haya compartido con esta cuenta. Si alguien te envió el enlace, pídele que lo comparta con el correo con el que entraste."
   }
 }

@@ -12,6 +12,7 @@ import {
   Animated,
   FlatList,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleProp,
@@ -25,6 +26,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ApiError } from "@/lib/api";
 import { Term, TermName, explain } from "@/lib/glossary";
 import {
   RADIUS,
@@ -34,7 +36,7 @@ import {
   useIsWide,
   useTheme,
 } from "@/lib/theme";
-
+import { useWayBack } from "@/lib/way-back";
 import { Reveal, Swap, Thumb, softColor, useSlide, useSmooth } from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
@@ -322,6 +324,7 @@ export function Field({
 }) {
   const theme = useTheme();
   const height = useControlHeight();
+  const fontSize = useIsWide() ? 14 : 16;
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>
@@ -345,6 +348,8 @@ export function Field({
         style={[
           TEXT_STYLES.body,
           {
+            // With less, phones bring the page closer when it is pressed
+            fontSize,
             color: theme.ink,
             backgroundColor: theme.sunken,
             borderWidth: 1,
@@ -396,6 +401,7 @@ export function NumberField({
   const { t } = useTranslation();
   const theme = useTheme();
   const height = useControlHeight();
+  const wide = useIsWide();
   const [draft, setDraft] = useState<string | null>(null);
   const change = (next: number) =>
     onChange(Math.min(max, Math.max(min, Math.round(next / step) * step)));
@@ -459,6 +465,7 @@ export function NumberField({
           style={[
             TEXT_STYLES.strong,
             {
+              fontSize: wide ? 14 : 16,
               width,
               height: height - 2,
               padding: 0,
@@ -1053,6 +1060,10 @@ export function Fetched<T>({
 }) {
   const { t } = useTranslation();
   if (query.data !== undefined) return <>{children(query.data)}</>;
+  // The same for what doesn't exist and for what is of someone else
+  if (query.error instanceof ApiError && query.error.code === "NOT_FOUND") {
+    return <NotHere />;
+  }
   if (query.error) {
     return (
       <Panel>
@@ -1070,6 +1081,21 @@ export function Fetched<T>({
   return <Loading label={loading} />;
 }
 
+function NotHere() {
+  const { t } = useTranslation();
+  return (
+    <Panel style={{ alignItems: "center", gap: 10, paddingVertical: 36 }}>
+      <Icon name="lock" size={26} />
+      <Text kind="heading" style={{ textAlign: "center" }}>
+        {t("notHere.title")}
+      </Text>
+      <Text tone="muted" style={{ textAlign: "center", maxWidth: 460 }}>
+        {t("notHere.text")}
+      </Text>
+    </Panel>
+  );
+}
+
 export function Screen({
   title,
   tip,
@@ -1078,6 +1104,7 @@ export function Screen({
   children,
   footer,
   full,
+  upTo,
 }: {
   title: string;
   tip?: TermName | Term;
@@ -1088,23 +1115,45 @@ export function Screen({
   footer?: ReactNode;
   /** For maps and charts, which use all the room there is */
   full?: boolean;
+  /** Offers to go up to here, once it is out of sight on a phone */
+  upTo?: { y: number; label: string };
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const back = useWayBack();
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [isPast, setIsPast] = useState(false);
   const around = useIsWide() ? (full ? 16 : 28) : 14;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
+        ref={page}
         keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={50}
+        onScroll={
+          upTo &&
+          (({ nativeEvent }) => setIsPast(nativeEvent.contentOffset.y > upTo.y))
+        }
+        // Without its own layer, so that something inside can cover the whole screen
+        style={Platform.OS === "web" && { transform: "none" }}
         contentContainerStyle={{
           padding: around,
           paddingTop: around + insets.top,
-          paddingBottom: 28,
+          paddingBottom: upTo ? 74 : 28,
           alignItems: "center",
         }}
       >
         <View style={{ width: "100%", maxWidth: full ? 1600 : 1160, gap: 14 }}>
           <Row gap={8}>
+            {back && (
+              <Button
+                iconOnly
+                icon="arrow-left"
+                label={t("common.back")}
+                onPress={back}
+              />
+            )}
             <View style={{ flex: 1 }}>
               <Label kind="title" accessibilityRole="header" tip={tip}>
                 {title}
@@ -1120,7 +1169,71 @@ export function Screen({
           {children}
         </View>
       </ScrollView>
+      {upTo && (
+        <UpButton
+          open={isPast}
+          label={upTo.label}
+          onPress={() =>
+            page.current?.scrollTo({ y: upTo.y - 44, animated: true })
+          }
+        />
+      )}
       {footer}
     </View>
+  );
+}
+
+/** Round and small, over the end of the page. */
+function UpButton({
+  open,
+  label,
+  onPress,
+}: {
+  open: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const shown = useSmooth(open ? 1 : 0);
+  return (
+    <Animated.View
+      pointerEvents={open ? "box-none" : "none"}
+      aria-hidden={!open}
+      style={{
+        position: "absolute",
+        bottom: 14,
+        left: 0,
+        right: 0,
+        alignItems: "center",
+        opacity: shown,
+        transform: [
+          {
+            translateY: shown.interpolate({
+              inputRange: [0, 1],
+              outputRange: [16, 0],
+            }),
+          },
+        ],
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        disabled={!open}
+        onPress={onPress}
+        style={({ pressed }) => ({
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: theme.accent,
+          opacity: pressed ? 0.8 : 1,
+          boxShadow: "0 3px 12px rgba(13, 25, 36, 0.28)",
+        })}
+      >
+        <Icon name="arrow-up" size={20} color={theme.onAccent} />
+      </Pressable>
+    </Animated.View>
   );
 }

@@ -21,6 +21,7 @@ import { preloadPages } from "@/lib/preload";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
+import { useVisits } from "@/lib/way-back";
 
 const SECTIONS: {
   href: Href;
@@ -75,6 +76,11 @@ export default function AppLayout() {
   useEffect(() => (token ? preloadPages() : undefined), [token]);
   if (token === undefined) return null;
   if (token === null) return <LogInFirst />;
+  return <Pages wide={wide} />;
+}
+
+function Pages({ wide }: { wide: boolean }) {
+  useVisits();
   return (
     <View style={{ flex: 1, flexDirection: wide ? "row" : "column-reverse" }}>
       <Navigation wide={wide} />
