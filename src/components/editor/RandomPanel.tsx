@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -40,18 +39,11 @@ export function RandomPanel({
   onShuffle: (part: Part) => void;
 }) {
   const { t } = useTranslation();
-  const [asked, setAsked] = useState(false);
   const set =
     <K extends keyof ScenarioSettings>(key: K) =>
-    (value: ScenarioSettings[K]) => {
-      setAsked(true);
+    (value: ScenarioSettings[K]) =>
       onSettings({ ...settings, [key]: value });
-    };
   const places = settings.columns * settings.rows;
-  const draw = () => {
-    setAsked(false);
-    onDraw();
-  };
 
   return (
     <>
@@ -63,7 +55,7 @@ export function RandomPanel({
             kind="main"
             icon="shuffle"
             label={t("random.all")}
-            onPress={draw}
+            onPress={onDraw}
           />
         </Row>
         <Reveal open={!isDrawn} gap={GAP}>
@@ -85,15 +77,15 @@ export function RandomPanel({
       <Panel>
         <Label kind="heading">{t("random.answers")}</Label>
         <Text tone="muted">
-          {isDrawn ? t("random.asYouChange") : t("random.whenYouPress")}
+          {isDrawn ? t("random.asYouChange") : t("random.keepsYours")}
         </Text>
-        <Reveal open={asked && !isDrawn} gap={GAP}>
+        <Reveal open={!isDrawn} gap={GAP}>
           <Row wrap>
             <Button
               kind="main"
               icon="shuffle"
               label={t("random.drawThis")}
-              onPress={draw}
+              onPress={onDraw}
             />
           </Row>
         </Reveal>
