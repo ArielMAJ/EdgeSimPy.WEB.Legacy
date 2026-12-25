@@ -20,7 +20,9 @@ const GRAPHQL_URL = `${BFF_URL}/graphql${
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly code: string
+    readonly code: string,
+    /** `REPLACED` when the login ended because of another one */
+    readonly reason?: string
   ) {
     super(message);
   }
@@ -46,7 +48,13 @@ export async function graphql<T>(
   }
   const result = await response.json().catch(() => null);
   const error = result?.errors?.[0];
-  if (error) throw new ApiError(translateServer(error.message), error.code);
+  if (error) {
+    throw new ApiError(
+      translateServer(error.message),
+      error.code,
+      error.reason
+    );
+  }
   if (!result?.data) {
     throw new ApiError(i18n.t("errors:badAnswer"), "BAD_ANSWER");
   }
@@ -320,6 +328,7 @@ export interface Person {
 export const mutations = {
   login: `mutation ($input: LoginRequestInput!) {
     loginRequest(input: $input) { accessToken expiresAt } }`,
+  logOut: "mutation { logOut }",
   register: `mutation ($input: RegisterRequestInput!) {
     registerRequest(input: $input) { email } }`,
   sendEmailConfirmation: "mutation { sendEmailConfirmation }",

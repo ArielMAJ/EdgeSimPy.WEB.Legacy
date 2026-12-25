@@ -15,7 +15,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
-import { useDraft } from "@/lib/algorithms/drafts";
+import { useDraft } from "@/lib/drafts";
 import type { Algorithm } from "@/lib/api";
 import {
   useAlgorithm,
@@ -121,7 +121,7 @@ function Code({
   // The one it opened with. The ones saved from here don't start the editor again
   const [first] = useState(version);
   const saved = useAlgorithmCode(algorithm.id, first);
-  const draft = useDraft(algorithm.id);
+  const draft = useDraft<string>(`algorithm.${algorithm.id}`, String(first));
   const readOnly = !algorithm.mine || version !== algorithm.latestVersion;
   if (draft === undefined) return null;
   return (
@@ -131,7 +131,7 @@ function Code({
           algorithm={algorithm}
           version={first}
           code={code}
-          draft={!readOnly && draft?.version === first ? draft.code : undefined}
+          draft={(!readOnly && draft) || undefined}
           readOnly={readOnly}
           line={line}
         />
