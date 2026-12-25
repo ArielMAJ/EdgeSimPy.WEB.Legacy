@@ -176,8 +176,11 @@ const endFades = () => {
 /** Lets the page finish what it is doing: until nothing changes for a while */
 export const settle = async () => {
   let before = "";
-  for (let still = 0; still < 3;) {
+  for (let still = 0; still < 4; ) {
     await wait(10);
+    // In a busy computer the time passes without React having had its turns, and it
+    // leaves for later what is less urgent, such as a search
+    for (let turn = 0; turn < 5; turn++) await wait(0);
     endFades();
     const now = document.body.innerHTML + sent.length;
     still = now === before ? still + 1 : 0;
