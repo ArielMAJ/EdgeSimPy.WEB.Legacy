@@ -19,7 +19,7 @@ RUN npm run build:web \
 
 
 # Runs as a user that isn't root
-FROM nginxinc/nginx-unprivileged:1.29-alpine-slim
+FROM nginxinc/nginx-unprivileged:1.31-alpine-slim
 
 # Fixes that came out after this image
 USER root

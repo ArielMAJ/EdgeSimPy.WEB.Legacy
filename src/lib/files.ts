@@ -51,7 +51,7 @@ export async function downloadText(url: string): Promise<string> {
     // Some servers and browsers already decompress it on the way
     const compressed = bytes[0] === 0x1f && bytes[1] === 0x8b;
     return compressed
-      ? ungzip(bytes, { to: "string" })
+      ? ungzip(bytes, { toText: true })
       : new TextDecoder().decode(bytes);
   }
   return response.text();
