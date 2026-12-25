@@ -6,6 +6,7 @@ import Svg, { Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import type { TermName } from "@/lib/glossary";
 import { Label, Panel, Row, Text } from "../ui";
 import { number } from "@/lib/format";
+import { placeOf } from "@/lib/press-place";
 import { font, useTheme } from "@/lib/theme";
 import type { Frame, Trace } from "@/lib/trace";
 
@@ -123,9 +124,10 @@ function Chart({
       <Pressable
         accessibilityLabel={t("viewer.chartLabel", { title, now })}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        onPress={(event) =>
-          onStep(Math.floor((event.nativeEvent.locationX - LEFT) / step))
-        }
+        onPress={(event) => {
+          const place = placeOf(event);
+          if (place) onStep(Math.floor((place.x - LEFT) / step));
+        }}
       >
         {width > 0 && (
           <View pointerEvents="none">

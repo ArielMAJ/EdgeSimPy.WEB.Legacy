@@ -81,6 +81,7 @@
     },
     "full": "Todas las cuentas están ocupadas. Solo puedes crear una si te reservaron un lugar.",
     "forgot": "¿Olvidaste tu contraseña?",
+    "created": "Tu cuenta se creó, pero no se pudo entrar. Intenta entrar de nuevo.",
     "aboutThisApp": "Acerca de esta app",
     "weSendLink": "Te enviamos un enlace para elegir una nueva.",
     "lookAtEmail": "Mira tu correo",
