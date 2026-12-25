@@ -71,6 +71,8 @@ export function useKeepDraft<T>(id: string, base: string, value: T | null) {
     if (!CAN_KEEP || !key || forgotten.current) return;
     const write = () => {
       pending.current = null;
+      // Saved just now, in the moment before this timer is cleared
+      if (forgotten.current) return;
       const text = value === null ? "" : pack(JSON.stringify({ base, value }));
       settings
         .save(key, text)
