@@ -156,6 +156,10 @@
       "title": "Cenários salvos",
       "text": "Quantos cenários sua conta pode guardar. Apague um para abrir espaço para outro."
     },
+    "savedAlgorithms": {
+      "title": "Algoritmos salvos",
+      "text": "Quantos algoritmos sua conta pode guardar, com quantas versões tiverem. Apague um para dar lugar a outro."
+    },
     "savedSimulations": {
       "title": "Simulações salvas",
       "text": "Quantas simulações sua conta pode guardar. Apague uma para abrir espaço para outra."
