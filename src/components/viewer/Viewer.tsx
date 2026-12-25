@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { CityMap, MapServer, MapUser } from "../CityMap";
 import { OutcomeLegend } from "../Legend";
@@ -21,10 +21,19 @@ type Details = "step" | "notes";
 type Tab = "map" | "timeline" | "charts" | "notes";
 /** Height of the title, summary and buttons that stay around it */
 const AROUND = 236;
-const AROUND_PHONE = 470;
+const AROUND_PHONE = 400;
 
 /** Everything about one step, with the whole run around it. */
-export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
+export function Viewer({
+  trace,
+  player,
+  children,
+}: {
+  trace: Trace;
+  player: Player;
+  /** On a phone, what comes right after the chosen view */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const screen = useWindowDimensions();
@@ -175,13 +184,13 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
       {tab === "timeline" &&
         timeline(Math.max(260, screen.height - AROUND_PHONE - 20))}
       {tab === "charts" && charts(400)}
-      {tab === "notes" ? (
+      {tab === "notes" && (
         <Panel>
           <Decisions frame={frame} />
         </Panel>
-      ) : (
-        tab !== "charts" && details
       )}
+      {children}
+      {(tab === "map" || tab === "timeline") && details}
     </View>
   );
 }

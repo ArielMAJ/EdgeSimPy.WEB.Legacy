@@ -16,8 +16,8 @@ export function useHub() {
   return { scope, setScope, text, setText, listed: { scope, search } };
 }
 
-/** Someone who has nothing, and is not looking for something of others. */
-export const isNew = ({ listed }: ReturnType<typeof useHub>) =>
+/** A list of everything the person made, and nothing else. */
+export const isAllMine = ({ listed }: ReturnType<typeof useHub>) =>
   listed.scope === "mine" && !listed.search;
 
 export function HubBar({ hub }: { hub: ReturnType<typeof useHub> }) {

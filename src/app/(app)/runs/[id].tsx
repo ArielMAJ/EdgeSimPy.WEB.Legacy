@@ -39,6 +39,7 @@ export default function RunScreen() {
   const run = useRun(id);
   const trace = useTrace(run.data);
   const nameOf = useAlgorithmNames();
+  const wide = useIsWide();
 
   if (run.data && trace.data) {
     return <FinishedRun key={id} run={run.data} trace={trace.data} />;
@@ -47,7 +48,7 @@ export default function RunScreen() {
     <Screen
       title={run.data?.scenarioName ?? t("credits.run")}
       subtitle={run.data && nameOf(run.data)}
-      actions={run.data && <RunActions run={run.data} />}
+      actions={run.data && <HeaderActions run={run.data} />}
     >
       <Fetched query={run} loading={t("runs.loadingOne")}>
         {(data) =>
@@ -56,7 +57,10 @@ export default function RunScreen() {
               {() => null}
             </Fetched>
           ) : (
-            <UnfinishedRun run={data} />
+            <>
+              <UnfinishedRun run={data} />
+              {!wide && <RunActions run={data} />}
+            </>
           )
         }
       </Fetched>
@@ -110,11 +114,12 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
   const notable = useMemo(() => findNotableSteps(trace), [trace]);
   const name = useAlgorithmNames()(run);
   const { summary } = trace;
+  const wide = useIsWide();
   return (
     <Screen
       full
       title={t("common.on", { algorithm: name, scenario: run.scenarioName })}
-      actions={<RunActions run={run} />}
+      actions={<HeaderActions run={run} />}
       footer={
         <Transport
           player={player}
@@ -125,9 +130,18 @@ function FinishedRun({ run, trace }: { run: RunInfo; trace: Trace }) {
       }
     >
       <Intro id="viewer">{t("viewer.intro")}</Intro>
-      <MadeWith run={run} />
-      <Summary summary={summary} />
-      <Viewer trace={trace} player={player} />
+      {wide && <MadeWith run={run} />}
+      {wide && <Summary summary={summary} />}
+      <Viewer trace={trace} player={player}>
+        {/* On a phone the map comes first */}
+        {!wide && <Summary summary={summary} />}
+      </Viewer>
+      {!wide && (
+        <View style={{ gap: 8, marginTop: 6 }}>
+          <MadeWith run={run} />
+          <RunActions run={run} />
+        </View>
+      )}
     </Screen>
   );
 }
@@ -212,12 +226,31 @@ function Summary({ summary }: { summary: RunSummary }) {
   );
 }
 
-function RunActions({ run }: { run: RunInfo }): ReactNode {
+/** On a phone only sharing fits by the title. The rest is at the end of the page. */
+function HeaderActions({ run }: { run: RunInfo }) {
+  const wide = useIsWide();
+  const share = <ShareRun run={run} />;
+  return wide ? <RunActions run={run}>{share}</RunActions> : share;
+}
+
+function ShareRun({ run }: { run: RunInfo }) {
+  const { t } = useTranslation();
+  const algorithm = useAlgorithmNames()(run);
+  return (
+    <ShareButton
+      iconOnly
+      kind="run"
+      item={run}
+      name={t("common.on", { algorithm, scenario: run.scenarioName })}
+    />
+  );
+}
+
+function RunActions({ run, children }: { run: RunInfo; children?: ReactNode }) {
   const { t } = useTranslation();
   const wide = useIsWide();
   const { request } = useSession();
   const remove = useDeleteRun();
-  const nameOf = useAlgorithmNames();
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -242,11 +275,10 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
   };
 
   return (
-    <>
+    <Row wrap gap={wide ? 6 : 8}>
       {error && <Notice>{error}</Notice>}
       {run.status === "succeeded" && (
         <Button
-          iconOnly={!wide}
           icon="download"
           label={t("runs.rawData")}
           busy={saving}
@@ -254,7 +286,6 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
         />
       )}
       <Button
-        iconOnly={!wide}
         icon="repeat"
         label={t("runs.simulateAgain")}
         onPress={() =>
@@ -268,18 +299,10 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
           })
         }
       />
-      <ShareButton
-        iconOnly
-        kind="run"
-        item={run}
-        name={t("common.on", {
-          algorithm: nameOf(run),
-          scenario: run.scenarioName,
-        })}
-      />
+      {children}
       {run.mine && (
         <Button
-          iconOnly
+          iconOnly={wide}
           icon="trash-2"
           label={t("runs.delete")}
           onPress={() => setAsking(true)}
@@ -301,6 +324,6 @@ function RunActions({ run }: { run: RunInfo }): ReactNode {
           })
         }
       />
-    </>
+    </Row>
   );
 }
