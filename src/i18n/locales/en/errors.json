@@ -59,6 +59,7 @@
   "sandboxBusy": "The place where own algorithms run is busy, or reached its limit of this month. The examples still work. Try again later.",
   "sandboxOff": "Own algorithms can't run in this system yet.",
   "onlyOwner": "Only its owner can change it.",
+  "copyToChange": "This algorithm comes with the app. Make a copy to change its code.",
   "needsApproval": "An admin has to approve it before everyone can see it.",
   "noDoi": "There is no DOI in this link. Write the details by hand.",
   "paperNotFound": "We didn't find this paper. Check the link, or write the details by hand.",
