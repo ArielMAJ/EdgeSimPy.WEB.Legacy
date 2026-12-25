@@ -5,9 +5,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useGoToArta } from "@/components/auth/ArtaButton";
 import { ArtaMark } from "@/components/auth/ArtaMark";
 import { Button, Fetched, Icon, Panel, Row, Text } from "@/components/ui";
-import { mutations, queries } from "@/lib/api";
+import { graphql, mutations, queries } from "@/lib/api";
 import type { ArtaLogin } from "@/lib/arta";
-import { type LoginOptions, useCurrentUser, useLoginOptions } from "@/lib/data";
+import {
+  type LoginOptions,
+  useCurrentUser,
+  useLoginOptions,
+  useSomeHave,
+} from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
@@ -90,6 +95,13 @@ function Accounts({
   // Another type of login is one more here
   const outside = [useArta(arta, logins)];
   const withPassword = options.password && logins.hasPassword;
+  const sendsEmails = useSomeHave("emails");
+  const email = user.data?.email;
+  // By email, so that whoever finds this page open doesn't choose one
+  const addPassword = useMutation({
+    mutationFn: () => graphql(mutations.requestPasswordReset, { email }),
+    onError: (problem) => toast.show(problem.message),
+  });
   return (
     <Panel>
       <View style={{ gap: 2 }}>
@@ -118,10 +130,27 @@ function Accounts({
             isOn={withPassword}
             state={
               withPassword
-                ? (user.data?.email ?? t("connected.on"))
+                ? (email ?? t("connected.on"))
                 : t("connected.noPassword")
             }
-          />
+            why={
+              addPassword.isSuccess
+                ? t("connected.passwordSent", { email })
+                : undefined
+            }
+          >
+            {!withPassword && sendsEmails && email && (
+              <Button
+                label={t(
+                  addPassword.isSuccess
+                    ? "notice.sendAgain"
+                    : "connected.addPassword"
+                )}
+                busy={addPassword.isPending}
+                onPress={() => addPassword.mutate()}
+              />
+            )}
+          </Line>
         )}
         {outside.map((one) => (
           <Line
@@ -132,7 +161,7 @@ function Accounts({
             state={t(one.isConnected ? "connected.on" : "connected.off")}
             why={
               one.isConnected && !withPassword
-                ? t("connected.onlyOne")
+                ? t(sendsEmails ? "connected.onlyOne" : "connected.onlyOneNow")
                 : undefined
             }
           >
@@ -170,7 +199,7 @@ function Line({
   mark: ReactNode;
   isOn: boolean;
   state: string;
-  /** Why its button doesn't work */
+  /** What there is to know about its button */
   why?: string;
   children?: ReactNode;
 }) {

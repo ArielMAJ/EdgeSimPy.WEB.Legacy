@@ -294,4 +294,26 @@ describe("the ARTA account in the page of the account", () => {
     expect(page()).toContain("No password yet");
     expect(page()).toContain("This is your only way to log in");
   });
+
+  it("gets a password by email when it doesn't have one", async () => {
+    answer({
+      connectedLogins: { arta: true, hasPassword: false },
+      requestPasswordReset: true,
+    });
+    await openApp("/account");
+    await press("Add password");
+    expect(asked("requestPasswordReset")).toEqual([{ email: ana.email }]);
+    expect(page()).toContain(`We sent a link to ${ana.email}.`);
+    expect(names("button")).toContain("Send again");
+  });
+
+  it("doesn't offer a password that it can't send", async () => {
+    answer({
+      activeFeatures: [],
+      connectedLogins: { arta: true, hasPassword: false },
+    });
+    await openApp("/account");
+    expect(names("button")).not.toContain("Add password");
+    expect(page()).toContain("so it can't be disconnected");
+  });
 });

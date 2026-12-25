@@ -117,7 +117,10 @@
     "disconnect": "Desconectar",
     "connectThis": "Conectar {{name}}",
     "disconnectThis": "Desconectar {{name}}",
-    "onlyOne": "Esta es tu única forma de entrar. Para desconectarla, primero elige una contraseña en “¿Olvidaste tu contraseña?”, en la página de entrada."
+    "addPassword": "Crear contraseña",
+    "passwordSent": "Enviamos un enlace a {{email}}. Ábrelo para elegir una contraseña. Después, entra de nuevo con ella o con una cuenta conectada.",
+    "onlyOne": "Esta es tu única forma de entrar. Crea una contraseña para poder desconectarla.",
+    "onlyOneNow": "Esta es tu única forma de entrar, así que no se puede desconectar."
   },
   "arta": {
     "or": "o",

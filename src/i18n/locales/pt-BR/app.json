@@ -123,7 +123,10 @@
     "disconnect": "Desconectar",
     "connectThis": "Conectar {{name}}",
     "disconnectThis": "Desconectar {{name}}",
-    "onlyOne": "Esta é sua única forma de entrar. Para desconectá-la, primeiro escolha uma senha em “Esqueceu a senha?”, na página de entrada."
+    "addPassword": "Criar senha",
+    "passwordSent": "Enviamos um link para {{email}}. Abra-o para escolher uma senha. Depois, entre de novo com ela ou com uma conta conectada.",
+    "onlyOne": "Esta é sua única forma de entrar. Crie uma senha para poder desconectá-la.",
+    "onlyOneNow": "Esta é sua única forma de entrar, então não pode ser desconectada."
   },
   "arta": {
     "or": "ou",

@@ -117,7 +117,10 @@
     "disconnect": "Disconnect",
     "connectThis": "Connect {{name}}",
     "disconnectThis": "Disconnect {{name}}",
-    "onlyOne": "This is your only way to log in. To disconnect it, first choose a password in “Forgot your password?”, in the login page."
+    "addPassword": "Add password",
+    "passwordSent": "We sent a link to {{email}}. Open it to choose a password. After that, log in again with it or with a connected account.",
+    "onlyOne": "This is your only way to log in. Add a password to be able to disconnect it.",
+    "onlyOneNow": "This is your only way to log in, so it can't be disconnected."
   },
   "arta": {
     "or": "or",
