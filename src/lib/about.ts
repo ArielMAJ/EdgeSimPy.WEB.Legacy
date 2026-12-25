@@ -6,12 +6,16 @@ export const APP_NAME = "EdgeSimPy.Web";
 
 export const AUTHOR = {
   name: "Ariel Menezes",
+  photo: "https://avatars.githubusercontent.com/u/69123486?s=160",
   portfolio: "https://ariel.artadevs.tech",
   code: "https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys",
 };
 
 /** Also helped to develop this app */
-export const HELPER = "Tauane Sales";
+export const HELPER = {
+  name: "Tauane Sales",
+  photo: "https://avatars.githubusercontent.com/u/62819445?s=160",
+};
 
 /** The paper of the algorithm that is ours */
 export const IGNIS = {

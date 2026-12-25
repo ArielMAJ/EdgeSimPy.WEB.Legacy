@@ -12,8 +12,8 @@ export function AboutTheApp() {
       <Text style={{ fontSize: 15, lineHeight: 23 }}>
         {t("about.app", { app: APP_NAME })}
       </Text>
-      <Person name={AUTHOR.name} did={t("about.made")} />
-      <Person name={HELPER} did={t("about.helped")} />
+      <Person {...AUTHOR} did={t("about.made")} />
+      <Person {...HELPER} did={t("about.helped")} />
       <Row wrap>
         <Open icon="code" label={t("about.code")} url={AUTHOR.code} />
         <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
@@ -22,10 +22,18 @@ export function AboutTheApp() {
   );
 }
 
-function Person({ name, did }: { name: string; did: string }) {
+function Person({
+  name,
+  photo,
+  did,
+}: {
+  name: string;
+  photo: string;
+  did: string;
+}) {
   return (
     <Row gap={12}>
-      <Avatar name={name} size={40} />
+      <Avatar name={name} photo={photo} size={52} />
       <View style={{ flex: 1 }}>
         <Text kind="strong">{name}</Text>
         <Text tone="muted">{did}</Text>

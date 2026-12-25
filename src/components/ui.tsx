@@ -827,8 +827,19 @@ export function OptionCard({
 }
 
 /** The first letters of a name, in a circle. */
-export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
+export function Avatar({
+  name,
+  size = 34,
+  photo,
+}: {
+  name: string;
+  size?: number;
+  /** Over the letters, which stay when it can't be loaded */
+  photo?: string;
+}) {
   const theme = useTheme();
+  const [isLoaded, setIsLoaded] = useState(false);
+  const seen = useSmooth(isLoaded ? 1 : 0);
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = [words[0], words.length > 1 ? words[words.length - 1] : ""]
     .map((word) => word?.[0] ?? "")
@@ -855,6 +866,19 @@ export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
         </Text>
       ) : (
         <Icon name="user" size={size * 0.5} />
+      )}
+      {photo && (
+        <Animated.Image
+          source={{ uri: photo }}
+          onLoad={() => setIsLoaded(true)}
+          style={{
+            position: "absolute",
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            opacity: seen,
+          }}
+        />
       )}
     </View>
   );
