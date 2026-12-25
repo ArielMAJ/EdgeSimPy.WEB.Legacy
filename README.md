@@ -11,6 +11,8 @@ The app of EdgeSimPy.Web, an independent interface for the [EdgeSimPy](https://g
 
 It only talks to [EdgeSimPy.WEB.BFF](https://github.com/ArielMAJ/EdgeSimPy.WEB.BFF). Scenario files and results go straight to and from the storage, through links that expire.
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 ## Run it
 
 To run the whole system with one command, use [EdgeSimPy.WEB.Sys](https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys). For the app alone, with a BFF already running:
