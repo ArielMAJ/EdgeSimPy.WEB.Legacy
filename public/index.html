@@ -43,7 +43,19 @@
       (function () {
         var chosen = null;
         try {
-          chosen = localStorage.getItem("edgesimpy.theme");
+          // Another website can choose them for this visit, with
+          // `?theme=dark&language=pt-BR`
+          var address = new URL(location.href);
+          ["theme", "language"].forEach(function (name) {
+            var asked = address.searchParams.get(name);
+            if (!asked) return;
+            sessionStorage.setItem("edgesimpy." + name, asked);
+            address.searchParams.delete(name);
+            history.replaceState(history.state, "", address);
+          });
+          chosen =
+            sessionStorage.getItem("edgesimpy.theme") ||
+            localStorage.getItem("edgesimpy.theme");
         } catch (problem) {}
         var dark =
           chosen === "dark" ||
