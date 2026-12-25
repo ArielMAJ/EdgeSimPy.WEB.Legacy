@@ -109,15 +109,15 @@
   },
   "about": {
     "title": "About {{app}}",
-    "app": "{{app}} is a place to design cities, simulate them and watch where their services run, without writing code. It was made by {{author}}.",
+    "role": "Software engineer, professor and PhD student",
+    "author": "I build backend and AI systems that solve everyday problems. I am a software engineer at Certisign, a professor at SENAI CIMATEC and a PhD student in Computer Science at UFBA.",
+    "app": "I made {{app}} so that anyone can design a city, simulate it and see where its services run, without writing code.",
     "portfolio": "Portfolio",
     "code": "Code of this app",
-    "simulator": "EdgeSimPy, the simulator",
-    "simulatorText": "The simulations run on EdgeSimPy, an open source simulator created by {{authors}}. {{app}} is an independent project, which they didn't make and don't endorse.",
-    "authors": "Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros",
-    "cite": "If you use these results in your research, cite their paper.",
-    "paper": "Read the paper",
-    "simulatorCode": "EdgeSimPy on GitHub"
+    "ignis": "This one is ours. I wrote its paper with {{coauthor}} and the other authors below.",
+    "thea": "By other researchers. It is here to compare with.",
+    "simulator": "{{app}} is an independent project. The simulations run on EdgeSimPy, by Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros.",
+    "simulatorPaper": "If you use the results, cite their paper."
   },
   "start": {
     "title": "Start here",
@@ -742,6 +742,46 @@
   },
   "notHere": {
     "title": "You can't open this",
-    "text": "It may have been deleted, or it isn't shared with this account. If someone sent you the link, ask them to share it with the email you logged in with."
+    "text": "It may have been deleted, or it isn't shared with this account. If someone sent you the link, ask them to share it with the email you logged in with.",
+    "confirm": "If it was shared with you, confirm your email first. We sent you a link."
+  },
+  "paper": {
+    "name": "Paper",
+    "open": "Open the paper",
+    "more": "Read all",
+    "less": "Show less"
+  },
+  "publish": {
+    "text": "An admin reads it before everyone can see it. Until then, only the people you chose can.",
+    "changeText": "Everyone sees it already. An admin reads the changes to its paper before they appear.",
+    "paper": "Its paper",
+    "paperText": "Optional. Paste the link or the DOI and we fill in the rest, or write it yourself.",
+    "link": "Link or DOI",
+    "fillIn": "Fill in",
+    "title": "Title",
+    "authors": "Authors",
+    "abstract": "Abstract",
+    "ask": "Ask to publish",
+    "askChange": "Ask to change",
+    "publish": "Publish",
+    "waiting": "You asked on {{date}}. An admin still has to answer.",
+    "giveUp": "Cancel the request",
+    "change": "Change it",
+    "refused": "An admin didn't approve it. You can change it and ask again.",
+    "refusedBecause": "An admin didn't approve it: {{reason}}"
+  },
+  "requests": {
+    "title": "Waiting for your answer",
+    "short": "Requests",
+    "text": "People want to show these algorithms to everyone.",
+    "none": "Nothing is waiting.",
+    "by": "{{name}}, {{date}}",
+    "noPaper": "It has no paper.",
+    "read": "Read the code",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "refuseThis": "Refuse {{name}}?",
+    "reason": "Why",
+    "reasonHint": "Optional. Its owner sees this."
   }
 }

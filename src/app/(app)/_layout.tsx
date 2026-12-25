@@ -16,7 +16,7 @@ import { NIGHT } from "@/components/auth/LiveCity";
 import { ConfirmEmailNotice } from "@/components/ConfirmEmailNotice";
 import { CreditsLeft } from "@/components/Credits";
 import { Avatar, Button, Icon, IconName, Text } from "@/components/ui";
-import { useCurrentUser } from "@/lib/data";
+import { useCurrentUser, usePublicationRequests } from "@/lib/data";
 import { preloadPages } from "@/lib/preload";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
@@ -122,6 +122,7 @@ function Navigation({ wide }: { wide: boolean }) {
   const path = usePathname();
   const { logout } = useSession();
   const user = useCurrentUser().data;
+  const waiting = usePublicationRequests(!!user?.isAdmin).data?.length;
   const sections = SECTIONS.filter(
     ({ onlyAdmins }) => !onlyAdmins || user?.isAdmin
   );
@@ -161,6 +162,7 @@ function Navigation({ wide }: { wide: boolean }) {
                   size={18}
                   color={current ? theme.ink : theme.muted}
                 />
+                {label === "admin" && !!waiting && <Waiting />}
               </View>
               <Text
                 kind="small"
@@ -258,6 +260,7 @@ function Navigation({ wide }: { wide: boolean }) {
                       >
                         {t(`nav.${label}`)}
                       </Text>
+                      {label === "admin" && !!waiting && <Waiting />}
                     </>
                   )}
                 </Pressable>
@@ -286,6 +289,24 @@ function Navigation({ wide }: { wide: boolean }) {
         </Pressable>
       </View>
     </View>
+  );
+}
+
+/** A point over the icon: something needs an answer. */
+function Waiting() {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        position: "absolute",
+        top: 5,
+        right: 10,
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: theme.danger,
+      }}
+    />
   );
 }
 

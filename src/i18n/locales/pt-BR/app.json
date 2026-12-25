@@ -115,15 +115,15 @@
   },
   "about": {
     "title": "Sobre o {{app}}",
-    "app": "O {{app}} é um lugar para criar cidades, simulá-las e ver onde os serviços delas rodam, sem escrever código. Foi feito por {{author}}.",
+    "role": "Engenheiro de software, professor e doutorando",
+    "author": "Construo sistemas de backend e de IA que resolvem problemas do dia a dia. Sou engenheiro de software na Certisign, professor no SENAI CIMATEC e doutorando em Ciência da Computação na UFBA.",
+    "app": "Fiz o {{app}} para que qualquer pessoa possa criar uma cidade, simulá-la e ver onde os serviços dela rodam, sem escrever código.",
     "portfolio": "Portfólio",
     "code": "Código deste app",
-    "simulator": "EdgeSimPy, o simulador",
-    "simulatorText": "As simulações rodam no EdgeSimPy, um simulador de código aberto criado por {{authors}}. O {{app}} é um projeto independente, que não foi feito nem é endossado por eles.",
-    "authors": "Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros",
-    "cite": "Se usar estes resultados na sua pesquisa, cite o artigo deles.",
-    "paper": "Ler o artigo",
-    "simulatorCode": "EdgeSimPy no GitHub"
+    "ignis": "Este é nosso. Escrevi o artigo com {{coauthor}} e os outros autores abaixo.",
+    "thea": "De outros pesquisadores. Está aqui para comparar.",
+    "simulator": "O {{app}} é um projeto independente. As simulações rodam no EdgeSimPy, de Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros.",
+    "simulatorPaper": "Se usar os resultados, cite o artigo deles."
   },
   "start": {
     "title": "Comece aqui",
@@ -760,6 +760,46 @@
   },
   "notHere": {
     "title": "Você não pode abrir isto",
-    "text": "Pode ter sido excluído, ou não foi compartilhado com esta conta. Se alguém enviou o link, peça para compartilhar com o e-mail que você usou para entrar."
+    "text": "Pode ter sido excluído, ou não foi compartilhado com esta conta. Se alguém enviou o link, peça para compartilhar com o e-mail que você usou para entrar.",
+    "confirm": "Se foi compartilhado com você, confirme antes o seu e-mail. Enviamos um link para você."
+  },
+  "paper": {
+    "name": "Artigo",
+    "open": "Abrir o artigo",
+    "more": "Ler tudo",
+    "less": "Mostrar menos"
+  },
+  "publish": {
+    "text": "Um admin lê antes de todos poderem ver. Até lá, só quem você escolheu pode.",
+    "changeText": "Todos já podem ver. Um admin lê as mudanças no artigo antes de elas aparecerem.",
+    "paper": "O artigo dele",
+    "paperText": "Opcional. Cole o link ou o DOI e preenchemos o resto, ou escreva você.",
+    "link": "Link ou DOI",
+    "fillIn": "Preencher",
+    "title": "Título",
+    "authors": "Autores",
+    "abstract": "Resumo",
+    "ask": "Pedir para publicar",
+    "askChange": "Pedir a mudança",
+    "publish": "Publicar",
+    "waiting": "Você pediu em {{date}}. Um admin ainda precisa responder.",
+    "giveUp": "Cancelar o pedido",
+    "change": "Mudar",
+    "refused": "Um admin não aprovou. Você pode mudar e pedir de novo.",
+    "refusedBecause": "Um admin não aprovou: {{reason}}"
+  },
+  "requests": {
+    "title": "Esperando sua resposta",
+    "short": "Pedidos",
+    "text": "Pessoas querem mostrar estes algoritmos a todos.",
+    "none": "Nada está esperando.",
+    "by": "{{name}}, {{date}}",
+    "noPaper": "Não tem artigo.",
+    "read": "Ler o código",
+    "approve": "Aprovar",
+    "refuse": "Recusar",
+    "refuseThis": "Recusar {{name}}?",
+    "reason": "Por quê",
+    "reasonHint": "Opcional. O dono vê isto."
   }
 }

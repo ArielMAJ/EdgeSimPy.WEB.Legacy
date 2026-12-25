@@ -20,7 +20,10 @@ import {
   Grant,
   Limits,
   LimitsInUse,
+  Paper,
   Person,
+  Publication,
+  PublicationRequest,
   RunInfo,
   RunStatus,
   ScenarioInfo,
@@ -504,6 +507,101 @@ export function useShare(kind: Shareable, id: string) {
         lists.map((name) => queryClient.invalidateQueries({ queryKey: [name] }))
       );
     },
+  });
+}
+
+/** Title, authors and abstract of a paper, from its link. */
+export function useReadPaper() {
+  const { request } = useSession();
+  return useMutation({
+    mutationFn: async (link: string) =>
+      (await request<{ paper: Paper }>(queries.paper, { link })).paper,
+  });
+}
+
+/** The last time that its owner asked to show it to everyone. */
+export function usePublication(id: string) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["publication", id],
+    queryFn: async () =>
+      (
+        await request<{ publication: Publication | null }>(
+          queries.publication,
+          { id }
+        )
+      ).publication,
+  });
+}
+
+function useRefresh(...names: string[]) {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all(
+      names.map((name) => queryClient.invalidateQueries({ queryKey: [name] }))
+    );
+}
+
+export function useAskToPublish(id: string) {
+  const { request } = useSession();
+  const refresh = useRefresh(
+    "publication",
+    "publicationRequests",
+    "savedAlgorithms",
+    "algorithm",
+    "sharing"
+  );
+  return useMutation({
+    mutationFn: async ({ url, title, authors, abstract }: Paper) =>
+      (
+        await request<{ askToPublish: Publication }>(mutations.askToPublish, {
+          id,
+          paper: { url, title, authors, abstract },
+        })
+      ).askToPublish,
+    onSuccess: refresh,
+  });
+}
+
+export function useGiveUpPublishing(id: string) {
+  const { request } = useSession();
+  const refresh = useRefresh("publication", "publicationRequests");
+  return useMutation({
+    mutationFn: () => request(mutations.giveUpPublishing, { id }),
+    onSuccess: refresh,
+  });
+}
+
+/** For admins. It isn't asked again and again, which would keep the login going. */
+export function usePublicationRequests(enabled: boolean) {
+  const { request } = useSession();
+  return useQuery({
+    queryKey: ["publicationRequests"],
+    enabled,
+    queryFn: async () =>
+      (
+        await request<{ publicationRequests: PublicationRequest[] }>(
+          queries.publicationRequests
+        )
+      ).publicationRequests,
+  });
+}
+
+export function useDecidePublication() {
+  const { request } = useSession();
+  const refresh = useRefresh(
+    "publicationRequests",
+    "savedAlgorithms",
+    "algorithm"
+  );
+  return useMutation({
+    mutationFn: (decision: {
+      requestId: string;
+      approved: boolean;
+      reason: string;
+    }) => request(mutations.decidePublication, decision),
+    // Also when it fails, as another admin may have answered it
+    onSettled: refresh,
   });
 }
 

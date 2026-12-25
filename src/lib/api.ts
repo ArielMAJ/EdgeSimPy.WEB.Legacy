@@ -131,6 +131,32 @@ export interface RunInfo extends Shared {
   summary: RunSummary | null;
 }
 
+/** About an algorithm. What isn't known is empty */
+export interface Paper {
+  url: string;
+  title: string;
+  authors: string;
+  abstract: string;
+}
+
+/** Asking an admin to show an algorithm to everyone */
+export interface Publication {
+  id: string;
+  status: "pending" | "approved" | "refused";
+  paper: Paper | null;
+  /** Why it was refused */
+  reason: string;
+  askedAt: string;
+}
+
+export interface PublicationRequest extends Publication {
+  algorithmId: string;
+  algorithmName: string;
+  algorithmDescription: string;
+  ownerName: string;
+  ownerEmail: string | null;
+}
+
 export interface Algorithm extends Shared {
   id: string;
   name: string;
@@ -139,6 +165,7 @@ export interface Algorithm extends Shared {
   isExample: boolean;
   latestVersion: number;
   basedOn: string | null;
+  paper: Paper | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
@@ -168,7 +195,9 @@ const SHARED = "mine ownerName ownerEmail visibility";
 const SCENARIO = `id name description ready counts { type count } updatedAt ${SHARED}`;
 const SUMMARY =
   "steps servers services users placedServices requests answeredRequests lateRequests waitingRequests onTimeRate averageDelay moves averagePower seconds";
-const ALGORITHM = `id name description isExample latestVersion basedOn createdAt updatedAt ${SHARED}`;
+const PAPER = "url title authors abstract";
+const PUBLICATION = `id status reason askedAt paper { ${PAPER} }`;
+const ALGORITHM = `id name description isExample latestVersion basedOn paper { ${PAPER} } createdAt updatedAt ${SHARED}`;
 const VERSION = "number note createdAt";
 const RUN = `id scenarioId scenarioName algorithm algorithmId algorithmName algorithmVersion ${SHARED} maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
@@ -220,6 +249,9 @@ export const queries = {
   algorithmCode: `query ($id: ID!, $version: Int!) { algorithmCode(id: $id, version: $version) { ${VERSION} code } }`,
   checkAlgorithm:
     "query ($code: String!) { checkAlgorithm(code: $code) { code message line column endLine endColumn name } }",
+  paper: `query ($link: String!) { paper(link: $link) { ${PAPER} } }`,
+  publication: `query ($id: ID!) { publication(id: $id) { ${PUBLICATION} } }`,
+  publicationRequests: `{ publicationRequests { ${PUBLICATION} algorithmId algorithmName algorithmDescription ownerName ownerEmail } }`,
   sharing:
     "query ($kind: Shareable!, $id: ID!) { sharing(kind: $kind, id: $id) { visibility emails } }",
 };
@@ -353,6 +385,11 @@ export const mutations = {
   updateAlgorithm: `mutation ($id: ID!, $input: AlgorithmInput!) {
     updateAlgorithm(id: $id, input: $input) { ${ALGORITHM} } }`,
   deleteAlgorithm: "mutation ($id: ID!) { deleteAlgorithm(id: $id) }",
+  askToPublish: `mutation ($id: ID!, $paper: PaperInput!) {
+    askToPublish(id: $id, paper: $paper) { ${PUBLICATION} } }`,
+  giveUpPublishing: "mutation ($id: ID!) { giveUpPublishing(id: $id) }",
+  decidePublication: `mutation ($requestId: ID!, $approved: Boolean!, $reason: String!) {
+    decidePublication(requestId: $requestId, approved: $approved, reason: $reason) { id } }`,
   share: `mutation ($kind: Shareable!, $id: ID!, $input: SharingInput!) {
     share(kind: $kind, id: $id, input: $input) { visibility emails } }`,
   createRun: "mutation ($input: RunInput!) { createRun(input: $input) { id } }",

@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
+import { useCurrentUser } from "@/lib/data";
 import { Term, TermName, explain } from "@/lib/glossary";
 import {
   RADIUS,
@@ -1083,6 +1084,8 @@ export function Fetched<T>({
 
 function NotHere() {
   const { t } = useTranslation();
+  // Until then, nothing that was shared with their email opens
+  const isUnproven = useCurrentUser().data?.isEmailConfirmed === false;
   return (
     <Panel style={{ alignItems: "center", gap: 10, paddingVertical: 36 }}>
       <Icon name="lock" size={26} />
@@ -1090,7 +1093,7 @@ function NotHere() {
         {t("notHere.title")}
       </Text>
       <Text tone="muted" style={{ textAlign: "center", maxWidth: 460 }}>
-        {t("notHere.text")}
+        {t(isUnproven ? "notHere.confirm" : "notHere.text")}
       </Text>
     </Panel>
   );

@@ -22,6 +22,7 @@ import {
   Toggle,
 } from "@/components/ui";
 import { FeaturesPanel } from "@/components/FeaturesPanel";
+import { RequestsPanel } from "@/components/RequestsPanel";
 import type { Grant, Limits, LimitsInUse, OwnLimits, Person } from "@/lib/api";
 import {
   useAdmin,
@@ -31,6 +32,7 @@ import {
   useDeleteGrant,
   useGiveCredits,
   usePeople,
+  usePublicationRequests,
   useSaveGrant,
 } from "@/lib/data";
 import { counted, dateAndTime, fullDate } from "@/lib/format";
@@ -68,14 +70,17 @@ export default function Admin() {
   );
 }
 
-type Section = "people" | "limits" | "features";
+type Section = "requests" | "people" | "limits" | "features";
 
 function Everything() {
   const { t } = useTranslation();
   const admin = useAdmin();
   const wide = useIsWide();
   // On a computer everything fits
-  const [section, setSection] = useState<Section>("people");
+  const [chosen, setSection] = useState<Section>();
+  const waiting = usePublicationRequests(true).data?.length ?? 0;
+  // The emails about them open this page
+  const section = chosen ?? (waiting ? "requests" : "people");
   return (
     <Fetched query={admin} loading={t("admin.loading")}>
       {({ limits, grants }) => {
@@ -92,7 +97,10 @@ function Everything() {
         if (wide) {
           return (
             <Row gap={14} style={{ alignItems: "flex-start" }}>
-              <View style={{ flex: 3, gap: 14 }}>{people}</View>
+              <View style={{ flex: 3, gap: 14 }}>
+                {!!waiting && <RequestsPanel />}
+                {people}
+              </View>
               <View style={{ flex: 2, gap: 14 }}>
                 {form}
                 <FeaturesPanel />
@@ -104,6 +112,7 @@ function Everything() {
           <>
             <Choice<Section>
               options={[
+                { value: "requests", label: t("requests.short") },
                 { value: "people", label: t("admin.people") },
                 { value: "limits", label: t("admin.limits") },
                 { value: "features", label: t("features.title") },
@@ -111,6 +120,7 @@ function Everything() {
               value={section}
               onChange={setSection}
             />
+            {section === "requests" && <RequestsPanel />}
             {section === "people" && people}
             {section === "limits" && form}
             {section === "features" && <FeaturesPanel />}

@@ -13,7 +13,7 @@ import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Reveal } from "@/components/motion";
 import { Button, Notice, Sheet } from "@/components/ui";
-import { AboutThisApp, AboutTheSimulator } from "@/components/About";
+import { AboutTheAuthor, AboutThePapers } from "@/components/About";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import i18n from "@/i18n";
 import { APP_NAME } from "@/lib/about";
@@ -151,8 +151,8 @@ export default function Login() {
         title={t("about.title", { app: APP_NAME })}
         onClose={() => setAbout(false)}
       >
-        <AboutThisApp />
-        <AboutTheSimulator />
+        <AboutTheAuthor />
+        <AboutThePapers />
       </Sheet>
     </AuthScreen>
   );

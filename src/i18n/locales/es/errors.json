@@ -58,5 +58,12 @@
   "resultsTooBig": "Los resultados son demasiado grandes. Prueba con menos pasos o un escenario más pequeño.",
   "sandboxBusy": "El lugar donde se ejecutan los algoritmos propios está ocupado, o llegó a su límite de este mes. Los ejemplos aún funcionan. Inténtalo más tarde.",
   "sandboxOff": "Los algoritmos propios aún no se ejecutan en este sistema.",
-  "onlyOwner": "Solo quien lo creó puede cambiarlo."
+  "onlyOwner": "Solo quien lo creó puede cambiarlo.",
+  "needsApproval": "Un admin tiene que aprobarlo antes de que todos puedan verlo.",
+  "noDoi": "No hay un DOI en este enlace. Escribe los datos a mano.",
+  "paperNotFound": "No encontramos este artículo. Revisa el enlace, o escribe los datos a mano.",
+  "papersDown": "No podemos leer artículos ahora. Inténtalo pronto, o escribe los datos.",
+  "linkStart": "El enlace tiene que empezar con https://",
+  "titleFirst": "Escribe el título del artículo.",
+  "paperTooLong": "Este texto es demasiado largo. Usa hasta {{count}} caracteres."
 }
