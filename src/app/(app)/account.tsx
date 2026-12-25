@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { AskForMore } from "@/components/AskForMore";
 import { PreferencesPanel } from "@/components/Preferences";
 import { CreditHistory } from "@/components/Credits";
+import { Pointed } from "@/components/motion";
 import {
   Avatar,
   Button,
@@ -18,11 +19,13 @@ import type { Usage } from "@/lib/api";
 import { useCreditHistory, useCurrentUser, useUsage } from "@/lib/data";
 import type { TermName } from "@/lib/glossary";
 import { useSession } from "@/lib/session";
-import { useIsWide, useTheme } from "@/lib/theme";
+import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
 
 export default function Account() {
   const { t } = useTranslation();
   const wide = useIsWide();
+  const theme = useTheme();
+  const { see } = useLocalSearchParams<{ see?: string }>();
   const { logout } = useSession();
   const usage = useUsage();
   const user = useCurrentUser();
@@ -93,17 +96,24 @@ export default function Account() {
         </View>
         {usage.data && usage.data.credits !== null && (
           <View style={column}>
-            <Panel>
-              <Row style={{ justifyContent: "space-between" }}>
-                <Label kind="heading" tip="credits">
-                  {t("credits.title")}
-                </Label>
-                <Text kind="title">{usage.data.credits}</Text>
-              </Row>
-              <Fetched query={history} loading={t("account.loadingCredits")}>
-                {(changes) => <CreditHistory changes={changes} />}
-              </Fetched>
-            </Panel>
+            <Pointed
+              on={see === "credits"}
+              color={theme.accent}
+              radius={RADIUS.panel}
+              onSeen={() => router.setParams({ see: undefined })}
+            >
+              <Panel>
+                <Row style={{ justifyContent: "space-between" }}>
+                  <Label kind="heading" tip="credits">
+                    {t("credits.title")}
+                  </Label>
+                  <Text kind="title">{usage.data.credits}</Text>
+                </Row>
+                <Fetched query={history} loading={t("account.loadingCredits")}>
+                  {(changes) => <CreditHistory changes={changes} />}
+                </Fetched>
+              </Panel>
+            </Pointed>
             <AskForMore what="limits" />
           </View>
         )}

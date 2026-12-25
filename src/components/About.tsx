@@ -1,53 +1,50 @@
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
-import { APP_NAME, AUTHOR, PAPERS, SIMULATOR } from "@/lib/about";
-import { explain } from "@/lib/glossary";
+import { APP_NAME, AUTHOR, COAUTHOR, IGNIS, SIMULATOR } from "@/lib/about";
 import { PaperDetails } from "./Paper";
 import { Avatar, Button, IconName, Row, Text } from "./ui";
 
-/** Who made this app. */
-export function AboutTheAuthor() {
+/** What it is for, and who made it. */
+export function AboutTheApp() {
   const { t } = useTranslation();
   return (
-    <View style={{ gap: 14 }}>
-      <Row gap={14}>
-        <Avatar name={AUTHOR.name} size={56} />
-        <View style={{ flex: 1 }}>
-          <Text kind="title">{AUTHOR.name}</Text>
-          <Text tone="muted">{t("about.role")}</Text>
-        </View>
-      </Row>
-      <Text style={{ fontSize: 15, lineHeight: 23 }}>{t("about.author")}</Text>
+    <View style={{ gap: 16 }}>
       <Text style={{ fontSize: 15, lineHeight: 23 }}>
         {t("about.app", { app: APP_NAME })}
       </Text>
+      <Person {...AUTHOR} />
+      <Person {...COAUTHOR} />
       <Row wrap>
-        <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
-        <Open icon="linkedin" label="LinkedIn" url={AUTHOR.linkedin} />
-        <Open icon="github" label="GitHub" url={AUTHOR.github} />
         <Open icon="code" label={t("about.code")} url={AUTHOR.code} />
+        <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
       </Row>
     </View>
   );
 }
 
-/** Where the algorithms that come with the app are from. */
-export function AboutThePapers() {
+function Person({ name, photo }: { name: string; photo: string }) {
+  const { t } = useTranslation();
+  return (
+    <Row gap={12}>
+      <Avatar name={name} photo={photo} size={52} />
+      <View style={{ flex: 1 }}>
+        <Text kind="strong">{name}</Text>
+        <Text tone="muted">{t("about.coauthor")}</Text>
+      </View>
+    </Row>
+  );
+}
+
+/** The algorithm that is ours. The others have their papers in their own pages. */
+export function AboutIgnis() {
   const { t } = useTranslation();
   return (
     <View style={{ gap: 18 }}>
       <View style={{ gap: 8 }}>
         <Text kind="heading">Ignis</Text>
-        <Text>{t("about.ignis", { coauthor: PAPERS.ignis.coauthor })}</Text>
-        <PaperDetails paper={PAPERS.ignis} />
+        <Text>{t("about.ignis")}</Text>
+        <PaperDetails paper={IGNIS} />
       </View>
-      <Text>{t("about.others")}</Text>
-      {(["thea", "argos", "faticanti"] as const).map((id) => (
-        <View key={id} style={{ gap: 8 }}>
-          <Text kind="heading">{explain(id).title}</Text>
-          <PaperDetails paper={PAPERS[id]} />
-        </View>
-      ))}
       <Text kind="small" tone="muted">
         {t("about.simulator", { app: APP_NAME })}{" "}
         <Text

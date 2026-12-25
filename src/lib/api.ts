@@ -39,6 +39,9 @@ export async function graphql<T>(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        // The one that is on, chosen or found out, for the emails. Browsers let it through
+        // without asking the server first
+        "Accept-Language": i18n.language,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query, variables }),

@@ -4,9 +4,10 @@ import { Pressable, View } from "react-native";
 import type { CreditChange } from "@/lib/api";
 import { useUsage } from "@/lib/data";
 import { counted, fullDate } from "@/lib/format";
-import { useTheme } from "@/lib/theme";
+import { RADIUS, useTheme } from "@/lib/theme";
 import { NIGHT } from "./auth/LiveCity";
-import { Icon, Row, Text, Tip } from "./ui";
+import { softPress } from "./motion";
+import { Icon, Row, Text } from "./ui";
 
 export const credits = (amount: number) => counted(amount, "credit");
 
@@ -17,39 +18,60 @@ export function CreditsLeft({ night }: { night?: boolean }) {
   const left = useUsage().data?.credits;
   // Admins don't use them
   if (left === undefined || left === null) return null;
-  const color = night ? NIGHT.text : theme.ink;
   const ended = night ? NIGHT.late : theme.late;
   return (
-    <Row gap={5}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t("credits.left", { count: left })}
-        hitSlop={8}
-        onPress={() => router.navigate("/account")}
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={t("credits.left", { count: left })}
+      hitSlop={6}
+      onPress={() =>
+        router.navigate({ pathname: "/account", params: { see: "credits" } })
+      }
+      style={(state) => {
+        // Only the web has it
+        const { hovered } = state as { hovered?: boolean };
+        const active = hovered || state.pressed;
+        return [
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: night ? 12 : 6,
+            paddingHorizontal: night ? 12 : 10,
+            minHeight: night ? 40 : 34,
+            borderRadius: RADIUS.control,
+            borderWidth: 1,
+            borderColor:
+              left === 0 ? ended : night ? "transparent" : theme.line,
+            backgroundColor: night
+              ? active
+                ? NIGHT.raised
+                : NIGHT.cell
+              : active
+                ? theme.sunken
+                : theme.surface,
+            transform: [{ scale: state.pressed ? 0.97 : 1 }],
+          },
+          softPress,
+        ];
+      }}
+    >
+      <Icon
+        name="zap"
+        size={night ? 18 : 14}
+        color={left === 0 ? ended : night ? NIGHT.onTime : theme.onTime}
+      />
+      <Text
+        kind="strong"
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 6,
-          paddingHorizontal: 10,
-          minHeight: 32,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: left === 0 ? ended : night ? NIGHT.cell : theme.line,
-          backgroundColor: night ? "transparent" : theme.surface,
+          flex: night ? 1 : undefined,
+          color: night ? NIGHT.text : theme.ink,
         }}
       >
-        <Icon
-          name="zap"
-          size={14}
-          color={left === 0 ? ended : night ? NIGHT.onTime : theme.onTime}
-        />
-        <Text kind="strong" style={{ color }}>
-          {credits(left)}
-        </Text>
-      </Pressable>
+        {credits(left)}
+      </Text>
       {/* On a phone there is only room for the credits */}
-      {night && <Tip about="credits" color={NIGHT.quiet} />}
-    </Row>
+      {night && <Icon name="chevron-right" size={16} color={NIGHT.quiet} />}
+    </Pressable>
   );
 }
 

@@ -1,4 +1,11 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   AccessibilityInfo,
   Animated,
@@ -13,6 +20,8 @@ import {
 
 export const MOVE_MS = 320;
 const FADE_MS = 110;
+/** For the answer to a press, inside of what was pressed */
+const ANSWER_MS = 200;
 /** Starts and ends slowly, so nothing jumps */
 const EASING = Easing.bezier(0.4, 0, 0.2, 1);
 
@@ -33,13 +42,13 @@ export const go = (value: Animated.Value, toValue: number, duration: number) =>
   });
 
 /** A number that goes smoothly to each new value. */
-export function useSmooth(target: number): Animated.Value {
+export function useSmooth(target: number, duration = MOVE_MS): Animated.Value {
   const [value] = useState(() => new Animated.Value(target));
   useEffect(() => {
-    const animation = go(value, target, MOVE_MS);
+    const animation = go(value, target, duration);
     animation.start();
     return () => animation.stop();
-  }, [value, target]);
+  }, [value, target, duration]);
   return value;
 }
 
@@ -115,6 +124,64 @@ export function Reveal({
   );
 }
 
+/**
+ * Shows people what they asked to see in a page with other things: brings it into sight,
+ * and a line around it comes and goes.
+ */
+export function Pointed({
+  on,
+  color,
+  radius,
+  onSeen,
+  children,
+}: {
+  on: boolean;
+  color: string;
+  radius: number;
+  /** So that it can be asked for again */
+  onSeen: () => void;
+  children: ReactNode;
+}) {
+  const [line] = useState(() => new Animated.Value(0));
+  const place = useRef<ComponentRef<typeof View>>(null);
+  const latest = useRef(onSeen);
+  useEffect(() => {
+    latest.current = onSeen;
+  });
+  useEffect(() => {
+    if (!on) return;
+    if (Platform.OS === "web") {
+      (place.current as unknown as HTMLElement | null)?.scrollIntoView({
+        behavior: still ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+    // Not stopped when `on` changes, which happens right after this
+    Animated.sequence([
+      go(line, 1, ANSWER_MS),
+      Animated.delay(900),
+      go(line, 0, MOVE_MS * 2),
+    ]).start();
+    latest.current();
+  }, [on, line]);
+  return (
+    <View ref={place}>
+      {children}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: radius,
+          borderWidth: 2,
+          borderColor: color,
+          opacity: line,
+        }}
+      />
+    </View>
+  );
+}
+
 /** Changes a text, or what depends on it, by fading instead of replacing at once. */
 export function Swap({
   text,
@@ -127,11 +194,105 @@ export function Swap({
   const [shown, setShown] = useState(text);
   useEffect(() => {
     const animation =
-      shown === text ? go(opacity, 1, FADE_MS * 2) : go(opacity, 0, FADE_MS);
+      shown === text
+        ? go(opacity, 1, FADE_MS * 2)
+        : // Nothing to wait for when there was no text
+          go(opacity, 0, shown ? FADE_MS : 0);
     animation.start(({ finished }) => finished && setShown(text));
     return () => animation.stop();
   }, [opacity, shown, text]);
-  return <Animated.View style={{ opacity }}>{children(shown)}</Animated.View>;
+  return (
+    <Animated.View style={{ opacity, flexShrink: 1 }}>
+      {children(shown)}
+    </Animated.View>
+  );
+}
+
+/**
+ * One of some contents that are known from the start. One fades into the other while the
+ * width follows, all in one movement. They are always there, so that their sizes are
+ * known before moving.
+ */
+export function Morph({
+  names,
+  shown,
+  children,
+}: {
+  names: string[];
+  shown: string;
+  children: (name: string) => ReactNode;
+}) {
+  const [sizes, setSizes] = useState<
+    Record<string, { width: number; height: number }>
+  >({});
+  const size = sizes[shown];
+  const [width] = useState(() => new Animated.Value(0));
+  const target = size?.width;
+  const placed = useRef(false);
+  // Before it is painted, so that it isn't seen growing when the page opens
+  useLayoutEffect(() => {
+    if (target === undefined) return;
+    if (!placed.current) {
+      placed.current = true;
+      return width.setValue(target);
+    }
+    const animation = go(width, target, ANSWER_MS);
+    animation.start();
+    return () => animation.stop();
+  }, [width, target]);
+  return (
+    <Animated.View
+      style={size && { width, height: size.height, overflow: "hidden" }}
+    >
+      {names.map((name) => (
+        <Face
+          key={name}
+          on={name === shown}
+          // Until its size is known, the one that shows gives the size
+          floating={!!size || name !== shown}
+          onSize={(next) => setSizes((all) => ({ ...all, [name]: next }))}
+        >
+          {children(name)}
+        </Face>
+      ))}
+    </Animated.View>
+  );
+}
+
+function Face({
+  on,
+  floating,
+  onSize,
+  children,
+}: {
+  on: boolean;
+  floating: boolean;
+  onSize: (size: { width: number; height: number }) => void;
+  children: ReactNode;
+}) {
+  const progress = useSmooth(on ? 1 : 0, ANSWER_MS);
+  return (
+    <Animated.View
+      aria-hidden={!on}
+      pointerEvents="none"
+      style={[
+        {
+          flexDirection: "row",
+          // One is almost gone when the other starts, so that two texts aren't read at once
+          opacity: progress.interpolate({
+            inputRange: [0, 0.4, 1],
+            outputRange: [0, 0, 1],
+          }),
+        },
+        // Wider than any of them, so that the width that is moving doesn't cut the text
+        floating && { position: "absolute", top: 0, left: 0, width: 600 },
+      ]}
+    >
+      <View onLayout={({ nativeEvent }) => onSize(nativeEvent.layout)}>
+        {children}
+      </View>
+    </Animated.View>
+  );
 }
 
 /** Less than this is a press of someone whose hand moved a little */
@@ -246,6 +407,14 @@ export function useSlide({
 /** For the name of an option, whose colour changes little by little. Only on the web. */
 export const softColor = Platform.select({
   web: { transitionProperty: "color", transitionDuration: "250ms" } as object,
+});
+
+/** For what answers to the mouse and to a press. Only on the web. */
+export const softPress = Platform.select({
+  web: {
+    transitionProperty: "background-color, transform",
+    transitionDuration: "140ms",
+  } as object,
 });
 
 /** Behind the chosen one of some options with the same width. */

@@ -61,7 +61,7 @@ sequenceDiagram
 | What | Where |
 | --- | --- |
 | Login | Browser storage, or the secure storage of the phone |
-| Language, light or dark | Storage of the device |
+| Language, light or dark | Storage of the device. The BFF knows the language in each request, for the emails |
 | Drafts | Storage of the device, for each account, until they are saved or discarded |
 
 ## 5. From a change to production

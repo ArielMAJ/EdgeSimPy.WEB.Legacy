@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { AboutTheAuthor, AboutThePapers } from "@/components/About";
+import { AboutTheApp, AboutIgnis } from "@/components/About";
 import { Panel, Screen } from "@/components/ui";
 import { useIsWide } from "@/lib/theme";
 
@@ -18,10 +18,10 @@ export default function About() {
         }}
       >
         <Panel style={panel}>
-          <AboutTheAuthor />
+          <AboutTheApp />
         </Panel>
         <Panel style={panel}>
-          <AboutThePapers />
+          <AboutIgnis />
         </Panel>
       </View>
     </Screen>
