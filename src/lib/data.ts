@@ -267,7 +267,7 @@ export function useCurrentUser() {
   });
 }
 
-interface LoginOptions {
+export interface LoginOptions {
   password: boolean;
   arta: ArtaLogin | null;
 }

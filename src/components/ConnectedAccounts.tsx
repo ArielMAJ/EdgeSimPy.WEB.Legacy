@@ -1,0 +1,214 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useGoToArta } from "@/components/auth/ArtaButton";
+import { ArtaMark } from "@/components/auth/ArtaMark";
+import { Button, Fetched, Icon, Panel, Row, Text } from "@/components/ui";
+import { mutations, queries } from "@/lib/api";
+import type { ArtaLogin } from "@/lib/arta";
+import { type LoginOptions, useCurrentUser, useLoginOptions } from "@/lib/data";
+import { useSession } from "@/lib/session";
+import { RADIUS, useTheme } from "@/lib/theme";
+import { toast } from "@/lib/toasts";
+
+interface Connected {
+  arta: boolean;
+  hasPassword: boolean;
+}
+
+const MARK = 40;
+
+/** An account of somewhere else that can log in to this one. */
+interface Outside {
+  id: string;
+  name: string;
+  mark: ReactNode;
+  isConnected: boolean;
+  busy: boolean;
+  connect: () => void;
+  disconnect: () => void;
+}
+
+function useArta(arta: ArtaLogin, { arta: isConnected }: Connected): Outside {
+  const { t } = useTranslation();
+  const { account, request } = useSession();
+  const queryClient = useQueryClient();
+  const { go, busy } = useGoToArta(arta, account);
+  const disconnect = useMutation({
+    mutationFn: () => request(mutations.disconnectArta),
+    onSuccess: () => {
+      toast.show(t("arta.disconnected"), "info");
+      return queryClient.invalidateQueries({ queryKey: ["connectedLogins"] });
+    },
+    onError: (problem) => toast.show(problem.message),
+  });
+  return {
+    id: "arta",
+    name: t("arta.account"),
+    mark: <ArtaMark size={MARK} />,
+    isConnected,
+    busy: busy || disconnect.isPending,
+    connect: go,
+    disconnect: () => disconnect.mutate(),
+  };
+}
+
+/** Every way that the person has to log in, when there is more than the password. */
+export function ConnectedAccounts() {
+  const { t } = useTranslation();
+  const { request } = useSession();
+  const options = useLoginOptions();
+  const connected = useQuery({
+    queryKey: ["connectedLogins"],
+    enabled: !!options?.arta,
+    queryFn: async () =>
+      (await request<{ connectedLogins: Connected }>(queries.connectedLogins))
+        .connectedLogins,
+  });
+  if (!options?.arta) return null;
+  const { arta } = options;
+  return (
+    <Fetched query={connected} loading={t("connected.loading")}>
+      {(logins) => <Accounts arta={arta} options={options} logins={logins} />}
+    </Fetched>
+  );
+}
+
+function Accounts({
+  arta,
+  options,
+  logins,
+}: {
+  arta: ArtaLogin;
+  options: LoginOptions;
+  logins: Connected;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const user = useCurrentUser();
+  // Another type of login is one more here
+  const outside = [useArta(arta, logins)];
+  const withPassword = options.password && logins.hasPassword;
+  return (
+    <Panel>
+      <View style={{ gap: 2 }}>
+        <Text kind="heading">{t("connected.title")}</Text>
+        <Text tone="muted">{t("connected.text")}</Text>
+      </View>
+      {/* The last line has room that the panel already gives */}
+      <View style={{ marginBottom: -12 }}>
+        {options.password && (
+          <Line
+            name={t("connected.password")}
+            mark={
+              <View
+                style={{
+                  width: MARK,
+                  height: MARK,
+                  borderRadius: RADIUS.control + 3,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: theme.sunken,
+                }}
+              >
+                <Icon name="lock" color={theme.muted} size={18} />
+              </View>
+            }
+            isOn={withPassword}
+            state={
+              withPassword
+                ? (user.data?.email ?? t("connected.on"))
+                : t("connected.noPassword")
+            }
+          />
+        )}
+        {outside.map((one) => (
+          <Line
+            key={one.id}
+            name={one.name}
+            mark={one.mark}
+            isOn={one.isConnected}
+            state={t(one.isConnected ? "connected.on" : "connected.off")}
+            why={
+              one.isConnected && !withPassword
+                ? t("connected.onlyOne")
+                : undefined
+            }
+          >
+            <Button
+              label={t(
+                one.isConnected ? "connected.disconnect" : "connected.connect"
+              )}
+              spoken={t(
+                one.isConnected
+                  ? "connected.disconnectThis"
+                  : "connected.connectThis",
+                { name: one.name }
+              )}
+              disabled={one.isConnected && !withPassword}
+              busy={one.busy}
+              onPress={one.isConnected ? one.disconnect : one.connect}
+            />
+          </Line>
+        ))}
+      </View>
+    </Panel>
+  );
+}
+
+/** One way to log in, with its state and what can be done about it. */
+function Line({
+  name,
+  mark,
+  isOn,
+  state,
+  why,
+  children,
+}: {
+  name: string;
+  mark: ReactNode;
+  isOn: boolean;
+  state: string;
+  /** Why its button doesn't work */
+  why?: string;
+  children?: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        paddingVertical: 12,
+        gap: 8,
+        borderTopWidth: 1,
+        borderTopColor: theme.edge,
+      }}
+    >
+      <Row gap={12}>
+        {mark}
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text kind="strong">{name}</Text>
+          <Row gap={5}>
+            {isOn && (
+              <Icon name="check-circle" color={theme.onTime} size={13} />
+            )}
+            <Text
+              kind="small"
+              tone="muted"
+              numberOfLines={1}
+              style={{ flexShrink: 1 }}
+            >
+              {state}
+            </Text>
+          </Row>
+        </View>
+        {children}
+      </Row>
+      {why && (
+        <Text kind="small" tone="muted">
+          {why}
+        </Text>
+      )}
+    </View>
+  );
+}

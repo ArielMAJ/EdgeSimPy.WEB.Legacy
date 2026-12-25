@@ -105,6 +105,20 @@
     "pitch": "Diseña una ciudad con servidores y usuarios, elige el algoritmo que decide dónde se ejecutan los servicios y mira cada decisión.",
     "shortPitch": "Diseña una ciudad y mira dónde se ejecutan sus servicios."
   },
+  "connected": {
+    "title": "Cuentas conectadas",
+    "text": "Las formas que tienes de entrar en esta cuenta.",
+    "loading": "Cargando tus cuentas conectadas",
+    "password": "Correo y contraseña",
+    "noPassword": "Aún sin contraseña",
+    "on": "Conectada",
+    "off": "No conectada",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "connectThis": "Conectar {{name}}",
+    "disconnectThis": "Desconectar {{name}}",
+    "onlyOne": "Esta es tu única forma de entrar. Para desconectarla, primero elige una contraseña en “¿Olvidaste tu contraseña?”, en la página de entrada."
+  },
   "arta": {
     "or": "o",
     "continue": "Continuar con ARTA",
@@ -120,13 +134,7 @@
     "connectBoth": "Conectar las cuentas",
     "connected": "Tu cuenta ARTA está conectada.",
     "disconnected": "Tu cuenta ARTA se desconectó.",
-    "loading": "Cargando tu cuenta ARTA",
     "account": "Cuenta ARTA",
-    "notConnected": "Conéctala para entrar aquí sin otra contraseña.",
-    "isConnected": "Está conectada. Puedes entrar con ella o con tu contraseña.",
-    "isTheOnlyOne": "Está conectada, y es tu única forma de entrar. Para desconectarla, primero elige una contraseña en “¿Olvidaste tu contraseña?”, en la página de entrada.",
-    "connect": "Conectar cuenta ARTA",
-    "disconnect": "Desconectar",
     "isItYou": "Confirma que eres tú",
     "isItYouWhy": "Escribe la contraseña de tu cuenta de aquí, {{email}}, para conectarla a tu cuenta ARTA."
   },
