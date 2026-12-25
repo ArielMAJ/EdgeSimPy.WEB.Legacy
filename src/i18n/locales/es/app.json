@@ -19,7 +19,8 @@
     "password": "Contraseña",
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} en {{scenario}}",
-    "notFound": "No hay resultados."
+    "notFound": "No hay resultados.",
+    "back": "Volver"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -108,15 +109,15 @@
   },
   "about": {
     "title": "Acerca de {{app}}",
-    "app": "{{app}} es un lugar para diseñar ciudades, simularlas y ver dónde se ejecutan sus servicios, sin escribir código. Lo hizo {{author}}.",
+    "role": "Ingeniero de software, profesor y doctorando",
+    "author": "Construyo sistemas de backend y de IA que resuelven problemas cotidianos. Soy ingeniero de software en Certisign, profesor en SENAI CIMATEC y doctorando en Ciencias de la Computación en la UFBA.",
+    "app": "Hice {{app}} para que cualquiera pueda diseñar una ciudad, simularla y ver dónde se ejecutan sus servicios, sin escribir código.",
     "portfolio": "Portafolio",
     "code": "Código de esta app",
-    "simulator": "EdgeSimPy, el simulador",
-    "simulatorText": "Las simulaciones se ejecutan en EdgeSimPy, un simulador de código abierto creado por {{authors}}. {{app}} es un proyecto independiente, que ellos no hicieron ni respaldan.",
-    "authors": "Paulo S. Souza, Tiago Ferreto y Rodrigo N. Calheiros",
-    "cite": "Si usas estos resultados en tu investigación, cita su artículo.",
-    "paper": "Leer el artículo",
-    "simulatorCode": "EdgeSimPy en GitHub"
+    "ignis": "Este es nuestro. Escribí el artículo con {{coauthor}} y los otros autores de abajo.",
+    "thea": "De otros investigadores. Está aquí para comparar.",
+    "simulator": "{{app}} es un proyecto independiente. Las simulaciones se ejecutan en EdgeSimPy, de Paulo S. Souza, Tiago Ferreto y Rodrigo N. Calheiros.",
+    "simulatorPaper": "Si usas los resultados, cita su artículo."
   },
   "start": {
     "title": "Empieza aquí",
@@ -504,7 +505,8 @@
       "simulation": "Simulación",
       "results": "Resultados",
       "account": "Cuenta"
-    }
+    },
+    "up": "Subir a las opciones"
   },
   "account": {
     "loading": "Cargando tu cuenta",
@@ -633,7 +635,9 @@
     "remove": "Quitar {{email}}",
     "save": "Guardar",
     "moderate": "Esto no es tuyo. Como admin, puedes volver a hacerlo privado.",
-    "makePrivate": "Hacerlo privado"
+    "makePrivate": "Hacerlo privado",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado"
   },
   "algorithms": {
     "hints": {
@@ -655,11 +659,8 @@
     "description": "Descripción",
     "descriptionHint": "Cómo decide, en una frase",
     "startFrom": "Empezar con",
-    "blank": "Ejemplo pequeño",
+    "blank": "Simple",
     "file": "Mi archivo",
-    "fileText": "Un archivo Python con una función llamada algorithm.",
-    "chooseFile": "Elegir el archivo",
-    "create": "Crear y abrir el editor",
     "code": "Código",
     "history": "Historial",
     "save": "Guardar versión",
@@ -705,7 +706,16 @@
       "async": "El código asíncrono no se puede usar aquí.",
       "entry": "Necesita una función “def algorithm(parameters):”, que se ejecuta en cada paso.",
       "tooLong": "El código es demasiado largo. Puede tener hasta 100 mil caracteres."
-    }
+    },
+    "myAlgorithm": "Mi algoritmo",
+    "nameFirst": "Primero ponle un nombre.",
+    "replaced": "Se reemplazó el código que habías cambiado.",
+    "bringBack": "Recuperarlo",
+    "draftKept": "Borrador, aún sin guardar",
+    "changeHere": "Cámbialo aquí mismo",
+    "bigger": "Usar toda la pantalla",
+    "smaller": "Salir de toda la pantalla",
+    "height": "Altura del editor"
   },
   "zoom": {
     "all": "Ver todo",
@@ -729,5 +739,49 @@
     "asYouChange": "La ciudad se sortea de nuevo mientras cambias esto.",
     "whenYouPress": "Esta ciudad cambió después del sorteo, así que esto solo cuenta cuando sorteas todo de nuevo.",
     "drawThis": "Sortear una ciudad así"
+  },
+  "notHere": {
+    "title": "No puedes abrir esto",
+    "text": "Puede que se haya eliminado, o que no se haya compartido con esta cuenta. Si alguien te envió el enlace, pídele que lo comparta con el correo con el que entraste.",
+    "confirm": "Si lo compartieron contigo, confirma primero tu correo. Te enviamos un enlace."
+  },
+  "paper": {
+    "name": "Artículo",
+    "open": "Abrir el artículo",
+    "more": "Leer todo",
+    "less": "Mostrar menos"
+  },
+  "publish": {
+    "text": "Un admin lo lee antes de que todos puedan verlo. Hasta entonces, solo pueden quienes elegiste.",
+    "changeText": "Todos ya pueden verlo. Un admin lee los cambios del artículo antes de que aparezcan.",
+    "paper": "Su artículo",
+    "paperText": "Opcional. Pega el enlace o el DOI y completamos el resto, o escríbelo tú.",
+    "link": "Enlace o DOI",
+    "fillIn": "Completar",
+    "title": "Título",
+    "authors": "Autores",
+    "abstract": "Resumen",
+    "ask": "Pedir que se publique",
+    "askChange": "Pedir el cambio",
+    "publish": "Publicar",
+    "waiting": "Lo pediste el {{date}}. Un admin todavía tiene que responder.",
+    "giveUp": "Cancelar la petición",
+    "change": "Cambiarlo",
+    "refused": "Un admin no lo aprobó. Puedes cambiarlo y pedirlo de nuevo.",
+    "refusedBecause": "Un admin no lo aprobó: {{reason}}"
+  },
+  "requests": {
+    "title": "Esperando tu respuesta",
+    "short": "Peticiones",
+    "text": "Hay personas que quieren mostrar estos algoritmos a todos.",
+    "none": "No hay nada esperando.",
+    "by": "{{name}}, {{date}}",
+    "noPaper": "No tiene artículo.",
+    "read": "Leer el código",
+    "approve": "Aprobar",
+    "refuse": "Rechazar",
+    "refuseThis": "¿Rechazar {{name}}?",
+    "reason": "Por qué",
+    "reasonHint": "Opcional. Su dueño lo ve."
   }
 }

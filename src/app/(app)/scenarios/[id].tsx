@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { Draft, ScenarioEditor } from "@/components/editor/ScenarioEditor";
+import { ShareButton } from "@/components/Share";
 import { Fetched, Notice, Screen } from "@/components/ui";
 import type { ScenarioInfo } from "@/lib/api";
 import { useSaveScenario, useScenarioFile } from "@/lib/data";
@@ -16,6 +17,16 @@ export default function EditScenario() {
       full
       title={scenario.data?.info.name ?? t("newRun.scenario")}
       tip="scenario"
+      actions={
+        scenario.data && (
+          <ShareButton
+            iconOnly
+            kind="scenario"
+            item={scenario.data.info}
+            name={scenario.data.info.name}
+          />
+        )
+      }
     >
       <Fetched query={scenario} loading={t("scenarios.loadingOne")}>
         {({ info, content }) => (

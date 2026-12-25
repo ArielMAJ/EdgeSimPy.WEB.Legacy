@@ -58,5 +58,12 @@
   "resultsTooBig": "The results are too big. Try fewer steps or a smaller scenario.",
   "sandboxBusy": "The place where own algorithms run is busy, or reached its limit of this month. The examples still work. Try again later.",
   "sandboxOff": "Own algorithms can't run in this system yet.",
-  "onlyOwner": "Only its owner can change it."
+  "onlyOwner": "Only its owner can change it.",
+  "needsApproval": "An admin has to approve it before everyone can see it.",
+  "noDoi": "There is no DOI in this link. Write the details by hand.",
+  "paperNotFound": "We didn't find this paper. Check the link, or write the details by hand.",
+  "papersDown": "We can't read papers now. Try again soon, or write the details.",
+  "linkStart": "The link has to begin with https://",
+  "titleFirst": "Write the title of the paper.",
+  "paperTooLong": "This text is too long. Use up to {{count}} characters."
 }

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import type { Shareable, Shared, Sharing } from "@/lib/api";
+import type { Algorithm, Shareable, Shared, Sharing } from "@/lib/api";
 import { useCurrentUser, useShare, useSharing } from "@/lib/data";
+import { Publish } from "./algorithms/Publish";
+import { CopyLink } from "./CopyLink";
 import { Button, Choice, Fetched, Field, Notice, Row, Sheet, Text } from "./ui";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** For its owner, and for admins when it is public. */
+/** For its owner, and for admins when it is public. The others can still pass the link. */
 export function ShareButton({
   kind,
   item,
@@ -22,7 +24,9 @@ export function ShareButton({
   const { t } = useTranslation();
   const isAdmin = useCurrentUser().data?.isAdmin;
   const [open, setOpen] = useState(false);
-  if (!item.mine && !(isAdmin && item.visibility === "public")) return null;
+  if (!item.mine && !(isAdmin && item.visibility === "public")) {
+    return <CopyLink iconOnly={iconOnly} kind={kind} id={item.id} />;
+  }
   const close = () => setOpen(false);
   return (
     <>
@@ -35,7 +39,12 @@ export function ShareButton({
       <Sheet open={open} title={t("share.title", { name })} onClose={close}>
         {open &&
           (item.mine ? (
-            <Mine kind={kind} id={item.id} onDone={close} />
+            <Mine
+              kind={kind}
+              id={item.id}
+              algorithm={kind === "algorithm" ? (item as Algorithm) : undefined}
+              onDone={close}
+            />
           ) : (
             <Moderate kind={kind} id={item.id} onDone={close} />
           ))}
@@ -47,20 +56,28 @@ export function ShareButton({
 interface FormProps {
   kind: Shareable;
   id: string;
+  /** When it is one. An admin has to approve it to be public */
+  algorithm?: Algorithm;
   onDone: () => void;
 }
 
-function Mine({ kind, id, onDone }: FormProps) {
+function Mine(props: FormProps) {
   const { t } = useTranslation();
-  const sharing = useSharing(kind, id, true);
+  const sharing = useSharing(props.kind, props.id, true);
   return (
     <Fetched query={sharing} loading={t("share.share")}>
-      {(saved) => <Form kind={kind} id={id} saved={saved} onDone={onDone} />}
+      {(saved) => <Form {...props} saved={saved} />}
     </Fetched>
   );
 }
 
-function Form({ kind, id, saved, onDone }: FormProps & { saved: Sharing }) {
+function Form({
+  kind,
+  id,
+  algorithm,
+  saved,
+  onDone,
+}: FormProps & { saved: Sharing }) {
   const { t } = useTranslation();
   const share = useShare(kind, id);
   const [visibility, setVisibility] = useState(saved.visibility);
@@ -70,6 +87,7 @@ function Form({ kind, id, saved, onDone }: FormProps & { saved: Sharing }) {
   const isEmail = EMAIL.test(typed);
   const withTyped =
     isEmail && !emails.includes(typed) ? [...emails, typed] : emails;
+  const needsApproval = !!algorithm && visibility === "public";
   const add = () => {
     if (!isEmail) return;
     setEmails(withTyped);
@@ -125,19 +143,23 @@ function Form({ kind, id, saved, onDone }: FormProps & { saved: Sharing }) {
       )}
       {kind === "run" && <Text tone="muted">{t("share.runText")}</Text>}
       {share.error && <Notice>{share.error.message}</Notice>}
-      <Row style={{ justifyContent: "flex-end" }}>
-        <Button
-          kind="main"
-          label={t("share.save")}
-          busy={share.isPending}
-          onPress={() =>
-            // What was typed and not added is still what they want
-            share.mutate(
-              { visibility, emails: withTyped },
-              { onSuccess: onDone }
-            )
-          }
-        />
+      {needsApproval && <Publish algorithm={algorithm} onDone={onDone} />}
+      <Row wrap style={{ justifyContent: "space-between" }}>
+        <CopyLink kind={kind} id={id} />
+        {!needsApproval && (
+          <Button
+            kind="main"
+            label={t("share.save")}
+            busy={share.isPending}
+            onPress={() =>
+              // What was typed and not added is still what they want
+              share.mutate(
+                { visibility, emails: withTyped },
+                { onSuccess: onDone }
+              )
+            }
+          />
+        )}
       </Row>
     </>
   );

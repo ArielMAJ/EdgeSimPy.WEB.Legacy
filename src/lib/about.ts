@@ -12,10 +12,27 @@ export const AUTHOR = {
   code: "https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys",
 };
 
+/** Of the algorithms that come with the app. Ours comes first */
+export const PAPERS = {
+  ignis: {
+    url: "",
+    abstract: "",
+    title:
+      "IGNIS: A Multi-Agent Orchestration Strategy for Latency-Sensitive Smart City Applications",
+    authors:
+      "Tauane Sales, Ariel Menezes, Larissa Moreira, Rodrigo Moreira, Maycon Peixoto",
+    coauthor: "Tauane Sales",
+  },
+  thea: {
+    url: "https://doi.org/10.1109/PDP59025.2023.00028",
+    abstract: "",
+    title:
+      "Thea - a QoS, Privacy, and Power-aware Algorithm for Placing Applications on Federated Edges",
+    authors: "Paulo Souza, Carlos Kayser, Lucas Roges, Tiago Ferreto",
+  },
+};
+
+/** Of other people. It runs behind this app */
 export const SIMULATOR = {
-  code: "https://github.com/EdgeSimPy/EdgeSimPy",
   paper: "https://doi.org/10.1016/j.future.2023.06.013",
-  paperTitle:
-    "EdgeSimPy: Python-based modeling and simulation of edge computing resource management policies",
-  publishedIn: "Future Generation Computer Systems, volume 148, 2023",
 };
