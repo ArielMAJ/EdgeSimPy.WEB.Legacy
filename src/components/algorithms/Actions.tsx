@@ -21,7 +21,7 @@ export function Actions({ algorithm }: { algorithm: Algorithm }) {
   const remove = useDeleteAlgorithm();
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const { id, name, mine } = algorithm;
+  const { id, name, mine, isExample } = algorithm;
   return (
     <>
       <ShareButton
@@ -38,12 +38,15 @@ export function Actions({ algorithm }: { algorithm: Algorithm }) {
             label={t("algorithms.edit")}
             onPress={() => setEditing(true)}
           />
-          <Button
-            iconOnly
-            icon="trash-2"
-            label={t("algorithms.delete")}
-            onPress={() => setRemoving(true)}
-          />
+          {/* It would come back alone, so it is hidden instead */}
+          {!isExample && (
+            <Button
+              iconOnly
+              icon="trash-2"
+              label={t("algorithms.delete")}
+              onPress={() => setRemoving(true)}
+            />
+          )}
         </>
       )}
       <Sheet

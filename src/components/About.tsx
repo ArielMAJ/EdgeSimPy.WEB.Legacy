@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 import { APP_NAME, AUTHOR, PAPERS, SIMULATOR } from "@/lib/about";
+import { explain } from "@/lib/glossary";
 import { PaperDetails } from "./Paper";
 import { Avatar, Button, IconName, Row, Text } from "./ui";
 
@@ -40,11 +41,13 @@ export function AboutThePapers() {
         <Text>{t("about.ignis", { coauthor: PAPERS.ignis.coauthor })}</Text>
         <PaperDetails paper={PAPERS.ignis} />
       </View>
-      <View style={{ gap: 8 }}>
-        <Text kind="heading">Thea</Text>
-        <Text>{t("about.thea")}</Text>
-        <PaperDetails paper={PAPERS.thea} />
-      </View>
+      <Text>{t("about.others")}</Text>
+      {(["thea", "argos", "faticanti"] as const).map((id) => (
+        <View key={id} style={{ gap: 8 }}>
+          <Text kind="heading">{explain(id).title}</Text>
+          <PaperDetails paper={PAPERS[id]} />
+        </View>
+      ))}
       <Text kind="small" tone="muted">
         {t("about.simulator", { app: APP_NAME })}{" "}
         <Text

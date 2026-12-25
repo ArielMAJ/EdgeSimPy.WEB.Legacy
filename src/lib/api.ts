@@ -220,6 +220,7 @@ const LIST = "$offset: Int!, $scope: Scope!, $search: String!";
 const LISTED = `limit: ${PAGE_SIZE}, offset: $offset, scope: $scope, search: $search`;
 
 export const queries = {
+  closedTips: "{ closedTips }",
   currentUser: "{ currentUser { name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
@@ -363,6 +364,8 @@ export const mutations = {
   login: `mutation ($input: LoginRequestInput!) {
     loginRequest(input: $input) { accessToken expiresAt } }`,
   logOut: "mutation { logOut }",
+  closeTip: "mutation ($tip: String!) { closeTip(tip: $tip) }",
+  showAllTips: "mutation { showAllTips }",
   register: `mutation ($input: RegisterRequestInput!) {
     registerRequest(input: $input) { email } }`,
   sendEmailConfirmation: "mutation { sendEmailConfirmation }",

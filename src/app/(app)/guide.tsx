@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { Swap } from "@/components/motion";
 import { Button, Choice, Panel, Row, Screen, Text } from "@/components/ui";
 import { GUIDE, explain } from "@/lib/glossary";
-import { showAllHints, useHiddenHints } from "@/lib/hints";
+import { useHiddenHints, useShowAllHints } from "@/lib/hints";
 import { useIsWide, useTheme } from "@/lib/theme";
 
 const STEPS = ["create", "simulate", "watch"] as const;
@@ -15,6 +15,7 @@ export default function Guide() {
   const wide = useIsWide();
   const theme = useTheme();
   const hidden = useHiddenHints();
+  const showAll = useShowAllHints();
   const [part, setPart] = useState(GUIDE[0].id);
   const [options, setOptions] = useState(0);
   return (
@@ -66,7 +67,8 @@ export default function Guide() {
             <Button
               icon="eye"
               label={t("guide.showTips")}
-              onPress={showAllHints}
+              busy={showAll.isPending}
+              onPress={() => showAll.mutate()}
             />
           )}
         </Row>

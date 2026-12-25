@@ -18,7 +18,15 @@
     },
     "thea": {
       "title": "Thea",
-      "text": "Um algoritmo central que decide por todos os serviços. Ele pesa o atraso para os usuários, a privacidade e a energia que os servidores usam."
+      "text": "Decide por todos os serviços de uma vez, primeiro as aplicações mais exigentes. Pesa o atraso para os usuários, a privacidade e a energia que os servidores usam, e o que ele coloca fica ali."
+    },
+    "argos": {
+      "title": "Argos",
+      "text": "Cada usuário recebe os servidores mais próximos com espaço, primeiro dos provedores em que mais confia. Quem aceita menos atraso escolhe antes."
+    },
+    "faticanti": {
+      "title": "Faticanti",
+      "text": "Vai por rodadas: o primeiro serviço de cada aplicação, depois o segundo de cada uma, e assim por diante. Cada um vai para o provedor em que o usuário mais confia, e depois para o servidor mais próximo."
     },
     "place": {
       "title": "Lugar",

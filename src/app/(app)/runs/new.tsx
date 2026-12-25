@@ -120,14 +120,11 @@ function Form({
   const left = usage?.credits;
   const atOnce = usage?.runsAtOnce.limit;
   const [initial] = useState<Settings>(() => {
-    const { scenarioId, algorithm: id = algorithms[0].id, version } = params;
-    const isExample = algorithms.some((example) => example.id === id);
+    const { scenarioId, algorithm: id = algorithms[0]?.id, version } = params;
     return {
       scenarioId:
         scenarios.find(({ id }) => id === scenarioId)?.id ?? scenarios[0].id,
-      chosen: [
-        isExample ? { id } : { id, version: Number(version) || undefined },
-      ],
+      chosen: id ? [{ id, version: Number(version) || undefined }] : [],
       maxSteps: 60,
       seed: 428956419,
       stopWhenPlaced: false,

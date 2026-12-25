@@ -76,8 +76,19 @@ export function NothingHere({
 }
 
 /** Who made it, and whether everyone can see it. Nothing for what is only mine. */
-export function Whose({ of }: { of: Shared }) {
+export function Whose({ of }: { of: Shared & { isExample?: boolean } }) {
   const { t } = useTranslation();
+  if (of.isExample) {
+    const isHidden = of.visibility === "private";
+    return (
+      <Row gap={5}>
+        <Icon name={isHidden ? "eye-off" : "package"} size={12} />
+        <Text kind="small" tone="muted" numberOfLines={1}>
+          {t(isHidden ? "hub.standardHidden" : "hub.standard")}
+        </Text>
+      </Row>
+    );
+  }
   if (of.mine && of.visibility === "private") return null;
   return (
     <Row gap={5}>

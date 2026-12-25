@@ -12,7 +12,7 @@ export const AUTHOR = {
   code: "https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys",
 };
 
-/** Of the algorithms that come with the app. Ours comes first */
+/** Of the algorithms that come with the app, the same as in the simulator. Ours is first */
 export const PAPERS = {
   ignis: {
     url: "",
@@ -24,11 +24,27 @@ export const PAPERS = {
     coauthor: "Tauane Sales",
   },
   thea: {
-    url: "https://doi.org/10.1109/PDP59025.2023.00028",
+    url: "https://www.computer.org/csdl/proceedings-article/pdp/2023/376300a136/1NCHIMHvRoA",
     abstract: "",
     title:
       "Thea - a QoS, Privacy, and Power-aware Algorithm for Placing Applications on Federated Edges",
     authors: "Paulo Souza, Carlos Kayser, Lucas Roges, Tiago Ferreto",
+  },
+  argos: {
+    url: "https://doi.org/10.5220/0011084500003200",
+    abstract: "",
+    title:
+      "Latency-aware Privacy-preserving Service Migration in Federated Edges",
+    authors:
+      "Paulo Souza, Ângelo Crestani, Felipe Rubin, Tiago Ferreto, Fábio Rossi",
+  },
+  faticanti: {
+    url: "https://doi.org/10.1109/COINS49042.2020.9191379",
+    abstract: "",
+    title:
+      "Deployment of Application Microservices in Multi-Domain Federated Fog Environments",
+    authors:
+      "Francescomaria Faticanti, Marco Savi, Francesco De Pellegrini, Petar Kochovski, Vlado Stankovski, Domenico Siracusa",
   },
 };
 
