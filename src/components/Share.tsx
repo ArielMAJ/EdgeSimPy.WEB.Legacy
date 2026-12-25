@@ -116,7 +116,13 @@ function Form({
         value={visibility}
         onChange={setVisibility}
       />
-      <Text tone="muted">{t(`share.${visibility}Text`)}</Text>
+      <Text tone="muted">
+        {t(
+          algorithm?.isExample && visibility === "private"
+            ? "share.standardPrivateText"
+            : `share.${visibility}Text`
+        )}
+      </Text>
       {visibility === "private" && (
         <View style={{ gap: 8 }}>
           <Row style={{ alignItems: "flex-end" }}>

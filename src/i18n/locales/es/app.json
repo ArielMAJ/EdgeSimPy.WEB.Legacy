@@ -116,7 +116,7 @@
     "portfolio": "Portafolio",
     "code": "Código de esta app",
     "ignis": "Este es nuestro. Escribí el artículo con {{coauthor}} y los otros autores de abajo.",
-    "thea": "De otros investigadores. Está aquí para comparar.",
+    "others": "Los siguientes son de otros investigadores. Están aquí para comparar.",
     "simulator": "{{app}} es un proyecto independiente. Las simulaciones se ejecutan en EdgeSimPy, de Paulo S. Souza, Tiago Ferreto y Rodrigo N. Calheiros.",
     "simulatorPaper": "Si usas los resultados, cita su artículo."
   },
@@ -621,7 +621,9 @@
     "nothingFound": "No se encontró nada con “{{search}}”.",
     "by": "de {{name}}",
     "public": "Público",
-    "someone": "alguien"
+    "someone": "alguien",
+    "standard": "Viene con la app",
+    "standardHidden": "Oculto: solo lo ven administradores"
   },
   "share": {
     "share": "Compartir",
@@ -639,12 +641,15 @@
     "moderate": "Esto no es tuyo. Como admin, puedes volver a hacerlo privado.",
     "makePrivate": "Hacerlo privado",
     "copyLink": "Copiar enlace",
-    "copied": "Enlace copiado"
+    "copied": "Enlace copiado",
+    "standardPrivateText": "Solo administradores y las personas de abajo. Los demás ya no lo ven, ni por su enlace."
   },
   "algorithms": {
     "hints": {
       "ignis": "Un agente por servicio busca el servidor más cercano con espacio.",
-      "thea": "Heurística central que pondera retraso, privacidad y energía."
+      "thea": "Coloca primero las aplicaciones más exigentes, ponderando retraso, privacidad y energía.",
+      "argos": "Da a cada usuario los servidores más cercanos de los proveedores en los que más confía.",
+      "faticanti": "Coloca el primer servicio de cada aplicación, luego el segundo, por confianza y distancia."
     },
     "new": "Nuevo algoritmo",
     "loading": "Cargando los algoritmos",
@@ -719,7 +724,8 @@
     "smaller": "Salir de toda la pantalla",
     "height": "Altura del editor",
     "formatted": "Formateado",
-    "alreadyTidy": "Ya estaba bien"
+    "alreadyTidy": "Ya estaba bien",
+    "standardAdmin": "Viene con la app. Lo que guardes o cambies aquí, lo ven todos."
   },
   "zoom": {
     "all": "Ver todo",

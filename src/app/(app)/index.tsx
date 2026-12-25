@@ -12,7 +12,6 @@ import {
   Button,
   Checkbox,
   Fetched,
-  Icon,
   Label,
   Panel,
   Row,
@@ -20,6 +19,7 @@ import {
   Text,
 } from "@/components/ui";
 import type { RunInfo } from "@/lib/api";
+import { ShareButton } from "@/components/Share";
 import { useAlgorithmNames } from "@/lib/algorithms/names";
 import { useAlgorithms, useRuns } from "@/lib/data";
 import { number, shortDate } from "@/lib/format";
@@ -158,7 +158,7 @@ function Heads() {
     </View>
   );
   return (
-    <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 30 }}>
+    <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 50 }}>
       {head(t("runs.heads.onTime"), "onTime", SHARE)}
       {head(t("runs.heads.name"), "algorithm")}
       {head(t("runs.heads.requests"), "outcomes")}
@@ -278,7 +278,7 @@ function RunRow({
           </>
         )}
       </Pressable>
-      <Icon name="chevron-right" color={theme.muted} />
+      <ShareButton iconOnly kind="run" item={run} name={name} />
     </Row>
   );
 }

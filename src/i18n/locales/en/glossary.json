@@ -18,7 +18,15 @@
     },
     "thea": {
       "title": "Thea",
-      "text": "One central algorithm that decides for all the services. It weighs the delay for users, privacy and the power the servers use."
+      "text": "Decides for all the services at once, the most demanding applications first. It weighs the delay for users, privacy and the power the servers use, and what it places stays there."
+    },
+    "argos": {
+      "title": "Argos",
+      "text": "Each user gets the closest servers with room, first from the providers they trust the most. Who accepts the least delay chooses first."
+    },
+    "faticanti": {
+      "title": "Faticanti",
+      "text": "Goes by rounds: the first service of every application, then the second of each, and so on. Each one goes to the provider its user trusts the most, and then to the closest server."
     },
     "place": {
       "title": "Place",

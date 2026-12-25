@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Whose } from "@/components/Hub";
 import { Button, OptionCard, Row, Select, Text } from "@/components/ui";
+import { useDescribe } from "@/lib/algorithms/names";
 import type { Algorithm } from "@/lib/api";
 import {
   AVAILABLE,
@@ -29,6 +30,7 @@ export function AlgorithmPicker({
 }) {
   const { t } = useTranslation();
   const wide = useIsWide();
+  const describe = useDescribe();
   const saved = useSavedAlgorithms(AVAILABLE).data ?? [];
   const without = (index: number) => chosen.filter((_, at) => at !== index);
 
@@ -45,14 +47,18 @@ export function AlgorithmPicker({
 
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 10 }}>
+      <View
+        style={{
+          flexDirection: wide ? "row" : "column",
+          flexWrap: wide ? "wrap" : undefined,
+          gap: 10,
+        }}
+      >
         {examples.map((algorithm) => (
           <OptionCard
             key={algorithm.id}
             label={algorithm.name}
-            hint={t(`algorithms.hints.${algorithm.id as "ignis"}`, {
-              defaultValue: algorithm.description,
-            })}
+            hint={describe(algorithm)}
             tip={isTerm(algorithm.id) ? algorithm.id : undefined}
             value={chosen.some(({ id }) => id === algorithm.id)}
             onChange={(on) =>

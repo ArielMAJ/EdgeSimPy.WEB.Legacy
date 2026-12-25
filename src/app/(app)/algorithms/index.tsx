@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { HubBar, NothingHere, Whose, useHub } from "@/components/Hub";
 import { Intro } from "@/components/Intro";
+import { ShareButton } from "@/components/Share";
 import {
   Button,
   Fetched,
@@ -12,6 +13,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
+import { useDescribe } from "@/lib/algorithms/names";
 import type { Algorithm } from "@/lib/api";
 import { useAlgorithms, useSavedAlgorithms } from "@/lib/data";
 import { shortDate } from "@/lib/format";
@@ -64,7 +66,8 @@ export default function Algorithms() {
           )
         }
       </Fetched>
-      {!hub.listed.search && <Examples />}
+      {/* The list of what is public already has them */}
+      {hub.scope === "mine" && !hub.listed.search && <Examples />}
     </Screen>
   );
 }
@@ -77,48 +80,52 @@ function AlgorithmRow({
   first: boolean;
 }) {
   const theme = useTheme();
-  const { name, description, latestVersion, updatedAt } = algorithm;
+  const { name, latestVersion, updatedAt } = algorithm;
+  const description = useDescribe()(algorithm);
   return (
-    <Pressable
-      accessibilityRole="link"
-      onPress={() => open(algorithm)}
+    <Row
+      gap={14}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 14,
         paddingVertical: 12,
         borderTopWidth: first ? 0 : 1,
         borderColor: theme.edge,
       }}
     >
-      <Icon name="code" size={18} color={theme.accent} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text kind="strong" numberOfLines={1}>
-          {name}
-        </Text>
-        {!!description && (
-          <Text kind="small" tone="muted" numberOfLines={1}>
-            {description}
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => open(algorithm)}
+        style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 14 }}
+      >
+        <Icon name="code" size={18} color={theme.accent} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text kind="strong" numberOfLines={1}>
+            {name}
           </Text>
-        )}
-        <Whose of={algorithm} />
-      </View>
-      <View style={{ alignItems: "flex-end" }}>
-        <Text>v{latestVersion}</Text>
-        <Text kind="small" tone="muted">
-          {updatedAt && shortDate(updatedAt)}
-        </Text>
-      </View>
-      <Icon name="chevron-right" color={theme.muted} />
-    </Pressable>
+          {!!description && (
+            <Text kind="small" tone="muted" numberOfLines={1}>
+              {description}
+            </Text>
+          )}
+          <Whose of={algorithm} />
+        </View>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text>v{latestVersion}</Text>
+          <Text kind="small" tone="muted">
+            {updatedAt && shortDate(updatedAt)}
+          </Text>
+        </View>
+      </Pressable>
+      <ShareButton iconOnly kind="algorithm" item={algorithm} name={name} />
+    </Row>
   );
 }
 
 function Examples() {
   const { t } = useTranslation();
   const wide = useIsWide();
+  const describe = useDescribe();
   const examples = useAlgorithms().data;
-  if (!examples) return null;
+  if (!examples?.length) return null;
   return (
     <>
       <View style={{ gap: 2, marginTop: 10 }}>
@@ -127,22 +134,46 @@ function Examples() {
         </Text>
         <Text tone="muted">{t("algorithms.examplesText")}</Text>
       </View>
-      <View style={{ flexDirection: wide ? "row" : "column", gap: 14 }}>
+      <View
+        style={{
+          flexDirection: wide ? "row" : "column",
+          flexWrap: wide ? "wrap" : undefined,
+          gap: 14,
+        }}
+      >
         {examples.map((example) => (
-          <Panel key={example.id} style={{ flex: wide ? 1 : undefined }}>
+          <Panel
+            key={example.id}
+            style={wide ? { flexBasis: "45%", flexGrow: 1 } : undefined}
+          >
             <View style={{ gap: 2, flexGrow: 1 }}>
               <Text kind="heading">{example.name}</Text>
-              <Text tone="muted">
-                {t(`algorithms.hints.${example.id as "ignis"}`, {
-                  defaultValue: example.description,
-                })}
-              </Text>
+              <Text tone="muted">{describe(example)}</Text>
+              {example.paper && (
+                <Row gap={5} style={{ paddingTop: 4 }}>
+                  <Icon name="book-open" size={12} />
+                  <Text
+                    kind="small"
+                    tone="muted"
+                    numberOfLines={1}
+                    style={{ flex: 1 }}
+                  >
+                    {example.paper.title}
+                  </Text>
+                </Row>
+              )}
+              {example.visibility === "private" && <Whose of={example} />}
             </View>
-            <Row>
+            <Row wrap>
               <Button
                 icon="code"
                 label={t("runs.openCode")}
                 onPress={() => open(example)}
+              />
+              <ShareButton
+                kind="algorithm"
+                item={example}
+                name={example.name}
               />
             </Row>
           </Panel>

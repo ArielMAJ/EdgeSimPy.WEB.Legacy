@@ -435,6 +435,7 @@ function useAlgorithmMutation<T>(
       queryClient.setQueryData(["algorithm", algorithm.id], algorithm);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: ["savedAlgorithms"] }),
+        queryClient.invalidateQueries({ queryKey: ["algorithms"] }),
         queryClient.invalidateQueries({
           queryKey: ["algorithmVersions", algorithm.id],
         }),
@@ -499,7 +500,7 @@ export function useShare(kind: Shareable, id: string) {
     onSuccess: (sharing) => {
       queryClient.setQueryData(["sharing", id], sharing);
       const lists = {
-        algorithm: ["savedAlgorithms", "algorithm"],
+        algorithm: ["algorithms", "savedAlgorithms", "algorithm"],
         scenario: ["scenarios", "scenario"],
         run: ["runs", "run"],
       }[kind];
@@ -550,6 +551,7 @@ export function useAskToPublish(
   const refresh = useRefresh(
     "publication",
     "publicationRequests",
+    "algorithms",
     "savedAlgorithms",
     "algorithm",
     "sharing"

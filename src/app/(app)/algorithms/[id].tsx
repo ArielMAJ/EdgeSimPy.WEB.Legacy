@@ -19,6 +19,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
+import { useDescribe } from "@/lib/algorithms/names";
 import { useDraft } from "@/lib/drafts";
 import type { Algorithm, Paper } from "@/lib/api";
 import {
@@ -71,27 +72,20 @@ function PaperBox({ paper }: { paper: Paper }) {
   );
 }
 
-/** The examples are described in the language of the app. */
-function useDescription({ id, isExample, description }: Algorithm) {
-  const { t } = useTranslation();
-  if (!isExample) return description;
-  return t(`algorithms.hints.${id as "ignis"}`, { defaultValue: description });
-}
-
 function Content({ algorithm }: { algorithm: Algorithm }) {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ version?: string; line?: string }>();
   const [tab, setTab] = useState<"code" | "history">("code");
   const asked = Number(params.version) || algorithm.latestVersion;
   const isOld = asked !== algorithm.latestVersion;
-  const description = useDescription(algorithm);
+  const description = useDescribe()(algorithm);
   return (
     <>
       {(!!description || algorithm.basedOn || !algorithm.mine) && (
         <View style={{ gap: 3 }}>
           {!!description && <Text tone="muted">{description}</Text>}
           <Row gap={12} wrap>
-            {!algorithm.isExample && <Whose of={algorithm} />}
+            <Whose of={algorithm} />
             {algorithm.basedOn && (
               <Text kind="small" tone="muted">
                 {t("algorithms.basedOn", { name: algorithm.basedOn })}
@@ -109,19 +103,20 @@ function Content({ algorithm }: { algorithm: Algorithm }) {
         </Row>
       )}
       {algorithm.paper && <PaperBox paper={algorithm.paper} />}
-      {!algorithm.isExample && (
-        <View style={{ maxWidth: 380 }}>
-          <Choice
-            name={algorithm.name}
-            options={[
-              { value: "code", label: t("algorithms.code") },
-              { value: "history", label: t("algorithms.history") },
-            ]}
-            value={tab}
-            onChange={setTab}
-          />
-        </View>
+      {algorithm.isExample && algorithm.mine && (
+        <Notice tone="muted">{t("algorithms.standardAdmin")}</Notice>
       )}
+      <View style={{ maxWidth: 380 }}>
+        <Choice
+          name={algorithm.name}
+          options={[
+            { value: "code", label: t("algorithms.code") },
+            { value: "history", label: t("algorithms.history") },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </View>
       {tab === "history" ? (
         <History
           algorithm={algorithm}
@@ -183,7 +178,7 @@ function CopyToChange({ algorithm }: { algorithm: Algorithm }) {
   const { t } = useTranslation();
   const code = useAlgorithmCode(algorithm.id, algorithm.latestVersion);
   const create = useCreateAlgorithm();
-  const description = useDescription(algorithm);
+  const description = useDescribe()(algorithm);
   return (
     <>
       <Row wrap>

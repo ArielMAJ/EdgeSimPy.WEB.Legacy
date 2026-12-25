@@ -1,34 +1,61 @@
-import { useSyncExternalStore } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { mutations, queries } from "./api";
+import { useSession } from "./session";
 import { settings } from "./settings-storage";
 
-const KEY = "edgesimpy.hidden-hints";
+const KEY = ["closedTips"];
+/** Where they were before being of the account. The first one to log in keeps them */
+const BEFORE = "edgesimpy.hidden-hints";
 
-/** Introductions the person already closed. undefined until they are read. */
-let hidden: Set<string> | undefined;
-const listeners = new Set<() => void>();
+/**
+ * The introductions that this person already closed, in any browser. undefined until
+ * they are known, so that a closed one doesn't show up for a moment.
+ */
+export function useHiddenHints(): Set<string> | undefined {
+  const { request } = useSession();
+  const { data } = useQuery({
+    queryKey: KEY,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { closedTips } = await request<{ closedTips: string[] }>(
+        queries.closedTips
+      );
+      const before = await takeFromBrowser();
+      const missing = before.filter((tip) => !closedTips.includes(tip));
+      await Promise.all(
+        missing.map((tip) => request(mutations.closeTip, { tip }))
+      ).catch(() => null);
+      return [...closedTips, ...missing];
+    },
+  });
+  return data && new Set(data);
+}
 
-const change = (next: Set<string>) => {
-  hidden = next;
-  listeners.forEach((listener) => listener());
-};
+async function takeFromBrowser(): Promise<string[]> {
+  const text = await settings.read(BEFORE).catch(() => null);
+  if (!text) return [];
+  await settings.save(BEFORE, "").catch(() => null);
+  return text.split(",").filter((tip) => /^[a-z][a-z0-9-]{0,59}$/.test(tip));
+}
 
-settings.read(KEY).then(
-  (text) => change(new Set(text ? text.split(",") : [])),
-  () => change(new Set())
-);
+/** It goes away at once, and the answer of the server isn't waited for. */
+export function useHideHint(): (tip: string) => void {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: (tip: string) => request(mutations.closeTip, { tip }),
+  });
+  return (tip) => {
+    queryClient.setQueryData<string[]>(KEY, (closed = []) => [...closed, tip]);
+    mutate(tip);
+  };
+}
 
-const save = (next: Set<string>) => {
-  change(next);
-  settings.save(KEY, [...next].join(",")).catch(() => null);
-};
-
-export const hideHint = (id: string) => save(new Set([...(hidden ?? []), id]));
-export const showAllHints = () => save(new Set());
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-};
-
-export const useHiddenHints = () =>
-  useSyncExternalStore(subscribe, () => hidden);
+export function useShowAllHints() {
+  const { request } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => request(mutations.showAllTips),
+    onSuccess: () => queryClient.setQueryData(KEY, []),
+  });
+}

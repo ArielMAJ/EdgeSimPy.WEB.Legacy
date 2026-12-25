@@ -762,11 +762,14 @@ export function OptionCard({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const wide = useIsWide();
   const theme = useTheme();
   return (
     <View
       style={{
-        flex: 1,
+        // Two in each line when there is room
+        flexBasis: wide ? "45%" : undefined,
+        flexGrow: 1,
         flexDirection: "row",
         gap: 6,
         padding: 14,
