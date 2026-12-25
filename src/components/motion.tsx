@@ -32,6 +32,9 @@ AccessibilityInfo.addEventListener(
   (value) => (still = value)
 );
 
+/** Whether the device asks for things to change without moving */
+export const isStill = () => still;
+
 export const go = (value: Animated.Value, toValue: number, duration: number) =>
   Animated.timing(value, {
     toValue,

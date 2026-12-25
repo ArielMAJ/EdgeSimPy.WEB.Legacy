@@ -4,6 +4,7 @@ import i18n from "../../src/i18n";
 import { languagePreference } from "../../src/i18n/language";
 import { mutations, queries } from "../../src/lib/api";
 import { themePreference } from "../../src/lib/theme";
+import { toast } from "../../src/lib/toasts";
 import { createRoot, loadPages, pages } from "./pages";
 
 /**
@@ -149,6 +150,7 @@ export const openApp = async (
   }: { account?: number | null; width?: number } = {}
 ) => {
   root?.unmount();
+  toast.clear();
   if (account !== null)
     localStorage.setItem("edgesimpy.session", tokenOf(account));
   resizeTo(width);
@@ -176,7 +178,7 @@ const endFades = () => {
 /** Lets the page finish what it is doing: until nothing changes for a while */
 export const settle = async () => {
   let before = "";
-  for (let still = 0; still < 4; ) {
+  for (let still = 0; still < 4;) {
     await wait(10);
     // In a busy computer the time passes without React having had its turns, and it
     // leaves for later what is less urgent, such as a search

@@ -11,7 +11,8 @@ import type {
 import { useCurrentUser, useShare, useSharing } from "@/lib/data";
 import { Publish, Published } from "./algorithms/Publish";
 import { CopyLink } from "./CopyLink";
-import { Button, Choice, Fetched, Field, Notice, Row, Sheet, Text } from "./ui";
+import { Button, Choice, Fetched, Field, Row, Sheet, Text } from "./ui";
+import { Failed } from "@/components/Toasts";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -160,7 +161,7 @@ function Form({
         </View>
       )}
       {kind === "run" && <Text tone="muted">{t("share.runText")}</Text>}
-      {share.error && <Notice>{share.error.message}</Notice>}
+      <Failed error={share.error} />
       {needsApproval ? (
         <Publish algorithm={algorithm} onAsked={setAsked} />
       ) : (
@@ -190,7 +191,7 @@ function Moderate({ kind, id, onDone }: FormProps) {
   return (
     <>
       <Text>{t("share.moderate")}</Text>
-      {share.error && <Notice>{share.error.message}</Notice>}
+      <Failed error={share.error} />
       <Row style={{ justifyContent: "flex-end" }}>
         <Button
           icon="lock"

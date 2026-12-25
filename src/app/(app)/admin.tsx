@@ -37,6 +37,7 @@ import {
 import { counted, dateAndTime, fullDate } from "@/lib/format";
 import type { TermName } from "@/lib/glossary";
 import { useIsWide, useTheme } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 const HIGHEST = 1_000_000;
 
@@ -296,7 +297,7 @@ function PersonSheet({
           onPress={() => change(-amount)}
         />
       </Row>
-      {give.error && <Notice>{give.error.message}</Notice>}
+      <Failed error={give.error} />
       <Fetched query={history} loading={t("admin.loadingHistory")}>
         {(changes) => <CreditHistory changes={changes.slice(0, 5)} />}
       </Fetched>
@@ -369,7 +370,7 @@ function OwnLimitsForm({
           </Row>
         );
       })}
-      {error && <Notice>{error.message}</Notice>}
+      <Failed error={error} />
       <Row wrap>
         <Button
           kind="main"
@@ -436,7 +437,7 @@ function Invites({ grants }: { grants: Grant[] }) {
         />
       </Row>
       {known && <Text tone="muted">{t("admin.alreadyHas")}</Text>}
-      {invite.error && <Notice>{invite.error.message}</Notice>}
+      <Failed error={invite.error} />
       {grants.length > 0 && (
         <View>
           {grants.map((grant) => (
@@ -464,9 +465,10 @@ function Invites({ grants }: { grants: Grant[] }) {
           ))}
         </View>
       )}
+      <Failed error={remove.error} />
       <ConfirmSheet
         title={t("admin.removeThis", { email: removing?.email })}
-        message={remove.error?.message ?? t("admin.removeText")}
+        message={t("admin.removeText")}
         action={t("common.remove")}
         open={!!removing}
         busy={remove.isPending}
@@ -538,7 +540,7 @@ function LimitsForm({ inUse }: { inUse: LimitsInUse }) {
       <Text kind="heading">{t("admin.limitsOfEach")}</Text>
       {field("startingCredits", t("credits.welcome"), "startingCredits")}
       {OF_EACH_ACCOUNT.map(([name, label, tip]) => field(name, t(label), tip))}
-      {change.error && <Notice>{change.error.message}</Notice>}
+      <Failed error={change.error} />
       <Row wrap>
         <Button
           kind="main"

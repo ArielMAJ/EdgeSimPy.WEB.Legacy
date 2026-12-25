@@ -22,6 +22,7 @@ import {
 } from "@/lib/data";
 import { fullDate } from "@/lib/format";
 import { useIsWide } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 const EMPTY: Paper = { url: "", title: "", authors: "", abstract: "" };
 
@@ -68,7 +69,7 @@ function Asked({
           {t("publish.waiting", { date: fullDate(last.askedAt) })}
         </Notice>
         {last.paper && <PaperDetails paper={last.paper} />}
-        {giveUp.error && <Notice>{giveUp.error.message}</Notice>}
+        <Failed error={giveUp.error} />
         <Row wrap style={{ justifyContent: "flex-end" }}>
           <CopyLink kind="algorithm" id={algorithm.id} />
           <Button
@@ -119,7 +120,6 @@ function Form({
     setPaper((current) => ({ ...current, ...changes }));
   const fillIn = () =>
     paper.url.trim() && read.mutate(paper.url, { onSuccess: change });
-  const problem = ask.error ?? read.error;
   return (
     <View style={{ gap: 12 }}>
       {refused && (
@@ -185,7 +185,8 @@ function Form({
         value={paper.abstract}
         onChangeText={(abstract) => change({ abstract })}
       />
-      {problem && <Notice>{problem.message}</Notice>}
+      {read.error && <Notice>{read.error.message}</Notice>}
+      <Failed error={ask.error} />
       <Row wrap style={{ justifyContent: "space-between" }}>
         <CopyLink kind="algorithm" id={algorithm.id} />
         <Button

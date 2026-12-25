@@ -1,4 +1,7 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import i18n from "../src/i18n";
+import { settings } from "../src/lib/settings-storage.web";
 import { themePreference } from "../src/lib/theme";
 import {
   WIDTHS,
@@ -43,11 +46,11 @@ describe("the menu", () => {
         find(tab, "[role=tab]").click();
         await settle();
         expect(address()).toBe(
-          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`
+          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`,
         );
         expect(all("[role=tab][aria-selected=true]")).toHaveLength(1);
       }
-    }
+    },
   );
 
   it("opens about, and comes back", async () => {
@@ -149,13 +152,13 @@ describe("the guide", () => {
     await openApp("/algorithms");
     await press("What is this? Algorithm");
     expect(all("[aria-live=polite]").at(-1)!.textContent).toMatch(
-      /^Algorithm.{20}/
+      /^Algorithm.{20}/,
     );
     await press("Close");
     expect(
       all("[aria-live=polite]")
         .map((it) => it.textContent)
-        .join()
+        .join(),
     ).not.toMatch(/^Algorithm/);
   });
 });
@@ -200,6 +203,28 @@ describe("light and dark", () => {
     await press("Automatic");
     expect(localStorage.getItem("edgesimpy.theme")).toBe("device");
     expect(isDark()).toBe(false);
+  });
+});
+
+describe("what another website asks for", () => {
+  /** What runs before the page is drawn */
+  const start = () => {
+    const page = readFileSync("public/index.html", "utf8");
+    const from = page.indexOf("<script>") + "<script>".length;
+    new Function(page.slice(from, page.indexOf("</script>")))();
+  };
+
+  it("is for this visit, until somebody chooses", async () => {
+    await settings.save("edgesimpy.theme", "light");
+    history.replaceState(null, "", "/guide?theme=dark&language=es&page=2");
+    start();
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(location.search).toBe("?page=2");
+    expect(await settings.read("edgesimpy.theme")).toBe("dark");
+    expect(await settings.read("edgesimpy.language")).toBe("es");
+    expect(localStorage.getItem("edgesimpy.theme")).toBe("light");
+    await settings.save("edgesimpy.theme", "light");
+    expect(await settings.read("edgesimpy.theme")).toBe("light");
   });
 });
 

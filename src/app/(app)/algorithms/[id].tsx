@@ -29,6 +29,7 @@ import {
   useCreateAlgorithm,
   useSaveVersion,
 } from "@/lib/data";
+import { Failed } from "@/components/Toasts";
 
 export default function AlgorithmScreen() {
   const { t } = useTranslation();
@@ -239,7 +240,7 @@ function CopyToChange({ algorithm }: { algorithm: Algorithm }) {
           }
         />
       </Row>
-      {create.error && <Notice>{create.error.message}</Notice>}
+      <Failed error={create.error} />
     </>
   );
 }
@@ -288,7 +289,7 @@ function OldVersion({
           />
         )}
       </Row>
-      {save.error && <Notice>{save.error.message}</Notice>}
+      <Failed error={save.error} />
     </>
   );
 }

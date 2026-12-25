@@ -7,7 +7,8 @@ import { useDecidePublication, usePublicationRequests } from "@/lib/data";
 import { fullDate } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { PaperDetails } from "./Paper";
-import { Button, Fetched, Field, Notice, Panel, Row, Sheet, Text } from "./ui";
+import { Button, Fetched, Field, Panel, Row, Sheet, Text } from "./ui";
+import { Failed } from "@/components/Toasts";
 
 /** What people want to show to everyone, for admins to read and answer. */
 export function RequestsPanel() {
@@ -66,7 +67,7 @@ function Request({ request }: { request: PublicationRequest }) {
       ) : (
         <Text tone="muted">{t("requests.noPaper")}</Text>
       )}
-      {decide.error && !refusing && <Notice>{decide.error.message}</Notice>}
+      <Failed error={decide.error} />
       <Row wrap>
         <Button
           icon="code"
@@ -100,7 +101,6 @@ function Request({ request }: { request: PublicationRequest }) {
           value={reason}
           onChangeText={setReason}
         />
-        {decide.error && <Notice>{decide.error.message}</Notice>}
         <Row style={{ justifyContent: "flex-end" }}>
           <Button
             kind="main"
