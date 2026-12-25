@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { leaveTo } from "../src/lib/leave";
+import { leaveForGood, leaveTo } from "../src/lib/leave";
 import {
   address,
   ana,
@@ -18,7 +18,10 @@ import {
   useApp,
 } from "./helpers/app";
 
-jest.mock("../src/lib/leave", () => ({ leaveTo: jest.fn() }));
+jest.mock("../src/lib/leave", () => ({
+  leaveTo: jest.fn(),
+  leaveForGood: jest.fn(),
+}));
 
 const SESSION = "edgesimpy.session";
 const outside = { account: null };
@@ -140,6 +143,23 @@ describe("logging in with ARTA", () => {
     expect(address()).toBe("/login");
   });
 
+  it("begins by itself when the page is opened from the list of apps", async () => {
+    await openApp("/login/arta", outside);
+    expect(jest.mocked(leaveForGood).mock.lastCall![0]).toContain(
+      `${arta.authorizeUrl}?response_type=code`
+    );
+    expect(asked("openWithArta")).toEqual([]);
+
+    jest.mocked(leaveForGood).mockClear();
+    await openApp("/login/arta");
+    expect(address()).toBe("/");
+    answer({ loginOptions: { password: true, arta: null } });
+    localStorage.clear();
+    await openApp("/login/arta", outside);
+    expect(address()).toBe("/login");
+    expect(leaveForGood).not.toHaveBeenCalled();
+  });
+
   it("works once for each time", async () => {
     const back = await begin();
     await openApp(back, outside);
@@ -189,9 +209,16 @@ describe("the ARTA account in the page of the account", () => {
 
   it("is connected to who is logged in", async () => {
     const back = await begin("/account", {});
-    answer({ connectedLogins: { arta: true, hasPassword: true } });
+    answer({
+      connectedLogins: { arta: true, hasPassword: true },
+      openWithArta: missing,
+      connectArta: { accessToken: tokenOf(7) },
+    });
     await openApp(back);
     expect(askedAs("openWithArta")).toEqual([tokenOf(7)]);
+    expect(page()).toContain("Confirm that it is you");
+    await type("Password of your account here", "secret");
+    await press("Connect the accounts");
     expect(address()).toBe("/account");
     expect(page()).toContain("Your ARTA account is connected.");
     expect(names("button")).toContain("Disconnect");

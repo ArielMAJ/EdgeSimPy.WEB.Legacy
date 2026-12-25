@@ -272,9 +272,11 @@ interface LoginOptions {
   arta: ArtaLogin | null;
 }
 
+const ONLY_PASSWORD: LoginOptions = { password: true, arta: null };
+
 /** The types of login that are on. Undefined while it isn't known. */
 export function useLoginOptions(): LoginOptions | undefined {
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["loginOptions"],
     enabled: HAS_ARTA,
     staleTime: NOTICE_FEATURES_MS,
@@ -282,6 +284,7 @@ export function useLoginOptions(): LoginOptions | undefined {
       (await graphql<{ loginOptions: LoginOptions }>(queries.loginOptions))
         .loginOptions,
   });
+  if (!HAS_ARTA || (isError && !data)) return ONLY_PASSWORD;
   return data;
 }
 

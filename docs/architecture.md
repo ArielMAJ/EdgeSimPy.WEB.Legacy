@@ -64,6 +64,8 @@ sequenceDiagram
     end
 ```
 
+`/login/arta` opened without a code begins the login, which is how the list of apps of ARTA opens this one.
+
 The button is only there when the panel of ARTA.SSO turns it on. The phones don't have it yet.
 
 ## 3. How a result is opened

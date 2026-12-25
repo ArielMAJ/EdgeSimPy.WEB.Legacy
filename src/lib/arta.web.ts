@@ -20,7 +20,8 @@ const random = () => written(crypto.getRandomValues(new Uint8Array(32)));
  */
 export async function goToArta(
   { authorizeUrl, clientId }: ArtaLogin,
-  connecting: string | null
+  connecting: string | null,
+  leave = leaveTo
 ) {
   const state = random();
   const verifier = random();
@@ -39,14 +40,20 @@ export async function goToArta(
     code_challenge: written(new Uint8Array(challenge)),
     code_challenge_method: "S256",
   }).toString();
-  leaveTo(address.href);
+  leave(address.href);
 }
 
-const NOTHING: ArtaReturn = { input: null, gaveUp: false, connecting: null };
+const NOTHING: ArtaReturn = {
+  isNew: false,
+  input: null,
+  gaveUp: false,
+  connecting: null,
+};
 
 /** What came back, only once. It leaves the address and the browser. */
 export function takeArtaReturn(): ArtaReturn {
   const found = new URLSearchParams(window.location.search);
+  if (!found.size) return { ...NOTHING, isNew: true };
   window.history.replaceState(window.history.state, "", PAGE);
   try {
     const begun = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
@@ -54,6 +61,7 @@ export function takeArtaReturn(): ArtaReturn {
     sessionStorage.removeItem(KEY);
     const code = found.get("code");
     return {
+      isNew: false,
       input: code && {
         code,
         verifier: begun.verifier,

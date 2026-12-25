@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import {
   AuthScreen,
@@ -10,8 +10,9 @@ import {
 } from "@/components/auth/AuthScreen";
 import { Button, Loading, Notice, Text } from "@/components/ui";
 import { graphql, mutations } from "@/lib/api";
-import { takeArtaReturn } from "@/lib/arta";
-import { useSomeHave } from "@/lib/data";
+import { goToArta, takeArtaReturn } from "@/lib/arta";
+import { useLoginOptions, useSomeHave } from "@/lib/data";
+import { leaveForGood } from "@/lib/leave";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
 
@@ -24,7 +25,7 @@ interface Answer {
 /** Where the page of ARTA comes back to. */
 export default function BackFromArta() {
   const { t } = useTranslation();
-  const [{ input, gaveUp, connecting }] = useState(takeArtaReturn);
+  const [{ isNew, input, gaveUp, connecting }] = useState(takeArtaReturn);
   const { token, account, enter } = useSession();
   const [password, setPassword] = useState("");
   const sendsEmails = useSomeHave("emails");
@@ -69,9 +70,17 @@ export default function BackFromArta() {
     onError: (problem) => toast.show(problem.message),
   });
 
+  const options = useLoginOptions();
+  useEffect(() => {
+    if (!isNew || !isRead || !options) return;
+    const toLogin = () => router.replace("/login");
+    if (token || !options.arta) toLogin();
+    else goToArta(options.arta, null, leaveForGood).catch(toLogin);
+  }, [isNew, isRead, !options]);
+
   const problem = gaveUp
     ? t("arta.gaveUp")
-    : !input || isOther
+    : (!input && !isNew) || isOther
       ? t("arta.beginAgain")
       : opening.error?.message;
   const back = () =>
@@ -83,8 +92,12 @@ export default function BackFromArta() {
     };
     return (
       <AuthScreen
-        title={t("arta.alreadyHere")}
-        subtitle={t("arta.alreadyHereWhy", { email: opening.data.email })}
+        title={connecting === null ? t("arta.alreadyHere") : t("arta.isItYou")}
+        subtitle={
+          connecting === null
+            ? t("arta.alreadyHereWhy", { email: opening.data.email })
+            : t("arta.isItYouWhy", { email: opening.data.email })
+        }
       >
         <PasswordField
           label={t("arta.passwordHere")}
@@ -107,7 +120,10 @@ export default function BackFromArta() {
             onPress={() => router.push("/forgot-password")}
           />
         )}
-        <TextLink label={t("auth.backToLogIn")} onPress={back} />
+        <TextLink
+          label={connecting === null ? t("auth.backToLogIn") : t("arta.back")}
+          onPress={back}
+        />
       </AuthScreen>
     );
   }

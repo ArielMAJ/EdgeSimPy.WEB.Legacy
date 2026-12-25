@@ -4,6 +4,8 @@ export interface ArtaLogin {
   clientId: string;
 }
 export interface ArtaReturn {
+  /** Nothing came back: someone opened the page, as from the list of apps of ARTA */
+  isNew: boolean;
   /** To ask the login with. Null when the person gave up or the address isn't complete */
   input: { code: string; verifier: string; redirectUri: string } | null;
   gaveUp: boolean;
@@ -14,9 +16,11 @@ export interface ArtaReturn {
 export const HAS_ARTA = false;
 export const goToArta = async (
   _login: ArtaLogin,
-  _connecting: string | null
+  _connecting: string | null,
+  _leave?: (address: string) => void
 ): Promise<void> => undefined;
 export const takeArtaReturn = (): ArtaReturn => ({
+  isNew: false,
   input: null,
   gaveUp: false,
   connecting: null,

@@ -132,7 +132,9 @@
     "isConnected": "Está conectada. Você pode entrar com ela ou com sua senha.",
     "isTheOnlyOne": "Está conectada, e é sua única forma de entrar. Para desconectá-la, primeiro escolha uma senha em “Esqueceu a senha?”, na página de entrada.",
     "connect": "Conectar conta ARTA",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "isItYou": "Confirme que é você",
+    "isItYouWhy": "Escreva a senha da sua conta daqui, {{email}}, para conectá-la à sua conta ARTA."
   },
   "notice": {
     "sent": "Enviado. Procure em {{email}} e na pasta de spam.",
