@@ -15,6 +15,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Swap } from "@/components/motion";
 import { Button, Icon, Notice, Row, Text } from "@/components/ui";
 import { format } from "@/lib/algorithms/ruff";
 import { settings } from "@/lib/settings-storage";
@@ -198,23 +199,26 @@ export function EditorFrame({
               </Text>
             </>
           ) : (
-            <Text
-              kind="small"
-              tone="muted"
-              style={{ flex: 1 }}
-              accessibilityLiveRegion="polite"
-            >
-              {tidied && t(`algorithms.${tidied}`)}
-            </Text>
+            <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+              <Swap text={tidied ? t(`algorithms.${tidied}`) : ""}>
+                {(shown) => (
+                  <Text kind="small" tone="muted">
+                    {shown}
+                  </Text>
+                )}
+              </Swap>
+            </View>
           )}
           {!readOnly && (
             <>
               <Button
                 iconOnly={!wide}
-                icon={tidied ? "check" : "align-left"}
-                label={t(
-                  wide && tidied ? `algorithms.${tidied}` : "algorithms.format"
-                )}
+                label={t(`algorithms.${tidied ?? "format"}`)}
+                faces={[
+                  { label: t("algorithms.format"), icon: "align-left" },
+                  { label: t("algorithms.formatted"), icon: "check" },
+                  { label: t("algorithms.alreadyTidy"), icon: "check" },
+                ]}
                 onPress={tidy}
               />
               <Button

@@ -19,7 +19,13 @@ const policy = {
   // React Native Web and the editor write their styles in the page
   "style-src": ["'self'", "'unsafe-inline'"],
   "font-src": ["'self'"],
-  "img-src": ["'self'", "data:", "blob:"],
+  "img-src": [
+    "'self'",
+    "data:",
+    "blob:",
+    // The photos of who made the app
+    "https://avatars.githubusercontent.com/u/",
+  ],
   // The files go straight to the storage
   "connect-src": [
     "'self'",

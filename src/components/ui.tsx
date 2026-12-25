@@ -38,7 +38,15 @@ import {
   useTheme,
 } from "@/lib/theme";
 import { useWayBack } from "@/lib/way-back";
-import { Reveal, Swap, Thumb, softColor, useSlide, useSmooth } from "./motion";
+import {
+  Morph,
+  Reveal,
+  Swap,
+  Thumb,
+  softColor,
+  useSlide,
+  useSmooth,
+} from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -214,6 +222,7 @@ export function Button({
   busy,
   iconOnly,
   roomy,
+  faces,
 }: {
   label: string;
   icon?: IconName;
@@ -225,6 +234,8 @@ export function Button({
   iconOnly?: boolean;
   /** For pages with a single thing to do */
   roomy?: boolean;
+  /** Everything it can show, when it answers in its own place. `label` is the one now */
+  faces?: { label: string; icon: IconName }[];
 }) {
   const theme = useTheme();
   const height = useControlHeight();
@@ -235,6 +246,15 @@ export function Button({
       : kind === "danger"
         ? theme.danger
         : theme.ink;
+  const name = (shown: string) => (
+    <Text
+      kind="strong"
+      style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+      numberOfLines={1}
+    >
+      {shown}
+    </Text>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -246,6 +266,7 @@ export function Button({
       style={({ pressed }) => ({
         minHeight: roomy ? 50 : height,
         minWidth: height,
+        maxWidth: "100%",
         paddingHorizontal: iconOnly ? 8 : 14,
         flexDirection: "row",
         alignItems: "center",
@@ -261,20 +282,22 @@ export function Button({
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        icon && <Icon name={icon} color={color} />
+        !faces && icon && <Icon name={icon} color={color} />
       )}
-      {!iconOnly && (
-        <Swap text={label}>
+      {faces ? (
+        <Morph names={faces.map((face) => face.label)} shown={label}>
           {(shown) => (
-            <Text
-              kind="strong"
-              style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
-              numberOfLines={1}
-            >
-              {shown}
-            </Text>
+            <Row gap={6}>
+              <Icon
+                name={faces.find((face) => face.label === shown)!.icon}
+                color={color}
+              />
+              {!iconOnly && name(shown)}
+            </Row>
           )}
-        </Swap>
+        </Morph>
+      ) : (
+        !iconOnly && <Swap text={label}>{name}</Swap>
       )}
     </Pressable>
   );
@@ -804,8 +827,19 @@ export function OptionCard({
 }
 
 /** The first letters of a name, in a circle. */
-export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
+export function Avatar({
+  name,
+  size = 34,
+  photo,
+}: {
+  name: string;
+  size?: number;
+  /** Over the letters, which stay when it can't be loaded */
+  photo?: string;
+}) {
   const theme = useTheme();
+  const [isLoaded, setIsLoaded] = useState(false);
+  const seen = useSmooth(isLoaded ? 1 : 0);
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = [words[0], words.length > 1 ? words[words.length - 1] : ""]
     .map((word) => word?.[0] ?? "")
@@ -832,6 +866,19 @@ export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
         </Text>
       ) : (
         <Icon name="user" size={size * 0.5} />
+      )}
+      {photo && (
+        <Animated.Image
+          source={{ uri: photo }}
+          onLoad={() => setIsLoaded(true)}
+          style={{
+            position: "absolute",
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            opacity: seen,
+          }}
+        />
       )}
     </View>
   );

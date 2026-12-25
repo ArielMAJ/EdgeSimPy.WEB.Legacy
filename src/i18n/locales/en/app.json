@@ -110,13 +110,11 @@
   },
   "about": {
     "title": "About {{app}}",
-    "role": "Software engineer, professor and PhD student",
-    "author": "I build backend and AI systems that solve everyday problems. I am a software engineer at Certisign, a professor at SENAI CIMATEC and a PhD student in Computer Science at UFBA.",
-    "app": "I made {{app}} so that anyone can design a city, simulate it and see where its services run, without writing code.",
+    "coauthor": "Co-author",
+    "app": "With {{app}}, anyone can design a city, simulate it and see where its services run, without writing code.",
     "portfolio": "Portfolio",
     "code": "Code of this app",
-    "ignis": "This one is ours. I wrote its paper with {{coauthor}} and the other authors below.",
-    "others": "The next ones are by other researchers. They are here to compare with.",
+    "ignis": "Our own algorithm, from this paper.",
     "simulator": "{{app}} is an independent project. The simulations run on EdgeSimPy, by Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros.",
     "simulatorPaper": "If you use the results, cite their paper."
   },
@@ -140,11 +138,11 @@
   "more": {
     "getAccount": "Get an account",
     "getCredits": "Get more credits",
-    "donateAccount": "Donate to {{name}} on GitHub, then send an email saying which address you want to use.",
-    "donateCredits": "Donate to {{name}} on GitHub, then send an email saying how many credits you need, or which limit is too low.",
+    "why": "Keeping this online takes servers, a domain, AI tokens and many hours of work. So, sadly, space and processing have limits, and it can't all be free.",
+    "helpAccount": "If you like it, you can support it on GitHub or by writing to me. Tell me which email address you want to use, and I'll see what I can do.",
+    "helpCredits": "If you like it, you can support it on GitHub or by writing to me. Tell me how many credits you need, or which limit is in your way.",
     "talkTo": "Talk to {{name}}.",
     "donate": "Donate on GitHub",
-    "emailTo": "Email {{email}}",
     "subjectAccount": "new account",
     "subjectCredits": "more credits"
   },
