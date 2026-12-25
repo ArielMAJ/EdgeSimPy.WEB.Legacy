@@ -38,7 +38,15 @@ import {
   useTheme,
 } from "@/lib/theme";
 import { useWayBack } from "@/lib/way-back";
-import { Reveal, Swap, Thumb, softColor, useSlide, useSmooth } from "./motion";
+import {
+  Morph,
+  Reveal,
+  Swap,
+  Thumb,
+  softColor,
+  useSlide,
+  useSmooth,
+} from "./motion";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -214,6 +222,7 @@ export function Button({
   busy,
   iconOnly,
   roomy,
+  faces,
 }: {
   label: string;
   icon?: IconName;
@@ -225,6 +234,8 @@ export function Button({
   iconOnly?: boolean;
   /** For pages with a single thing to do */
   roomy?: boolean;
+  /** Everything it can show, when it answers in its own place. `label` is the one now */
+  faces?: { label: string; icon: IconName }[];
 }) {
   const theme = useTheme();
   const height = useControlHeight();
@@ -235,6 +246,15 @@ export function Button({
       : kind === "danger"
         ? theme.danger
         : theme.ink;
+  const name = (shown: string) => (
+    <Text
+      kind="strong"
+      style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+      numberOfLines={1}
+    >
+      {shown}
+    </Text>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -261,20 +281,22 @@ export function Button({
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        icon && <Icon name={icon} color={color} />
+        !faces && icon && <Icon name={icon} color={color} />
       )}
-      {!iconOnly && (
-        <Swap text={label}>
+      {faces ? (
+        <Morph names={faces.map((face) => face.label)} shown={label}>
           {(shown) => (
-            <Text
-              kind="strong"
-              style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
-              numberOfLines={1}
-            >
-              {shown}
-            </Text>
+            <Row gap={6}>
+              <Icon
+                name={faces.find((face) => face.label === shown)!.icon}
+                color={color}
+              />
+              {!iconOnly && name(shown)}
+            </Row>
           )}
-        </Swap>
+        </Morph>
+      ) : (
+        !iconOnly && <Swap text={label}>{name}</Swap>
       )}
     </Pressable>
   );
