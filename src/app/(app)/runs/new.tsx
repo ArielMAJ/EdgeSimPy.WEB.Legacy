@@ -15,7 +15,6 @@ import {
   Fetched,
   Icon,
   Label,
-  Notice,
   NumberField,
   Panel,
   Row,
@@ -37,6 +36,7 @@ import {
 import { useDraft, useKeepDraft } from "@/lib/drafts";
 import { summarize } from "@/lib/scenario/summary";
 import { useIsWide } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 export default function NewRun() {
   const { t } = useTranslation();
@@ -240,7 +240,7 @@ function Form({
           </View>
         </Reveal>
       </Panel>
-      {start.error && <Notice>{start.error.message}</Notice>}
+      <Failed error={start.error} />
       <Row wrap style={{ justifyContent: "space-between" }}>
         <Text
           tone={tooFew || tooMany || unconfirmed ? "danger" : "muted"}

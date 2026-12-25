@@ -10,6 +10,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { languagePreference } from "@/i18n/language";
+import { Toasts } from "@/components/Toasts";
 import { ApiError } from "@/lib/api";
 import { SessionProvider } from "@/lib/session";
 import { paintBrowser, themePreference, useMode, useTheme } from "@/lib/theme";
@@ -58,6 +59,7 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: ground },
               }}
             />
+            <Toasts />
           </ThemeProvider>
         </SessionProvider>
       </QueryClientProvider>

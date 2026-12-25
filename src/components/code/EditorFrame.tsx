@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Swap } from "@/components/motion";
-import { Button, Icon, Notice, Row, Text } from "@/components/ui";
+import { Button, Icon, Row, Text } from "@/components/ui";
 import { format } from "@/lib/algorithms/ruff";
 import { settings } from "@/lib/settings-storage";
 import { RADIUS, useIsWide, useTheme } from "@/lib/theme";
@@ -24,6 +24,7 @@ import { CodeEditor } from "./CodeEditor";
 import { ProblemList } from "./ProblemList";
 import type { EditorHandle } from "./types";
 import { useProblems } from "./useProblems";
+import { toast } from "@/lib/toasts";
 
 const LEAST = 240;
 const STEP = 60;
@@ -102,7 +103,6 @@ export function EditorFrame({
   const insets = useSafeAreaInsets();
   const screen = useWindowDimensions();
   const [position, setPosition] = useState({ line: 1, column: 1 });
-  const [failed, setFailed] = useState(false);
   /** What pressing Format did, for a moment */
   const [tidied, setTidied] = useState<"formatted" | "alreadyTidy" | null>(
     null
@@ -126,12 +126,11 @@ export function EditorFrame({
     if (readOnly) return;
     try {
       const next = await format(code);
-      setFailed(false);
       setTidied(next === code ? "alreadyTidy" : "formatted");
       ref.current?.setCode(next);
     } catch {
       setTidied(null);
-      setFailed(true);
+      toast.show(t("algorithms.cantFormat"), "late");
     }
   };
   const shortcuts = useRef({ onSave, onRun });
@@ -325,7 +324,6 @@ export function EditorFrame({
           label={t("algorithms.height")}
         />
       )}
-      {failed && <Notice tone="late">{t("algorithms.cantFormat")}</Notice>}
       {wide && !readOnly && (
         <Text kind="small" tone="muted">
           {t("algorithms.shortcuts")}

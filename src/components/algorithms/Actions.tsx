@@ -2,17 +2,11 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShareButton } from "@/components/Share";
-import {
-  Button,
-  ConfirmSheet,
-  Field,
-  Notice,
-  Row,
-  Sheet,
-} from "@/components/ui";
+import { Button, ConfirmSheet, Field, Row, Sheet } from "@/components/ui";
 import type { Algorithm } from "@/lib/api";
 import { useDeleteAlgorithm, useUpdateAlgorithm } from "@/lib/data";
 import { useIsWide } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 /** What its owner can do with an algorithm, besides changing its code. */
 export function Actions({ algorithm }: { algorithm: Algorithm }) {
@@ -58,9 +52,10 @@ export function Actions({ algorithm }: { algorithm: Algorithm }) {
           <Edit algorithm={algorithm} onDone={() => setEditing(false)} />
         )}
       </Sheet>
+      <Failed error={remove.error} />
       <ConfirmSheet
         title={t("algorithms.deleteThis", { name })}
-        message={remove.error?.message ?? t("algorithms.deleteText")}
+        message={t("algorithms.deleteText")}
         action={t("algorithms.delete")}
         open={removing}
         busy={remove.isPending}
@@ -98,7 +93,7 @@ function Edit({
         value={description}
         onChangeText={setDescription}
       />
-      {update.error && <Notice>{update.error.message}</Notice>}
+      <Failed error={update.error} />
       <Row style={{ justifyContent: "flex-end" }}>
         <Button
           kind="main"

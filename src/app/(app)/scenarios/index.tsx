@@ -30,6 +30,7 @@ import {
 } from "@/lib/data";
 import { summarize } from "@/lib/scenario/summary";
 import { useIsWide } from "@/lib/theme";
+import { Failed } from "@/components/Toasts";
 
 const MAX_PICTURES = 12;
 const create = () => router.push("/scenarios/new");
@@ -92,9 +93,10 @@ export default function Scenarios() {
         }
       </Fetched>
       <View>
+        <Failed error={remove.error} />
         <ConfirmSheet
           title={t("scenarios.deleteThis", { name: removing?.name })}
-          message={remove.error?.message ?? t("scenarios.deleteText")}
+          message={t("scenarios.deleteText")}
           action={t("scenarios.delete")}
           open={!!removing}
           busy={remove.isPending}

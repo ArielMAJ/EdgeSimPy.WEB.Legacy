@@ -54,6 +54,7 @@ import { OpenFile } from "./OpenFile";
 import { ItemRow, PlacePanel } from "./PlacePanel";
 import { RandomPanel } from "./RandomPanel";
 import { ScenarioMap } from "./ScenarioMap";
+import { Failed } from "@/components/Toasts";
 
 export interface Draft {
   name: string;
@@ -274,7 +275,7 @@ export function ScenarioEditor({
             />
           </Row>
         </View>
-        {saveError && <Notice>{saveError.message}</Notice>}
+        <Failed error={saveError} />
         <Reveal open={changed && isKept !== null} gap={10}>
           <Text kind="small" tone={isKept ? "muted" : "late"}>
             {isKept ? t("editor.kept") : t("editor.notKept")}
