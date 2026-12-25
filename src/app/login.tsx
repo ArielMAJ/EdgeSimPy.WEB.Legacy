@@ -62,11 +62,17 @@ export default function Login() {
     if (incomplete || busy) return;
     setBusy(true);
     setError(null);
+    let isCreated = false;
     try {
-      if (registering) await session.register(name, email, password);
-      else await session.login(email, password);
+      if (registering) {
+        await session.register(name, email, password);
+        isCreated = true;
+      }
+      await session.login(email, password);
     } catch (problem) {
-      setError(problem as Error);
+      // Creating it again would only say that there is already one with this email
+      if (isCreated) setMode("login");
+      setError(isCreated ? new Error(t("auth.created")) : (problem as Error));
     } finally {
       setBusy(false);
     }

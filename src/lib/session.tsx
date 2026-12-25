@@ -27,6 +27,7 @@ interface Session {
   /** Who was here before nobody was. Null when nobody was */
   left: string | null;
   login: (email: string, password: string) => Promise<void>;
+  /** Only creates the account. Logging in comes after */
   register: (
     fullName: string,
     email: string,
@@ -53,7 +54,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const change = useCallback(
     (next: string | null) => {
       const before = accountOf(current.current);
-      if (accountOf(next) !== before) queryClient.clear();
+      // With nobody before there is nothing to hide, and the page that is opening would
+      // lose the answers it waits for
+      if (current.current && accountOf(next) !== before) queryClient.clear();
       setLeft(before);
       current.current = next;
       setToken(next);
@@ -97,9 +100,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await graphql(mutations.register, {
         input: { fullName: fullName.trim(), email: email.trim(), password },
       });
-      await login(email, password);
     },
-    [login]
+    []
   );
 
   const request = useCallback(
