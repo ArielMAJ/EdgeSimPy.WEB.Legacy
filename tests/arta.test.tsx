@@ -265,7 +265,7 @@ describe("the ARTA account in the page of the account", () => {
     await press("Connect the accounts");
     expect(address()).toBe("/account");
     expect(page()).toContain("Your ARTA account is connected.");
-    expect(names("button")).toContain("Disconnect");
+    expect(names("button")).toContain("Disconnect ARTA account");
   });
 
   it("isn't connected to someone else who logged in meanwhile", async () => {
@@ -282,14 +282,40 @@ describe("the ARTA account in the page of the account", () => {
     });
     await openApp("/account");
     answer({ connectedLogins: { arta: false, hasPassword: true } });
-    await press("Disconnect");
+    await press("Disconnect ARTA account");
     await settle();
     expect(asked("disconnectArta")).toHaveLength(1);
     expect(names("button")).toContain("Connect ARTA account");
+    expect(page()).toContain("Email and password" + ana.email);
 
     answer({ connectedLogins: { arta: true, hasPassword: false } });
     await openApp("/account");
-    expect(isDisabled("Disconnect")).toBe(true);
-    expect(page()).toContain("is your only way to log in");
+    expect(isDisabled("Disconnect ARTA account")).toBe(true);
+    expect(page()).toContain("No password yet");
+    expect(page()).toContain("This is your only way to log in");
+  });
+
+  it("gets a password by email when it doesn't have one", async () => {
+    answer({
+      connectedLogins: { arta: true, hasPassword: false },
+      requestPasswordReset: true,
+    });
+    await openApp("/account");
+    // As who is logged in, because emails can be on for only some people
+    expect(askedAs("activeFeatures")).toContain(tokenOf(7));
+    await press("Add password");
+    expect(asked("requestPasswordReset")).toEqual([{ email: ana.email }]);
+    expect(page()).toContain(`We sent a link to ${ana.email}.`);
+    expect(names("button")).toContain("Send again");
+  });
+
+  it("doesn't offer a password that it can't send", async () => {
+    answer({
+      activeFeatures: [],
+      connectedLogins: { arta: true, hasPassword: false },
+    });
+    await openApp("/account");
+    expect(names("button")).not.toContain("Add password");
+    expect(page()).toContain("so it can't be disconnected");
   });
 });

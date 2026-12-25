@@ -105,6 +105,23 @@
     "pitch": "Design a city with servers and users, choose the algorithm that decides where services run, and watch every decision it makes.",
     "shortPitch": "Design a city, and watch where its services run."
   },
+  "connected": {
+    "title": "Connected accounts",
+    "text": "The ways that you have to log in to this account.",
+    "loading": "Loading your connected accounts",
+    "password": "Email and password",
+    "noPassword": "No password yet",
+    "on": "Connected",
+    "off": "Not connected",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "connectThis": "Connect {{name}}",
+    "disconnectThis": "Disconnect {{name}}",
+    "addPassword": "Add password",
+    "passwordSent": "We sent a link to {{email}}. Open it to choose a password. After that, log in again with it or with a connected account.",
+    "onlyOne": "This is your only way to log in. Add a password to be able to disconnect it.",
+    "onlyOneNow": "This is your only way to log in, so it can't be disconnected."
+  },
   "arta": {
     "or": "or",
     "continue": "Continue with ARTA",
@@ -120,13 +137,7 @@
     "connectBoth": "Connect the accounts",
     "connected": "Your ARTA account is connected.",
     "disconnected": "Your ARTA account was disconnected.",
-    "loading": "Loading your ARTA account",
     "account": "ARTA account",
-    "notConnected": "Connect it to log in here without another password.",
-    "isConnected": "It is connected. You can log in with it or with your password.",
-    "isTheOnlyOne": "It is connected, and is your only way to log in. To disconnect it, first choose a password in “Forgot your password?”, in the login page.",
-    "connect": "Connect ARTA account",
-    "disconnect": "Disconnect",
     "isItYou": "Confirm that it is you",
     "isItYouWhy": "Write the password of your account here, {{email}}, to connect it to your ARTA account."
   },
