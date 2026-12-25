@@ -302,6 +302,7 @@
     "problemsCount": "Avisos {{amount}}",
     "intro": "Toque em um lugar (um círculo) para adicionar servidores e usuários. Toque em um servidor ou usuário para mudá-lo.",
     "noPlace": "Nenhum lugar escolhido",
+    "movedCloser": "O que estava nos lugares que você tirou foi para os mais próximos. Coloque-os de novo, ou desfaça, para tudo voltar a ser como era.",
     "tapPlace": "Toque em um lugar no mapa para ver o que ele tem e adicionar algo.",
     "noProblems": "Nenhum problema. Este cenário está pronto para simular.",
     "open": "Abrir {{item}}",
@@ -758,8 +759,8 @@
     },
     "answers": "Como é a cidade",
     "asYouChange": "A cidade é sorteada de novo conforme você muda isto.",
-    "whenYouPress": "Esta cidade mudou depois do sorteio, então isto só vale quando sortear tudo de novo.",
-    "drawThis": "Sortear uma cidade assim"
+    "keepsYours": "Escolher aqui ainda não muda a sua cidade. Para usar estas escolhas, sorteie uma cidade nova no lugar da que você tem.",
+    "drawThis": "Sortear uma cidade nova assim"
   },
   "notHere": {
     "title": "Você não pode abrir isto",

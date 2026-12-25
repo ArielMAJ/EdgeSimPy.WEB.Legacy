@@ -292,6 +292,7 @@
     "problemsCount": "Issues {{amount}}",
     "intro": "Tap a place (a circle) to add servers and users to it. Tap a server or a user to change it.",
     "noPlace": "No place chosen",
+    "movedCloser": "What was in the places you removed moved to the closest ones. Add them again, or undo, to bring it back.",
     "tapPlace": "Tap a place on the map to see what it has and add to it.",
     "noProblems": "No problems. This scenario is ready to simulate.",
     "open": "Open {{item}}",
@@ -740,8 +741,8 @@
     },
     "answers": "What the city is like",
     "asYouChange": "The city is drawn again as you change these.",
-    "whenYouPress": "This city changed after it was drawn, so these only count when you draw everything again.",
-    "drawThis": "Draw a city like this"
+    "keepsYours": "Choosing here doesn't change your city yet. To use these choices, draw a new city in place of the one you have.",
+    "drawThis": "Draw a new city like this"
   },
   "notHere": {
     "title": "You can't open this",
