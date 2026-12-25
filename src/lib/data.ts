@@ -542,7 +542,10 @@ function useRefresh(...names: string[]) {
     );
 }
 
-export function useAskToPublish(id: string) {
+export function useAskToPublish(
+  id: string,
+  onAsked: (publication: Publication) => void
+) {
   const { request } = useSession();
   const refresh = useRefresh(
     "publication",
@@ -559,7 +562,10 @@ export function useAskToPublish(id: string) {
           paper: { url, title, authors, abstract },
         })
       ).askToPublish,
-    onSuccess: refresh,
+    onSuccess: (publication) => {
+      onAsked(publication);
+      return refresh();
+    },
   });
 }
 

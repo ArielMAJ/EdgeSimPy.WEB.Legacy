@@ -166,6 +166,8 @@ export interface Algorithm extends Shared {
   latestVersion: number;
   basedOn: string | null;
   paper: Paper | null;
+  /** For an admin to show it to everyone. It already opens by its link */
+  isWaiting: boolean;
   createdAt: string | null;
   updatedAt: string | null;
 }
@@ -197,7 +199,7 @@ const SUMMARY =
   "steps servers services users placedServices requests answeredRequests lateRequests waitingRequests onTimeRate averageDelay moves averagePower seconds";
 const PAPER = "url title authors abstract";
 const PUBLICATION = `id status reason askedAt paper { ${PAPER} }`;
-const ALGORITHM = `id name description isExample latestVersion basedOn paper { ${PAPER} } createdAt updatedAt ${SHARED}`;
+const ALGORITHM = `id name description isExample latestVersion basedOn isWaiting paper { ${PAPER} } createdAt updatedAt ${SHARED}`;
 const VERSION = "number note createdAt";
 const RUN = `id scenarioId scenarioName algorithm algorithmId algorithmName algorithmVersion ${SHARED} maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 

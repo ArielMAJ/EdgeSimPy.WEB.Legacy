@@ -42,7 +42,7 @@ import {
   keymap,
   lineNumbers,
   rectangularSelection,
-  scrollPastEnd,
+  tooltips,
 } from "@codemirror/view";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 import {
@@ -124,8 +124,15 @@ export function CodeEditor({
           highlightSelectionMatches(),
           indentationMarkers(),
           search({ top: true }),
-          // So the last lines can be read in the middle of the screen
-          scrollPastEnd(),
+          // Away from the sides of the screen
+          tooltips({
+            tooltipSpace: () => ({
+              top: 8,
+              left: 8,
+              bottom: window.innerHeight - 8,
+              right: window.innerWidth - 8,
+            }),
+          }),
           python(),
           explainOnHover,
           readOnly
