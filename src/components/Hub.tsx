@@ -16,8 +16,8 @@ export function useHub() {
   return { scope, setScope, text, setText, listed: { scope, search } };
 }
 
-/** Someone who has nothing, and is not looking for something of others. */
-export const isNew = ({ listed }: ReturnType<typeof useHub>) =>
+/** A list of everything the person made, and nothing else. */
+export const isAllMine = ({ listed }: ReturnType<typeof useHub>) =>
   listed.scope === "mine" && !listed.search;
 
 export function HubBar({ hub }: { hub: ReturnType<typeof useHub> }) {
@@ -76,8 +76,19 @@ export function NothingHere({
 }
 
 /** Who made it, and whether everyone can see it. Nothing for what is only mine. */
-export function Whose({ of }: { of: Shared }) {
+export function Whose({ of }: { of: Shared & { isExample?: boolean } }) {
   const { t } = useTranslation();
+  if (of.isExample) {
+    const isHidden = of.visibility === "private";
+    return (
+      <Row gap={5}>
+        <Icon name={isHidden ? "eye-off" : "package"} size={12} />
+        <Text kind="small" tone="muted" numberOfLines={1}>
+          {t(isHidden ? "hub.standardHidden" : "hub.standard")}
+        </Text>
+      </Row>
+    );
+  }
   if (of.mine && of.visibility === "private") return null;
   return (
     <Row gap={5}>

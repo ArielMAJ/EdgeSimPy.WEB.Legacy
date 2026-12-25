@@ -122,7 +122,7 @@
     "portfolio": "Portfólio",
     "code": "Código deste app",
     "ignis": "Este é nosso. Escrevi o artigo com {{coauthor}} e os outros autores abaixo.",
-    "thea": "De outros pesquisadores. Está aqui para comparar.",
+    "others": "Os próximos são de outros pesquisadores. Estão aqui para comparar.",
     "simulator": "O {{app}} é um projeto independente. As simulações rodam no EdgeSimPy, de Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros.",
     "simulatorPaper": "Se usar os resultados, cite o artigo deles."
   },
@@ -556,8 +556,11 @@
     "loadingHistory": "Carregando o histórico",
     "ownLimits": "Limites próprios",
     "afterLogin": "Você pode mudá-los depois que esta pessoa entrar de novo.",
-    "likeEveryone": "Como todos, {{amount}}",
-    "canHave": "Pode ter",
+    "ownLimitsTip": "Sem um limite próprio, a conta segue o padrão, também quando você o muda. Voltar ao padrão apaga o limite desta conta.",
+    "likeEveryone": "O padrão",
+    "own": "Limite próprio. O padrão é {{amount}}",
+    "restoreOne": "Voltar ao padrão de {{limit}}",
+    "restoreAll": "Voltar aos padrões",
     "saveLimits": "Salvar limites",
     "guaranteed": "Contas garantidas",
     "emailToInvite": "E-mail para convidar",
@@ -575,7 +578,7 @@
     "now": "{{amount}} agora",
     "everyoneDay": "Simulações de todos em 24 horas",
     "started": "{{amount}} começaram",
-    "limitsOfEach": "Limites de cada conta",
+    "limitsOfEach": "Padrões de cada conta",
     "useOriginal": "Usar os originais",
     "lastChanged": "Mudados pela última vez em {{date}}"
   },
@@ -639,7 +642,9 @@
     "nothingFound": "Nada foi encontrado com “{{search}}”.",
     "by": "de {{name}}",
     "public": "Público",
-    "someone": "alguém"
+    "someone": "alguém",
+    "standard": "Vem com o app",
+    "standardHidden": "Escondido: só administradores veem"
   },
   "share": {
     "share": "Compartilhar",
@@ -657,12 +662,15 @@
     "moderate": "Isto não é seu. Como admin, você pode deixar privado de novo.",
     "makePrivate": "Deixar privado",
     "copyLink": "Copiar link",
-    "copied": "Link copiado"
+    "copied": "Link copiado",
+    "standardPrivateText": "Só administradores e as pessoas abaixo. Os outros não veem mais, nem pelo link."
   },
   "algorithms": {
     "hints": {
       "ignis": "Um agente por serviço procura o servidor mais próximo com espaço.",
-      "thea": "Heurística central que pondera atraso, privacidade e energia."
+      "thea": "Coloca primeiro as aplicações mais exigentes, pesando atraso, privacidade e energia.",
+      "argos": "Dá a cada usuário os servidores mais próximos dos provedores em que ele mais confia.",
+      "faticanti": "Coloca o primeiro serviço de cada aplicação, depois o segundo, por confiança e distância."
     },
     "new": "Novo algoritmo",
     "loading": "Carregando os algoritmos",
@@ -674,6 +682,7 @@
     "isExample": "Exemplo",
     "version": "Versão {{number}}",
     "withVersion": "{{name}} v{{version}}",
+    "licenseLink": "A licença é {{license}}. Abrir a origem",
     "basedOn": "Baseado em {{name}}",
     "name": "Nome",
     "description": "Descrição",
@@ -737,7 +746,8 @@
     "smaller": "Sair da tela inteira",
     "height": "Altura do editor",
     "formatted": "Formatado",
-    "alreadyTidy": "Já estava certo"
+    "alreadyTidy": "Já estava certo",
+    "standardAdmin": "Ele vem com o app. O que você salvar ou mudar aqui, todos veem."
   },
   "zoom": {
     "all": "Ver tudo",

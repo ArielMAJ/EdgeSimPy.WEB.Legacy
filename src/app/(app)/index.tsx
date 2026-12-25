@@ -3,7 +3,13 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CreditsLeft } from "@/components/Credits";
-import { HubBar, NothingHere, Whose, isNew, useHub } from "@/components/Hub";
+import {
+  HubBar,
+  NothingHere,
+  Whose,
+  isAllMine,
+  useHub,
+} from "@/components/Hub";
 import { Intro } from "@/components/Intro";
 import { OnTime, OutcomeBar, RunStatusText } from "@/components/RunResult";
 import { NextStep } from "@/components/NextStep";
@@ -12,7 +18,6 @@ import {
   Button,
   Checkbox,
   Fetched,
-  Icon,
   Label,
   Panel,
   Row,
@@ -20,6 +25,7 @@ import {
   Text,
 } from "@/components/ui";
 import type { RunInfo } from "@/lib/api";
+import { ShareButton } from "@/components/Share";
 import { useAlgorithmNames } from "@/lib/algorithms/names";
 import { useAlgorithms, useRuns } from "@/lib/data";
 import { number, shortDate } from "@/lib/format";
@@ -31,6 +37,8 @@ export default function Runs() {
   const wide = useIsWide();
   const hub = useHub();
   const runs = useRuns(hub.listed);
+  // The same in every list, so that it does not come and go with the one that is chosen
+  const isNew = useRuns().data?.length === 0;
   const nameOf = useAlgorithmNames();
   const algorithms = useAlgorithms();
   const [chosen, setChosen] = useState<string[]>([]);
@@ -67,23 +75,21 @@ export default function Runs() {
         )
       }
     >
+      {isNew && <StartHere />}
       <Fetched query={runs} loading={t("runs.loading")}>
         {(items) =>
-          items.length === 0 && isNew(hub) ? (
-            <>
-              <StartHere />
-              <HubBar hub={hub} />
-            </>
-          ) : items.length === 0 ? (
+          items.length === 0 ? (
             <>
               <HubBar hub={hub} />
-              <NothingHere listed={hub.listed} />
+              {!(isNew && isAllMine(hub)) && (
+                <NothingHere listed={hub.listed} />
+              )}
             </>
           ) : (
             <>
-              <Intro id="simulations">{t("runs.intro")}</Intro>
+              {!isNew && <Intro id="simulations">{t("runs.intro")}</Intro>}
               <HubBar hub={hub} />
-              {isNew(hub) && !chosen.length && algorithms.data && (
+              {isAllMine(hub) && !chosen.length && algorithms.data && (
                 <NextStep runs={items} algorithms={algorithms.data} />
               )}
               <Panel style={{ paddingVertical: 4, gap: 0 }}>
@@ -158,7 +164,7 @@ function Heads() {
     </View>
   );
   return (
-    <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 30 }}>
+    <Row gap={14} style={{ minHeight: 38, paddingLeft: 32, paddingRight: 50 }}>
       {head(t("runs.heads.onTime"), "onTime", SHARE)}
       {head(t("runs.heads.name"), "algorithm")}
       {head(t("runs.heads.requests"), "outcomes")}
@@ -278,7 +284,7 @@ function RunRow({
           </>
         )}
       </Pressable>
-      <Icon name="chevron-right" color={theme.muted} />
+      <ShareButton iconOnly kind="run" item={run} name={name} />
     </Row>
   );
 }

@@ -762,11 +762,14 @@ export function OptionCard({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const wide = useIsWide();
   const theme = useTheme();
   return (
     <View
       style={{
-        flex: 1,
+        // Two in each line when there is room
+        flexBasis: wide ? "45%" : undefined,
+        flexGrow: 1,
         flexDirection: "row",
         gap: 6,
         padding: 14,
@@ -1127,7 +1130,8 @@ export function Screen({
   const back = useWayBack();
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const [isPast, setIsPast] = useState(false);
-  const around = useIsWide() ? (full ? 16 : 28) : 14;
+  const wide = useIsWide();
+  const around = wide ? (full ? 16 : 28) : 14;
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <ScrollView
@@ -1158,7 +1162,14 @@ export function Screen({
               />
             )}
             <View style={{ flex: 1 }}>
-              <Label kind="title" accessibilityRole="header" tip={tip}>
+              <Label
+                kind="title"
+                accessibilityRole="header"
+                tip={tip}
+                numberOfLines={2}
+                // By a button, a long name would take half of a phone
+                style={!wide && back && { fontSize: 19, lineHeight: 24 }}
+              >
                 {title}
               </Label>
               {subtitle && <Text tone="muted">{subtitle}</Text>}

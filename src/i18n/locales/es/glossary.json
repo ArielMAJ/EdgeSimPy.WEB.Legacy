@@ -18,7 +18,15 @@
     },
     "thea": {
       "title": "Thea",
-      "text": "Un algoritmo central que decide por todos los servicios. Pondera el retraso para los usuarios, la privacidad y la energía que usan los servidores."
+      "text": "Decide por todos los servicios a la vez, primero las aplicaciones más exigentes. Pondera el retraso para los usuarios, la privacidad y la energía que usan los servidores, y lo que coloca se queda ahí."
+    },
+    "argos": {
+      "title": "Argos",
+      "text": "Cada usuario recibe los servidores más cercanos con espacio, primero de los proveedores en los que más confía. Quien acepta menos retraso elige antes."
+    },
+    "faticanti": {
+      "title": "Faticanti",
+      "text": "Va por rondas: el primer servicio de cada aplicación, luego el segundo de cada una, y así. Cada uno va al proveedor en el que su usuario más confía, y luego al servidor más cercano."
     },
     "place": {
       "title": "Lugar",
@@ -147,6 +155,10 @@
     "savedScenarios": {
       "title": "Escenarios guardados",
       "text": "Cuántos escenarios puede guardar tu cuenta. Borra uno para hacer espacio para otro."
+    },
+    "savedAlgorithms": {
+      "title": "Algoritmos guardados",
+      "text": "Cuántos algoritmos puede guardar tu cuenta, con las versiones que tengan. Borra uno para dar lugar a otro."
     },
     "savedSimulations": {
       "title": "Simulaciones guardadas",

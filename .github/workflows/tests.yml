@@ -27,5 +27,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - run: npm test -- --coverage --coverageReporters=text --coverageReporters=json-summary
+      - name: Show the coverage in the report
+        if: always()
+        run: |
+          {
+            echo "## Unit test coverage (without the browser tests)"
+            echo "| File | Lines | Branches |"
+            echo "|---|---:|---:|"
+            jq -r --arg root "$PWD/" 'to_entries | sort_by(.key != "total", .value.lines.pct)[]
+              | "| \(.key | ltrimstr($root)) | \(.value.lines.pct)% | \(.value.branches.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build:web

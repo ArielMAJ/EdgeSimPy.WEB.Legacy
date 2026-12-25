@@ -73,7 +73,7 @@ export default function Account() {
                 />
                 <Meter
                   label={t("account.savedAlgorithms")}
-                  tip="algorithm"
+                  tip="savedAlgorithms"
                   {...data.algorithms}
                 />
                 <Meter

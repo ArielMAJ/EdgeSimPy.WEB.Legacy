@@ -1,15 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { hideHint, useHiddenHints } from "@/lib/hints";
+import { useHiddenHints, useHideHint } from "@/lib/hints";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { Icon, Row, Text } from "./ui";
 
-/** What a page is for. It goes away for good once closed; the guide brings it back. */
+/** What a page is for. Once closed it is gone for this person, until the guide brings it back. */
 export function Intro({ id, children }: { id: string; children: ReactNode }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const hidden = useHiddenHints();
+  const hideHint = useHideHint();
   if (!hidden || hidden.has(id)) return null;
   return (
     <Row

@@ -19,7 +19,6 @@ import {
   Screen,
   Sheet,
   Text,
-  Toggle,
 } from "@/components/ui";
 import { FeaturesPanel } from "@/components/FeaturesPanel";
 import { RequestsPanel } from "@/components/RequestsPanel";
@@ -42,13 +41,25 @@ import { useIsWide, useTheme } from "@/lib/theme";
 const HIGHEST = 1_000_000;
 
 type OwnLimitLabel =
-  "account.savedScenarios" | "account.savedSimulations" | "admin.atOnce";
+  | "account.savedScenarios"
+  | "account.savedAlgorithms"
+  | "account.savedSimulations"
+  | "admin.atOnce";
 
 const OF_EACH_ACCOUNT: [keyof OwnLimits, OwnLimitLabel, TermName][] = [
   ["maxScenarios", "account.savedScenarios", "savedScenarios"],
+  ["maxAlgorithms", "account.savedAlgorithms", "savedAlgorithms"],
   ["maxSavedRuns", "account.savedSimulations", "savedSimulations"],
   ["maxRunsAtOnce", "admin.atOnce", "atOnce"],
 ];
+
+/** Empty is the same as everyone, also when that changes */
+const NONE: OwnLimits = {
+  maxScenarios: null,
+  maxAlgorithms: null,
+  maxSavedRuns: null,
+  maxRunsAtOnce: null,
+};
 
 export default function Admin() {
   const { t } = useTranslation();
@@ -289,7 +300,12 @@ function PersonSheet({
       <Fetched query={history} loading={t("admin.loadingHistory")}>
         {(changes) => <CreditHistory changes={changes.slice(0, 5)} />}
       </Fetched>
-      <Text kind="heading">{t("admin.ownLimits")}</Text>
+      <Label
+        kind="heading"
+        tip={{ title: t("admin.ownLimits"), text: t("admin.ownLimitsTip") }}
+      >
+        {t("admin.ownLimits")}
+      </Label>
       {person.email ? (
         <OwnLimitsForm
           key={grant?.id}
@@ -315,54 +331,65 @@ function OwnLimitsForm({
 }) {
   const { t } = useTranslation();
   const save = useSaveGrant();
-  const saved: OwnLimits = {
-    maxScenarios: grant?.maxScenarios ?? null,
-    maxSavedRuns: grant?.maxSavedRuns ?? null,
-    maxRunsAtOnce: grant?.maxRunsAtOnce ?? null,
-  };
+  const erase = useDeleteGrant();
+  const saved = Object.fromEntries(
+    OF_EACH_ACCOUNT.map(([name]) => [name, grant?.[name] ?? null])
+  ) as unknown as OwnLimits;
   const [own, setOwn] = useState(saved);
+  const error = save.error ?? erase.error;
+  const hasOwn = (limits: OwnLimits) =>
+    OF_EACH_ACCOUNT.some(([name]) => limits[name] !== null);
   return (
     <>
-      <View>
-        {OF_EACH_ACCOUNT.map(([name, label, tip]) => {
-          const value = own[name];
-          return (
-            <View key={name}>
-              <Toggle
+      {OF_EACH_ACCOUNT.map(([name, label, tip]) => {
+        const isOwn = own[name] !== null;
+        return (
+          <Row key={name} gap={6}>
+            <View style={{ flex: 1 }}>
+              <NumberField
                 label={t(label)}
                 tip={tip}
                 hint={
-                  value === null
-                    ? t("admin.likeEveryone", { amount: everyone[name] })
-                    : undefined
+                  isOwn
+                    ? t("admin.own", { amount: everyone[name] })
+                    : t("admin.likeEveryone")
                 }
-                value={value !== null}
-                onChange={(on) =>
-                  setOwn({
-                    ...own,
-                    [name]: on ? everyone[name] * 2 || 1 : null,
-                  })
-                }
+                value={own[name] ?? everyone[name]}
+                onChange={(value) => setOwn({ ...own, [name]: value })}
+                max={HIGHEST}
               />
-              {value !== null && (
-                <NumberField
-                  label={t("admin.canHave")}
-                  value={value}
-                  onChange={(next) => setOwn({ ...own, [name]: next })}
-                  max={HIGHEST}
-                />
-              )}
             </View>
-          );
-        })}
-      </View>
-      {save.error && <Notice>{save.error.message}</Notice>}
-      <Row>
+            <Button
+              iconOnly
+              icon="rotate-ccw"
+              label={t("admin.restoreOne", { limit: t(label).toLowerCase() })}
+              disabled={!isOwn}
+              onPress={() => setOwn({ ...own, [name]: null })}
+            />
+          </Row>
+        );
+      })}
+      {error && <Notice>{error.message}</Notice>}
+      <Row wrap>
         <Button
+          kind="main"
           label={t("admin.saveLimits")}
-          disabled={JSON.stringify(own) === JSON.stringify(saved)}
-          busy={save.isPending}
-          onPress={() => save.mutate({ grant: { email, ...own } })}
+          disabled={OF_EACH_ACCOUNT.every(
+            ([name]) => own[name] === saved[name]
+          )}
+          busy={save.isPending || erase.isPending}
+          onPress={() =>
+            // Who is here already has a place, so nothing is left to keep
+            grant && !hasOwn(own)
+              ? erase.mutate({ id: grant.id })
+              : save.mutate({ grant: { email, ...own } })
+          }
+        />
+        <Button
+          icon="rotate-ccw"
+          label={t("admin.restoreAll")}
+          disabled={!hasOwn(own)}
+          onPress={() => setOwn(NONE)}
         />
       </Row>
     </>
@@ -401,12 +428,7 @@ function Invites({ grants }: { grants: Grant[] }) {
           onPress={() =>
             invite.mutate(
               {
-                grant: {
-                  email: address,
-                  maxScenarios: null,
-                  maxSavedRuns: null,
-                  maxRunsAtOnce: null,
-                },
+                grant: { email: address, ...NONE },
               },
               { onSuccess: () => setEmail("") }
             )
