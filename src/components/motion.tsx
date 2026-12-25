@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-const MOVE_MS = 320;
+export const MOVE_MS = 320;
 const FADE_MS = 110;
 /** Starts and ends slowly, so nothing jumps */
 const EASING = Easing.bezier(0.4, 0, 0.2, 1);
@@ -23,7 +23,7 @@ AccessibilityInfo.addEventListener(
   (value) => (still = value)
 );
 
-const go = (value: Animated.Value, toValue: number, duration: number) =>
+export const go = (value: Animated.Value, toValue: number, duration: number) =>
   Animated.timing(value, {
     toValue,
     duration: still ? 0 : duration,

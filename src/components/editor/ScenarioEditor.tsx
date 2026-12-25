@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, View, useWindowDimensions } from "react-native";
 import {
   Button,
   Choice,
@@ -10,12 +10,23 @@ import {
   Panel,
   Row,
   Select,
+  Sheet,
   Text,
   Tip,
 } from "../ui";
 import { Intro } from "../Intro";
+import { DraftNotice } from "../DraftNotice";
+import { Reveal } from "../motion";
 import { AskForMore, isAboutLimits } from "../AskForMore";
+import i18n from "@/i18n";
+import { useKeepDraft } from "@/lib/drafts";
 import { saveTextFile } from "@/lib/files";
+import {
+  DEFAULT_SETTINGS,
+  type ScenarioSettings,
+  buildScenario,
+} from "@/lib/scenario/build";
+import { settingsOf, shufflePart } from "@/lib/scenario/shuffle";
 import { createRandom } from "@/lib/scenario/random";
 import {
   isWalking,
@@ -37,7 +48,9 @@ import { findProblems } from "@/lib/scenario/validate";
 import { useIsWide } from "@/lib/theme";
 import type { Selection } from "@/lib/trace";
 import { ItemSheet } from "./ItemSheet";
+import { OpenFile } from "./OpenFile";
 import { ItemRow, PlacePanel } from "./PlacePanel";
+import { RandomPanel } from "./RandomPanel";
 import { ScenarioMap } from "./ScenarioMap";
 
 export interface Draft {
@@ -47,29 +60,55 @@ export interface Draft {
 }
 
 interface ScenarioEditorProps {
+  /** What it is, to keep what wasn't saved */
+  id: string;
+  /** Changes when it is saved somewhere else */
+  version: string;
   initial: Draft;
+  /** What was changed before, and not saved */
+  restored?: Draft | null;
+  /** Begins where a new one is drawn */
+  isNew?: boolean;
   saving: boolean;
   saveError?: Error | null;
-  onSave: (draft: Draft) => void;
+  /** `forget` is for when it was really saved */
+  onSave: (draft: Draft, forget: () => void) => void;
 }
 
-type Tab = "map" | "items" | "problems";
+type Tab = "map" | "random" | "items" | "problems";
 const MAX_UNDO = 50;
 const PAGE = 50;
 
 export function ScenarioEditor({
-  initial,
+  id,
+  version,
+  initial: saved,
+  restored,
+  isNew = false,
   saving,
   saveError,
   onSave,
 }: ScenarioEditorProps) {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const [name, setName] = useState(initial.name);
-  const [description, setDescription] = useState(initial.description);
-  const [content, setContent] = useState(initial.content);
+  const screen = useWindowDimensions();
+  // It can be read again meanwhile, which changes nothing here
+  const [initial] = useState(saved);
+  const start = restored ?? initial;
+  const [name, setName] = useState(start.name);
+  const [description, setDescription] = useState(start.description);
+  const [content, setContent] = useState(start.content);
+  const [showsRestored, setShowsRestored] = useState(!!restored);
   const [past, setPast] = useState<Scenario[]>([]);
-  const [tab, setTab] = useState<Tab>("map");
+  const [tab, setTab] = useState<Tab>(isNew && !restored ? "random" : "map");
+  const [opening, setOpening] = useState(false);
+  const [settings, setSettings] = useState(() =>
+    isNew && !restored ? DEFAULT_SETTINGS : settingsOf(start.content)
+  );
+  /** The last one drawn. While it is the one open, there is nothing made by hand */
+  const [drawn, setDrawn] = useState<Scenario | null>(
+    isNew && !restored ? start.content : null
+  );
   const [place, setPlace] = useState<Point | null>(null);
   const [editing, setEditing] = useState<{ type: string; id: number } | null>(
     null
@@ -85,6 +124,48 @@ export function ScenarioEditor({
     },
     [content]
   );
+  const isDrawn = content === drawn;
+  const draw = (next: ScenarioSettings) => {
+    const city = buildScenario(next);
+    setSettings(next);
+    setDrawn(city);
+    change(city);
+  };
+  /** Many answers change in a row, and going back is to before the first */
+  const redraw = (next: ScenarioSettings) => {
+    if (!past.length) return draw(next);
+    const city = buildScenario(next);
+    setSettings(next);
+    setDrawn(city);
+    setContent(city);
+  };
+  const newSeed = () => 1 + Math.floor(Math.random() * 4294967295);
+
+  const changed =
+    name !== initial.name ||
+    description !== initial.description ||
+    content !== initial.content;
+  const draft = useMemo(
+    () => (changed ? { name, description, content } : null),
+    [changed, name, description, content]
+  );
+  const { forget, isKept } = useKeepDraft(`scenario.${id}`, version, draft);
+  const discard = () => {
+    setShowsRestored(false);
+    setName(initial.name);
+    setDescription(initial.description);
+    setContent(initial.content);
+    setPast([]);
+    if (isNew) {
+      setDrawn(initial.content);
+      setSettings(DEFAULT_SETTINGS);
+    }
+  };
+  const download = () =>
+    saveTextFile(
+      `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
+      JSON.stringify(content, null, 2)
+    );
   const undo = () => {
     setContent(past[past.length - 1]);
     setPast(past.slice(0, -1));
@@ -98,9 +179,29 @@ export function ScenarioEditor({
     open(type, selection.id);
   };
   const item = editing && findItem(content, editing.type, editing.id);
+  const map = (
+    <ScenarioMap
+      scenario={content}
+      chosenPlace={place}
+      onChoosePlace={setPlace}
+      onSelect={select}
+      zoom={!wide}
+      height={wide ? undefined : Math.max(280, screen.height * 0.45)}
+    />
+  );
+  const placePanel = place && (
+    <PlacePanel
+      showsTitle={wide}
+      scenario={content}
+      at={place}
+      onChange={change}
+      onOpen={open}
+    />
+  );
 
   return (
     <>
+      <DraftNotice open={showsRestored} onDiscard={discard} />
       <Panel>
         <View
           style={{
@@ -126,14 +227,14 @@ export function ScenarioEditor({
               onChangeText={setDescription}
             />
           </View>
-          <Row>
+          <Row wrap>
             <Button
               kind="main"
               icon="save"
               label={t("common.save")}
               disabled={!name.trim() || errors > 0}
               busy={saving}
-              onPress={() => onSave({ name, description, content })}
+              onPress={() => onSave({ name, description, content }, forget)}
             />
             <Button
               iconOnly
@@ -143,19 +244,24 @@ export function ScenarioEditor({
               onPress={undo}
             />
             <Button
-              iconOnly
               icon="download"
               label={t("editor.download")}
-              onPress={() =>
-                saveTextFile(
-                  `${name.trim().replace(/[^\p{L}\d]+/gu, "-") || "scenario"}.json`,
-                  JSON.stringify(content, null, 2)
-                )
-              }
+              onPress={download}
+            />
+            <Button
+              iconOnly
+              icon="folder"
+              label={t("editor.openFile")}
+              onPress={() => setOpening(true)}
             />
           </Row>
         </View>
         {saveError && <Notice>{saveError.message}</Notice>}
+        <Reveal open={changed && isKept !== null} gap={10}>
+          <Text kind="small" tone={isKept ? "muted" : "late"}>
+            {isKept ? t("editor.kept") : t("editor.notKept")}
+          </Text>
+        </Reveal>
         {errors > 0 && (
           <Text kind="small" tone="danger">
             {t("editor.fixErrors", { count: errors })}
@@ -169,6 +275,7 @@ export function ScenarioEditor({
           <Choice<Tab>
             options={[
               { value: "map", label: t("editor.map") },
+              { value: "random", label: t("random.tab") },
               { value: "items", label: t("editor.list") },
               {
                 value: "problems",
@@ -181,7 +288,7 @@ export function ScenarioEditor({
             onChange={setTab}
           />
         </View>
-        <Tip about={tab === "problems" ? "problems" : "mapHelp"} />
+        {wide && <Tip about={tab === "problems" ? "problems" : "mapHelp"} />}
       </Row>
 
       {tab === "map" && (
@@ -189,35 +296,76 @@ export function ScenarioEditor({
           <Intro id="editor">{t("editor.intro")}</Intro>
           <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
             <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
-              <ScenarioMap
-                scenario={content}
-                chosenPlace={place}
-                onChoosePlace={setPlace}
-                onSelect={select}
-              />
+              {map}
             </Panel>
-            {(place || wide) && (
-              <View style={{ width: wide ? 320 : undefined }}>
-                {place ? (
-                  <PlacePanel
-                    scenario={content}
-                    at={place}
-                    onChange={change}
-                    onOpen={open}
-                  />
-                ) : (
-                  <Panel>
-                    <Label kind="heading" tip="place">
-                      {t("editor.noPlace")}
-                    </Label>
-                    <Text tone="muted">{t("editor.tapPlace")}</Text>
-                  </Panel>
-                )}
+            {wide && (
+              <View style={{ width: 320 }}>
+                <Panel>
+                  {place ? (
+                    placePanel
+                  ) : (
+                    <>
+                      <Label kind="heading" tip="place">
+                        {t("editor.noPlace")}
+                      </Label>
+                      <Text tone="muted">{t("editor.tapPlace")}</Text>
+                    </>
+                  )}
+                </Panel>
               </View>
             )}
           </View>
         </>
       )}
+      {tab === "random" && (
+        <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
+          {!wide && <Panel>{map}</Panel>}
+          <View style={{ width: wide ? 360 : undefined, gap: 12 }}>
+            <RandomPanel
+              scenario={content}
+              settings={settings}
+              isDrawn={isDrawn}
+              onSettings={(next) => (isDrawn ? redraw(next) : setSettings(next))}
+              onDraw={() => draw({ ...settings, seed: newSeed() })}
+              onShuffle={(part) =>
+                change(
+                  shufflePart(content, part, settings, createRandom(newSeed()))
+                )
+              }
+            />
+          </View>
+          {wide && (
+            <Panel style={{ flex: 1, minWidth: 0, alignSelf: "flex-start" }}>
+              {map}
+            </Panel>
+          )}
+        </View>
+      )}
+      {!wide && place && !editing && (
+        <Sheet
+          open
+          title={t("editor.place", { at: place.join(", ") })}
+          onClose={() => setPlace(null)}
+        >
+          {placePanel}
+        </Sheet>
+      )}
+      <Sheet
+        open={opening}
+        title={t("editor.openFile")}
+        onClose={() => setOpening(false)}
+      >
+        <Text tone="muted">{t("editor.openFileText")}</Text>
+        <OpenFile
+          onReady={(fileName, city) => {
+            setOpening(false);
+            change(city);
+            setSettings(settingsOf(city));
+            if (isNew && name === initial.name) setName(fileName);
+            setTab("map");
+          }}
+        />
+      </Sheet>
       {tab === "items" && <Items scenario={content} onOpen={open} />}
       {tab === "problems" && (
         <Panel>
@@ -317,6 +465,11 @@ function Items({
   onOpen: (type: string, id: number) => void;
 }) {
   const { t } = useTranslation();
+  // A file can have others, which keep the name they have in EdgeSimPy
+  const nameOf = (type: string) =>
+    i18n.exists(`editor.types.${type}`)
+      ? t(`editor.types.${type}` as "editor.types.User")
+      : type;
   const types = Object.keys(scenario).filter((type) => scenario[type].length);
   const [type, setType] = useState(types.includes("User") ? "User" : types[0]);
   const [search, setSearch] = useState("");
@@ -332,6 +485,7 @@ function Items({
     );
   return (
     <Panel>
+      <Text tone="muted">{t("editor.everything")}</Text>
       <Select
         label={t("editor.type")}
         value={type}
@@ -341,7 +495,7 @@ function Items({
         }}
         options={types.map((value) => ({
           value,
-          label: `${value} (${scenario[value].length})`,
+          label: `${nameOf(value)} (${scenario[value].length})`,
         }))}
       />
       <Field
@@ -355,7 +509,7 @@ function Items({
         keyExtractor={(item) => String(item.attributes.id)}
         renderItem={({ item }) => (
           <ItemRow
-            title={`${type} ${item.attributes.id}`}
+            title={`${nameOf(type)} ${item.attributes.id}`}
             detail={describe(item)}
             onPress={() => onOpen(type, item.attributes.id)}
           />

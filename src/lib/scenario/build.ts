@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: ScenarioSettings = {
 
 const LINK_DELAY = 10;
 
-const SIZES: Record<ServiceSize, [cpu: number, memory: number][]> = {
+export const SIZES: Record<ServiceSize, [cpu: number, memory: number][]> = {
   light: [
     [1, 1024],
     [2, 1024],
@@ -124,8 +124,8 @@ export function buildScenario(settings: ScenarioSettings): Scenario {
   return scenario;
 }
 
-function toleratedDelay(
-  { tolerance, cloudDelay }: ScenarioSettings,
+export function toleratedDelay(
+  { tolerance, cloudDelay }: Pick<ScenarioSettings, "tolerance" | "cloudDelay">,
   random: Random
 ) {
   const strict = () => between(random, 30, 45);
@@ -277,7 +277,7 @@ const hexadecimal = (random: Random) =>
     ""
   );
 
-function shuffle<T>(random: Random, items: T[]): T[] {
+export function shuffle<T>(random: Random, items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

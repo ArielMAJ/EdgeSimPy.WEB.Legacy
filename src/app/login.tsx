@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Redirect, router } from "expo-router";
-import { useState } from "react";
+import { Href, Redirect, router } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   FORM_GAP,
   AuthField,
@@ -13,13 +13,21 @@ import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Reveal } from "@/components/motion";
 import { Button, Notice, Sheet } from "@/components/ui";
-import { AboutThisApp, AboutTheSimulator } from "@/components/About";
+import { AboutTheAuthor, AboutThePapers } from "@/components/About";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
+import i18n from "@/i18n";
 import { APP_NAME } from "@/lib/about";
 import { graphql, queries } from "@/lib/api";
 import { useSomeHave } from "@/lib/data";
 import { isGoodPassword } from "@/lib/password";
+import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
+
+function GoBack({ account }: { account: string | null }) {
+  const [page] = useState(() => returnTo.read(account));
+  useEffect(returnTo.clear, []);
+  return <Redirect href={page as Href} />;
+}
 
 export default function Login() {
   const { t } = useTranslation();
@@ -43,7 +51,7 @@ export default function Login() {
   });
   const full = registering && accepts.data === false;
 
-  if (session.token) return <Redirect href="/" />;
+  if (session.token) return <GoBack account={session.account} />;
 
   const incomplete =
     !email.trim() ||
@@ -107,6 +115,13 @@ export default function Login() {
       <Reveal open={registering} gap={FORM_GAP}>
         <PasswordRules password={password} />
       </Reveal>
+      <Reveal open={!!session.ended && !error} gap={FORM_GAP}>
+        <Notice tone="muted">
+          {session.ended === "elsewhere"
+            ? t("auth.elsewhere")
+            : i18n.t("errors:expired")}
+        </Notice>
+      </Reveal>
       <Reveal open={!!error} gap={FORM_GAP}>
         <Notice>{error?.message}</Notice>
       </Reveal>
@@ -136,8 +151,8 @@ export default function Login() {
         title={t("about.title", { app: APP_NAME })}
         onClose={() => setAbout(false)}
       >
-        <AboutThisApp />
-        <AboutTheSimulator />
+        <AboutTheAuthor />
+        <AboutThePapers />
       </Sheet>
     </AuthScreen>
   );

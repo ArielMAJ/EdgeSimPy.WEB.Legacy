@@ -49,7 +49,7 @@ export const SERVER_MODELS = {
 } as const;
 export type ServerModel = keyof typeof SERVER_MODELS;
 
-const clone = (scenario: Scenario): Scenario =>
+export const clone = (scenario: Scenario): Scenario =>
   JSON.parse(JSON.stringify(scenario));
 
 export const nextId = (scenario: Scenario, type: string): number =>
@@ -63,7 +63,7 @@ const push = (scenario: Scenario, type: string, item: Item): Reference => {
   return ref(type, item.attributes.id);
 };
 
-const link = (item: Item | undefined, field: string, reference: Reference) => {
+export const link = (item: Item | undefined, field: string, reference: Reference) => {
   if (item) (item.relationships[field] ??= []).push(reference);
 };
 
@@ -509,7 +509,7 @@ function orphansOf(scenario: Scenario, type: string, removed: Item) {
   return orphans;
 }
 
-function dropReferences(
+export function dropReferences(
   scenario: Scenario,
   type: string,
   ids: Set<number>,

@@ -19,7 +19,8 @@
     "password": "Password",
     "amountOf": "{{used}} of {{total}}",
     "on": "{{algorithm}} on {{scenario}}",
-    "notFound": "Nothing matches."
+    "notFound": "Nothing matches.",
+    "back": "Back"
   },
   "count": {
     "credit_one": "{{count}} credit",
@@ -57,7 +58,12 @@
     "dark": "Dark",
     "darkMode": "Dark mode"
   },
+  "draft": {
+    "text": "These are your changes from before, which weren't saved yet.",
+    "discard": "Discard them"
+  },
   "auth": {
+    "elsewhere": "You logged in somewhere else, so this login ended. Log in to continue here.",
     "welcomeBack": "Welcome back",
     "createYour": "Create your account",
     "itIsFree": "It is free, and an example city is ready to try.",
@@ -103,15 +109,15 @@
   },
   "about": {
     "title": "About {{app}}",
-    "app": "{{app}} is a place to design cities, simulate them and watch where their services run, without writing code. It was made by {{author}}.",
+    "role": "Software engineer, professor and PhD student",
+    "author": "I build backend and AI systems that solve everyday problems. I am a software engineer at Certisign, a professor at SENAI CIMATEC and a PhD student in Computer Science at UFBA.",
+    "app": "I made {{app}} so that anyone can design a city, simulate it and see where its services run, without writing code.",
     "portfolio": "Portfolio",
     "code": "Code of this app",
-    "simulator": "EdgeSimPy, the simulator",
-    "simulatorText": "The simulations run on EdgeSimPy, an open source simulator created by {{authors}}. {{app}} is an independent project, which they didn't make and don't endorse.",
-    "authors": "Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros",
-    "cite": "If you use these results in your research, cite their paper.",
-    "paper": "Read the paper",
-    "simulatorCode": "EdgeSimPy on GitHub"
+    "ignis": "This one is ours. I wrote its paper with {{coauthor}} and the other authors below.",
+    "thea": "By other researchers. It is here to compare with.",
+    "simulator": "{{app}} is an independent project. The simulations run on EdgeSimPy, by Paulo S. Souza, Tiago Ferreto and Rodrigo N. Calheiros.",
+    "simulatorPaper": "If you use the results, cite their paper."
   },
   "start": {
     "title": "Start here",
@@ -241,9 +247,6 @@
     "deleteThis": "Delete {{name}}?",
     "deleteText": "It will be gone for good. Simulations you already made with it stay.",
     "noFile": "Its file was never uploaded",
-    "describeCity": "Describe a city",
-    "bringFile": "Bring a file",
-    "introNew": "Describe the city and see it on the map as you change it. Then you can adjust every server and user one by one.",
     "myCity": "My city",
     "fileText": "If you already use EdgeSimPy, bring one of its datasets, in JSON.",
     "chooseFile": "Choose a file",
@@ -252,7 +255,6 @@
     "notMine": "This scenario is by {{name}}. Saving makes a copy that is yours."
   },
   "setup": {
-    "city": "City",
     "across": "Places across",
     "down": "Places down",
     "servers": "Servers",
@@ -274,22 +276,19 @@
     "toleranceTip": "Answers slower than this count as late. Low is 30 to 45 ms, which the cloud usually can't meet. High is enough for the cloud.",
     "low": "Low",
     "medium": "Mixed",
-    "high": "High",
-    "yourCity": "Your city",
-    "mixItUp": "Mix it up",
-    "use": "Use this city"
+    "high": "High"
   },
   "editor": {
     "name": "Name",
     "description": "Description",
     "descriptionHint": "What do you want to find out with it?",
-    "download": "Download as JSON",
-    "fixErrors_one": "Fix the error under Problems to save it.",
-    "fixErrors_other": "Fix the {{count}} errors under Problems to save it.",
+    "download": "Download",
+    "fixErrors_one": "Fix the error under Issues to save it.",
+    "fixErrors_other": "Fix the {{count}} errors under Issues to save it.",
     "map": "Map",
-    "list": "List",
-    "problems": "Problems",
-    "problemsCount": "Problems ({{amount}})",
+    "list": "All",
+    "problems": "Issues",
+    "problemsCount": "Issues {{amount}}",
     "intro": "Tap a place (a circle) to add servers and users to it. Tap a server or a user to change it.",
     "noPlace": "No place chosen",
     "tapPlace": "Tap a place on the map to see what it has and add to it.",
@@ -302,7 +301,25 @@
     "walksAround": "Walks around",
     "empty": "This scenario is empty.",
     "type": "Type",
-    "showMoreLeft": "Show more ({{left}} left)"
+    "showMoreLeft": "Show more ({{left}} left)",
+    "openFile": "Open a file",
+    "openFileText": "It takes the place of the city that is open. You can undo it.",
+    "kept": "Not saved yet. A draft stays in this browser until you save or discard it.",
+    "notKept": "Not saved yet, and this browser can't keep a draft. Download it to be safe.",
+    "everything": "Everything the city has. Open any part to change it by hand.",
+    "types": {
+      "NetworkSwitch": "Network switches",
+      "NetworkLink": "Network links",
+      "BaseStation": "Base stations",
+      "User": "Users",
+      "ContainerLayer": "Container layers",
+      "ContainerImage": "Container images",
+      "Service": "Services",
+      "ContainerRegistry": "Container registries",
+      "Application": "Applications",
+      "EdgeServer": "Servers",
+      "CircularDurationAndIntervalAccessPattern": "Access patterns"
+    }
   },
   "place": {
     "nothing": "Nothing here yet.",
@@ -488,7 +505,8 @@
       "simulation": "Simulation",
       "results": "Results",
       "account": "Account"
-    }
+    },
+    "up": "Go up to the options"
   },
   "account": {
     "loading": "Loading your account",
@@ -617,7 +635,9 @@
     "remove": "Remove {{email}}",
     "save": "Save",
     "moderate": "This is not yours. As an admin, you can make it private again.",
-    "makePrivate": "Make it private"
+    "makePrivate": "Make it private",
+    "copyLink": "Copy link",
+    "copied": "Link copied"
   },
   "algorithms": {
     "hints": {
@@ -639,11 +659,8 @@
     "description": "Description",
     "descriptionHint": "How it decides, in a sentence",
     "startFrom": "Start from",
-    "blank": "Small example",
+    "blank": "Simple",
     "file": "My file",
-    "fileText": "A Python file with a function called algorithm.",
-    "chooseFile": "Choose the file",
-    "create": "Create and open the editor",
     "code": "Code",
     "history": "History",
     "save": "Save version",
@@ -663,8 +680,6 @@
     "deleteText": "All its versions are deleted. The simulations made with it stay, but can't open its code any more.",
     "saved": "Saved",
     "notSaved": "Not saved yet",
-    "draft": "These are your changes from before, which weren't saved yet.",
-    "discard": "Discard them",
     "oldVersion": "This is version {{number}}. The last one is {{last}}.",
     "openLast": "Open the last one",
     "restore": "Bring this version back",
@@ -691,6 +706,82 @@
       "async": "Asynchronous code can't be used here.",
       "entry": "It needs a function “def algorithm(parameters):”, which runs in every step.",
       "tooLong": "The code is too long. It can have up to 100 thousand characters."
-    }
+    },
+    "myAlgorithm": "My algorithm",
+    "nameFirst": "Give it a name first.",
+    "replaced": "The code you had changed was replaced.",
+    "bringBack": "Bring it back",
+    "draftKept": "Draft, not saved yet",
+    "changeHere": "Change it right here",
+    "bigger": "Use the whole screen",
+    "smaller": "Leave the whole screen",
+    "height": "Height of the editor"
+  },
+  "zoom": {
+    "all": "See all of it",
+    "closer": "Closer",
+    "farther": "Farther"
+  },
+  "random": {
+    "tab": "Random",
+    "title": "Draw at random",
+    "text": "Nobody chose what you see: where servers and users are, what each service needs and where people walk are drawn at random. Draw again until you like it, and use undo to go back.",
+    "all": "Draw everything again",
+    "replaces": "This makes a whole new city in the place of this one. You can undo it.",
+    "only": "Or only a part, and the rest stays as it is",
+    "parts": {
+      "servers": "Where servers are",
+      "users": "Where users are",
+      "needs": "What services need",
+      "walks": "Where people walk"
+    },
+    "answers": "What the city is like",
+    "asYouChange": "The city is drawn again as you change these.",
+    "whenYouPress": "This city changed after it was drawn, so these only count when you draw everything again.",
+    "drawThis": "Draw a city like this"
+  },
+  "notHere": {
+    "title": "You can't open this",
+    "text": "It may have been deleted, or it isn't shared with this account. If someone sent you the link, ask them to share it with the email you logged in with.",
+    "confirm": "If it was shared with you, confirm your email first. We sent you a link."
+  },
+  "paper": {
+    "name": "Paper",
+    "open": "Open the paper",
+    "more": "Read all",
+    "less": "Show less"
+  },
+  "publish": {
+    "text": "An admin reads it before everyone can see it. Until then, only the people you chose can.",
+    "changeText": "Everyone sees it already. An admin reads the changes to its paper before they appear.",
+    "paper": "Its paper",
+    "paperText": "Optional. Paste the link or the DOI and we fill in the rest, or write it yourself.",
+    "link": "Link or DOI",
+    "fillIn": "Fill in",
+    "title": "Title",
+    "authors": "Authors",
+    "abstract": "Abstract",
+    "ask": "Ask to publish",
+    "askChange": "Ask to change",
+    "publish": "Publish",
+    "waiting": "You asked on {{date}}. An admin still has to answer.",
+    "giveUp": "Cancel the request",
+    "change": "Change it",
+    "refused": "An admin didn't approve it. You can change it and ask again.",
+    "refusedBecause": "An admin didn't approve it: {{reason}}"
+  },
+  "requests": {
+    "title": "Waiting for your answer",
+    "short": "Requests",
+    "text": "People want to show these algorithms to everyone.",
+    "none": "Nothing is waiting.",
+    "by": "{{name}}, {{date}}",
+    "noPaper": "It has no paper.",
+    "read": "Read the code",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "refuseThis": "Refuse {{name}}?",
+    "reason": "Why",
+    "reasonHint": "Optional. Its owner sees this."
   }
 }

@@ -4,6 +4,7 @@
   "wrongLogin": "E-mail ou senha incorretos.",
   "logInFailed": "Ocorreu um erro ao entrar.",
   "expired": "Sua sessão expirou. Entre de novo.",
+  "commonPassword": "Esta senha é muito comum. Escolha outra.",
   "logInFirst": "Entre para continuar.",
   "loginDown": "O serviço de login não está disponível. Tente de novo em breve.",
   "simulatorDown": "O serviço de simulação não está disponível. Tente de novo em breve.",
@@ -62,5 +63,12 @@
   "resultsTooBig": "Os resultados são grandes demais. Tente menos passos ou um cenário menor.",
   "sandboxBusy": "O lugar onde rodam os algoritmos próprios está ocupado, ou chegou ao limite deste mês. Os exemplos ainda funcionam. Tente mais tarde.",
   "sandboxOff": "Algoritmos próprios ainda não rodam neste sistema.",
-  "onlyOwner": "Só quem criou pode mudar."
+  "onlyOwner": "Só quem criou pode mudar.",
+  "needsApproval": "Um admin precisa aprovar antes de todos poderem ver.",
+  "noDoi": "Não há um DOI neste link. Escreva os dados à mão.",
+  "paperNotFound": "Não encontramos este artigo. Confira o link, ou escreva os dados à mão.",
+  "papersDown": "Não conseguimos ler artigos agora. Tente de novo em breve, ou escreva os dados.",
+  "linkStart": "O link precisa começar com https://",
+  "titleFirst": "Escreva o título do artigo.",
+  "paperTooLong": "Este texto é longo demais. Use até {{count}} caracteres."
 }

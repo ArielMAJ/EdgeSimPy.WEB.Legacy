@@ -1,22 +1,26 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Actions } from "@/components/algorithms/Actions";
 import { History } from "@/components/algorithms/History";
 import { Workbench } from "@/components/algorithms/Workbench";
 import { Whose } from "@/components/Hub";
+import { PaperDetails } from "@/components/Paper";
+import { Reveal } from "@/components/motion";
 import {
   Button,
   Choice,
   Fetched,
+  Icon,
   Notice,
+  Panel,
   Row,
   Screen,
   Text,
 } from "@/components/ui";
-import { useDraft } from "@/lib/algorithms/drafts";
-import type { Algorithm } from "@/lib/api";
+import { useDraft } from "@/lib/drafts";
+import type { Algorithm, Paper } from "@/lib/api";
 import {
   useAlgorithm,
   useAlgorithmCode,
@@ -38,6 +42,32 @@ export default function AlgorithmScreen() {
         {(data) => <Content key={id} algorithm={data} />}
       </Fetched>
     </Screen>
+  );
+}
+
+/** Closed, so that the code comes first. */
+function PaperBox({ paper }: { paper: Paper }) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Panel style={{ paddingVertical: 10, gap: 10 }}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={isOpen}
+        onPress={() => setIsOpen(!isOpen)}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+      >
+        <Icon name="book-open" size={15} />
+        <Text style={{ flex: 1 }} numberOfLines={1}>
+          <Text kind="strong">{t("paper.name")}: </Text>
+          {paper.title}
+        </Text>
+        <Icon name={isOpen ? "chevron-up" : "chevron-down"} />
+      </Pressable>
+      <Reveal open={isOpen} gap={10}>
+        <PaperDetails paper={paper} />
+      </Reveal>
+    </Panel>
   );
 }
 
@@ -70,6 +100,7 @@ function Content({ algorithm }: { algorithm: Algorithm }) {
           </Row>
         </View>
       )}
+      {algorithm.paper && <PaperBox paper={algorithm.paper} />}
       {!algorithm.isExample && (
         <View style={{ maxWidth: 380 }}>
           <Choice
@@ -121,7 +152,7 @@ function Code({
   // The one it opened with. The ones saved from here don't start the editor again
   const [first] = useState(version);
   const saved = useAlgorithmCode(algorithm.id, first);
-  const draft = useDraft(algorithm.id);
+  const draft = useDraft<string>(`algorithm.${algorithm.id}`, String(first));
   const readOnly = !algorithm.mine || version !== algorithm.latestVersion;
   if (draft === undefined) return null;
   return (
@@ -131,7 +162,7 @@ function Code({
           algorithm={algorithm}
           version={first}
           code={code}
-          draft={!readOnly && draft?.version === first ? draft.code : undefined}
+          draft={(!readOnly && draft) || undefined}
           readOnly={readOnly}
           line={line}
         />

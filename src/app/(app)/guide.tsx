@@ -16,8 +16,12 @@ export default function Guide() {
   const theme = useTheme();
   const hidden = useHiddenHints();
   const [part, setPart] = useState(GUIDE[0].id);
+  const [options, setOptions] = useState(0);
   return (
-    <Screen title={t("nav.guide")}>
+    <Screen
+      title={t("nav.guide")}
+      upTo={wide ? undefined : { y: options, label: t("guide.up") }}
+    >
       <Panel style={{ gap: 18, padding: wide ? 28 : 18 }}>
         <Text style={{ fontSize: 16, lineHeight: 25, maxWidth: 760 }}>
           {t("guide.intro")}
@@ -70,14 +74,16 @@ export default function Guide() {
       <Text kind="title" accessibilityRole="header" style={{ marginTop: 10 }}>
         {t("guide.words")}
       </Text>
-      <Choice
-        options={GUIDE.map(({ id }) => ({
-          value: id,
-          label: wide ? t(`guide.parts.${id}`) : t(`guide.short.${id}`),
-        }))}
-        value={part}
-        onChange={setPart}
-      />
+      <View onLayout={({ nativeEvent }) => setOptions(nativeEvent.layout.y)}>
+        <Choice
+          options={GUIDE.map(({ id }) => ({
+            value: id,
+            label: wide ? t(`guide.parts.${id}`) : t(`guide.short.${id}`),
+          }))}
+          value={part}
+          onChange={setPart}
+        />
+      </View>
       <Panel style={{ padding: wide ? 28 : 18 }}>
         <Swap text={part}>
           {(shown) => (

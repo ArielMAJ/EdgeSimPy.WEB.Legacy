@@ -19,7 +19,8 @@
     "password": "Senha",
     "amountOf": "{{used}} de {{total}}",
     "on": "{{algorithm}} em {{scenario}}",
-    "notFound": "Nada encontrado."
+    "notFound": "Nada encontrado.",
+    "back": "Voltar"
   },
   "count": {
     "credit_one": "{{count}} crédito",
@@ -63,7 +64,12 @@
     "dark": "Escuro",
     "darkMode": "Modo escuro"
   },
+  "draft": {
+    "text": "Estas são suas mudanças de antes, que ainda não foram salvas.",
+    "discard": "Descartar"
+  },
   "auth": {
+    "elsewhere": "Você entrou em outro lugar, então esta sessão terminou. Entre para continuar aqui.",
     "welcomeBack": "Boas-vindas de volta",
     "createYour": "Crie sua conta",
     "itIsFree": "É grátis, e uma cidade de exemplo já está pronta para testar.",
@@ -109,15 +115,15 @@
   },
   "about": {
     "title": "Sobre o {{app}}",
-    "app": "O {{app}} é um lugar para criar cidades, simulá-las e ver onde os serviços delas rodam, sem escrever código. Foi feito por {{author}}.",
+    "role": "Engenheiro de software, professor e doutorando",
+    "author": "Construo sistemas de backend e de IA que resolvem problemas do dia a dia. Sou engenheiro de software na Certisign, professor no SENAI CIMATEC e doutorando em Ciência da Computação na UFBA.",
+    "app": "Fiz o {{app}} para que qualquer pessoa possa criar uma cidade, simulá-la e ver onde os serviços dela rodam, sem escrever código.",
     "portfolio": "Portfólio",
     "code": "Código deste app",
-    "simulator": "EdgeSimPy, o simulador",
-    "simulatorText": "As simulações rodam no EdgeSimPy, um simulador de código aberto criado por {{authors}}. O {{app}} é um projeto independente, que não foi feito nem é endossado por eles.",
-    "authors": "Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros",
-    "cite": "Se usar estes resultados na sua pesquisa, cite o artigo deles.",
-    "paper": "Ler o artigo",
-    "simulatorCode": "EdgeSimPy no GitHub"
+    "ignis": "Este é nosso. Escrevi o artigo com {{coauthor}} e os outros autores abaixo.",
+    "thea": "De outros pesquisadores. Está aqui para comparar.",
+    "simulator": "O {{app}} é um projeto independente. As simulações rodam no EdgeSimPy, de Paulo S. Souza, Tiago Ferreto e Rodrigo N. Calheiros.",
+    "simulatorPaper": "Se usar os resultados, cite o artigo deles."
   },
   "start": {
     "title": "Comece aqui",
@@ -250,9 +256,6 @@
     "deleteThis": "Apagar {{name}}?",
     "deleteText": "Ele será perdido para sempre. As simulações que você já fez com ele ficam.",
     "noFile": "O arquivo dele nunca foi enviado",
-    "describeCity": "Descrever uma cidade",
-    "bringFile": "Trazer um arquivo",
-    "introNew": "Descreva a cidade e veja no mapa enquanto muda. Depois você pode ajustar cada servidor e usuário um por um.",
     "myCity": "Minha cidade",
     "fileText": "Se você já usa o EdgeSimPy, traga um dos conjuntos de dados dele, em JSON.",
     "chooseFile": "Escolher um arquivo",
@@ -261,7 +264,6 @@
     "notMine": "Este cenário é de {{name}}. Salvar faz uma cópia que é sua."
   },
   "setup": {
-    "city": "Cidade",
     "across": "Lugares na largura",
     "down": "Lugares na altura",
     "servers": "Servidores",
@@ -283,23 +285,20 @@
     "toleranceTip": "Respostas mais lentas que isso contam como atrasadas. Baixo é de 30 a 45 ms, o que a nuvem geralmente não consegue. Alto é suficiente para a nuvem.",
     "low": "Baixo",
     "medium": "Variado",
-    "high": "Alto",
-    "yourCity": "Sua cidade",
-    "mixItUp": "Embaralhar",
-    "use": "Usar esta cidade"
+    "high": "Alto"
   },
   "editor": {
     "name": "Nome",
     "description": "Descrição",
     "descriptionHint": "O que você quer descobrir com ele?",
-    "download": "Baixar como JSON",
-    "fixErrors_one": "Corrija o erro em Problemas para salvar.",
-    "fixErrors_other": "Corrija os {{count}} erros em Problemas para salvar.",
-    "fixErrors_zero": "Corrija os {{count}} erros em Problemas para salvar.",
+    "download": "Baixar",
+    "fixErrors_one": "Corrija o erro em Avisos para salvar.",
+    "fixErrors_other": "Corrija os {{count}} erros em Avisos para salvar.",
+    "fixErrors_zero": "Corrija os {{count}} erros em Avisos para salvar.",
     "map": "Mapa",
-    "list": "Lista",
-    "problems": "Problemas",
-    "problemsCount": "Problemas ({{amount}})",
+    "list": "Tudo",
+    "problems": "Avisos",
+    "problemsCount": "Avisos {{amount}}",
     "intro": "Toque em um lugar (um círculo) para adicionar servidores e usuários. Toque em um servidor ou usuário para mudá-lo.",
     "noPlace": "Nenhum lugar escolhido",
     "tapPlace": "Toque em um lugar no mapa para ver o que ele tem e adicionar algo.",
@@ -312,7 +311,25 @@
     "walksAround": "Anda pela cidade",
     "empty": "Este cenário está vazio.",
     "type": "Tipo",
-    "showMoreLeft": "Mostrar mais (faltam {{left}})"
+    "showMoreLeft": "Mostrar mais (faltam {{left}})",
+    "openFile": "Abrir um arquivo",
+    "openFileText": "Ele entra no lugar da cidade que está aberta. Dá para desfazer.",
+    "kept": "Ainda não foi salvo. Um rascunho fica neste navegador até você salvar ou descartar.",
+    "notKept": "Ainda não foi salvo, e este navegador não consegue guardar um rascunho. Baixe para garantir.",
+    "everything": "Tudo o que a cidade tem. Abra qualquer parte para mudar à mão.",
+    "types": {
+      "NetworkSwitch": "Switches de rede",
+      "NetworkLink": "Ligações de rede",
+      "BaseStation": "Estações base",
+      "User": "Usuários",
+      "ContainerLayer": "Camadas de contêiner",
+      "ContainerImage": "Imagens de contêiner",
+      "Service": "Serviços",
+      "ContainerRegistry": "Registros de contêiner",
+      "Application": "Aplicações",
+      "EdgeServer": "Servidores",
+      "CircularDurationAndIntervalAccessPattern": "Padrões de acesso"
+    }
   },
   "place": {
     "nothing": "Nada aqui ainda.",
@@ -504,7 +521,8 @@
       "simulation": "Simulação",
       "results": "Resultados",
       "account": "Conta"
-    }
+    },
+    "up": "Subir até as opções"
   },
   "account": {
     "loading": "Carregando sua conta",
@@ -635,7 +653,9 @@
     "remove": "Remover {{email}}",
     "save": "Salvar",
     "moderate": "Isto não é seu. Como admin, você pode deixar privado de novo.",
-    "makePrivate": "Deixar privado"
+    "makePrivate": "Deixar privado",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado"
   },
   "algorithms": {
     "hints": {
@@ -657,11 +677,8 @@
     "description": "Descrição",
     "descriptionHint": "Como ele decide, em uma frase",
     "startFrom": "Começar com",
-    "blank": "Exemplo pequeno",
+    "blank": "Simples",
     "file": "Meu arquivo",
-    "fileText": "Um arquivo Python com uma função chamada algorithm.",
-    "chooseFile": "Escolher o arquivo",
-    "create": "Criar e abrir o editor",
     "code": "Código",
     "history": "Histórico",
     "save": "Salvar versão",
@@ -681,8 +698,6 @@
     "deleteText": "Todas as versões dele são excluídas. As simulações feitas com ele ficam, mas não abrem mais o código.",
     "saved": "Salvo",
     "notSaved": "Ainda não salvo",
-    "draft": "Estas são suas mudanças de antes, que ainda não foram salvas.",
-    "discard": "Descartar",
     "oldVersion": "Esta é a versão {{number}}. A última é a {{last}}.",
     "openLast": "Abrir a última",
     "restore": "Trazer esta versão de volta",
@@ -709,6 +724,82 @@
       "async": "Código assíncrono não pode ser usado aqui.",
       "entry": "Precisa de uma função “def algorithm(parameters):”, que roda em cada passo.",
       "tooLong": "O código é longo demais. Pode ter até 100 mil caracteres."
-    }
+    },
+    "myAlgorithm": "Meu algoritmo",
+    "nameFirst": "Dê um nome primeiro.",
+    "replaced": "O código que você tinha mudado foi trocado.",
+    "bringBack": "Trazer de volta",
+    "draftKept": "Rascunho, ainda não salvo",
+    "changeHere": "Mude aqui mesmo",
+    "bigger": "Usar a tela inteira",
+    "smaller": "Sair da tela inteira",
+    "height": "Altura do editor"
+  },
+  "zoom": {
+    "all": "Ver tudo",
+    "closer": "Aproximar",
+    "farther": "Afastar"
+  },
+  "random": {
+    "tab": "Sortear",
+    "title": "Sortear",
+    "text": "Ninguém escolheu o que você vê: onde ficam servidores e usuários, o que cada serviço precisa e por onde as pessoas andam são sorteados. Sorteie de novo até gostar, e use desfazer para voltar.",
+    "all": "Sortear tudo de novo",
+    "replaces": "Isso cria uma cidade nova no lugar desta. Dá para desfazer.",
+    "only": "Ou só uma parte, e o resto fica como está",
+    "parts": {
+      "servers": "Onde ficam os servidores",
+      "users": "Onde ficam os usuários",
+      "needs": "O que os serviços precisam",
+      "walks": "Por onde as pessoas andam"
+    },
+    "answers": "Como é a cidade",
+    "asYouChange": "A cidade é sorteada de novo conforme você muda isto.",
+    "whenYouPress": "Esta cidade mudou depois do sorteio, então isto só vale quando sortear tudo de novo.",
+    "drawThis": "Sortear uma cidade assim"
+  },
+  "notHere": {
+    "title": "Você não pode abrir isto",
+    "text": "Pode ter sido excluído, ou não foi compartilhado com esta conta. Se alguém enviou o link, peça para compartilhar com o e-mail que você usou para entrar.",
+    "confirm": "Se foi compartilhado com você, confirme antes o seu e-mail. Enviamos um link para você."
+  },
+  "paper": {
+    "name": "Artigo",
+    "open": "Abrir o artigo",
+    "more": "Ler tudo",
+    "less": "Mostrar menos"
+  },
+  "publish": {
+    "text": "Um admin lê antes de todos poderem ver. Até lá, só quem você escolheu pode.",
+    "changeText": "Todos já podem ver. Um admin lê as mudanças no artigo antes de elas aparecerem.",
+    "paper": "O artigo dele",
+    "paperText": "Opcional. Cole o link ou o DOI e preenchemos o resto, ou escreva você.",
+    "link": "Link ou DOI",
+    "fillIn": "Preencher",
+    "title": "Título",
+    "authors": "Autores",
+    "abstract": "Resumo",
+    "ask": "Pedir para publicar",
+    "askChange": "Pedir a mudança",
+    "publish": "Publicar",
+    "waiting": "Você pediu em {{date}}. Um admin ainda precisa responder.",
+    "giveUp": "Cancelar o pedido",
+    "change": "Mudar",
+    "refused": "Um admin não aprovou. Você pode mudar e pedir de novo.",
+    "refusedBecause": "Um admin não aprovou: {{reason}}"
+  },
+  "requests": {
+    "title": "Esperando sua resposta",
+    "short": "Pedidos",
+    "text": "Pessoas querem mostrar estes algoritmos a todos.",
+    "none": "Nada está esperando.",
+    "by": "{{name}}, {{date}}",
+    "noPaper": "Não tem artigo.",
+    "read": "Ler o código",
+    "approve": "Aprovar",
+    "refuse": "Recusar",
+    "refuseThis": "Recusar {{name}}?",
+    "reason": "Por quê",
+    "reasonHint": "Opcional. O dono vê isto."
   }
 }

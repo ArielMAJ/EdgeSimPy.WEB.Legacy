@@ -1,49 +1,61 @@
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
-import { APP_NAME, AUTHOR, SIMULATOR } from "@/lib/about";
-import { Button, IconName, Row, Text } from "./ui";
+import { APP_NAME, AUTHOR, PAPERS, SIMULATOR } from "@/lib/about";
+import { PaperDetails } from "./Paper";
+import { Avatar, Button, IconName, Row, Text } from "./ui";
 
-/** Who made this app, and the simulator it uses. */
-export function AboutThisApp() {
+/** Who made this app. */
+export function AboutTheAuthor() {
   const { t } = useTranslation();
   return (
-    <View style={{ gap: 12 }}>
-      <Text>{t("about.app", { app: APP_NAME, author: AUTHOR.name })}</Text>
+    <View style={{ gap: 14 }}>
+      <Row gap={14}>
+        <Avatar name={AUTHOR.name} size={56} />
+        <View style={{ flex: 1 }}>
+          <Text kind="title">{AUTHOR.name}</Text>
+          <Text tone="muted">{t("about.role")}</Text>
+        </View>
+      </Row>
+      <Text style={{ fontSize: 15, lineHeight: 23 }}>{t("about.author")}</Text>
+      <Text style={{ fontSize: 15, lineHeight: 23 }}>
+        {t("about.app", { app: APP_NAME })}
+      </Text>
       <Row wrap>
         <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
-        <Open icon="github" label="GitHub" url={AUTHOR.github} />
         <Open icon="linkedin" label="LinkedIn" url={AUTHOR.linkedin} />
+        <Open icon="github" label="GitHub" url={AUTHOR.github} />
         <Open icon="code" label={t("about.code")} url={AUTHOR.code} />
       </Row>
     </View>
   );
 }
 
-export function AboutTheSimulator() {
+/** Where the algorithms that come with the app are from. */
+export function AboutThePapers() {
   const { t } = useTranslation();
   return (
-    <View style={{ gap: 12 }}>
-      <Text>
-        {t("about.simulatorText", {
-          app: APP_NAME,
-          authors: t("about.authors"),
-        })}
-      </Text>
-      <View style={{ gap: 2 }}>
-        <Text kind="strong">{SIMULATOR.paperTitle}</Text>
-        <Text tone="muted">
-          {t("about.authors")}. {SIMULATOR.publishedIn}.
-        </Text>
+    <View style={{ gap: 18 }}>
+      <View style={{ gap: 8 }}>
+        <Text kind="heading">Ignis</Text>
+        <Text>{t("about.ignis", { coauthor: PAPERS.ignis.coauthor })}</Text>
+        <PaperDetails paper={PAPERS.ignis} />
       </View>
-      <Text>{t("about.cite")}</Text>
-      <Row wrap>
-        <Open icon="file-text" label={t("about.paper")} url={SIMULATOR.paper} />
-        <Open
-          icon="github"
-          label={t("about.simulatorCode")}
-          url={SIMULATOR.code}
-        />
-      </Row>
+      <View style={{ gap: 8 }}>
+        <Text kind="heading">Thea</Text>
+        <Text>{t("about.thea")}</Text>
+        <PaperDetails paper={PAPERS.thea} />
+      </View>
+      <Text kind="small" tone="muted">
+        {t("about.simulator", { app: APP_NAME })}{" "}
+        <Text
+          kind="small"
+          accessibilityRole="link"
+          style={{ textDecorationLine: "underline" }}
+          onPress={() => Linking.openURL(SIMULATOR.paper)}
+        >
+          {t("about.simulatorPaper")}
+        </Text>
+      </Text>
     </View>
   );
 }

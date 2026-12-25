@@ -39,6 +39,15 @@
           (chosen !== "light" &&
             matchMedia("(prefers-color-scheme: dark)").matches);
         if (dark) document.documentElement.dataset.mode = "dark";
+        // iPhones and iPads bring the page closer when a small text is being written,
+        // and stay there. There, this only stops that: people can still zoom
+        var isApple =
+          /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (isApple) {
+          document.querySelector("meta[name=viewport]").content +=
+            ", maximum-scale=1";
+        }
       })();
     </script>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->

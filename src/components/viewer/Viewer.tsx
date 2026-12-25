@@ -83,6 +83,7 @@ export function Viewer({ trace, player }: { trace: Trace; player: Player }) {
       </Row>
       <CityMap
         height={height}
+        zoom={!wide}
         places={entities.switches}
         links={entities.links}
         servers={servers}
