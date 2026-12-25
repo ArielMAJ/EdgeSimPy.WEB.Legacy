@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
-import { APP_NAME, AUTHOR, HELPER, IGNIS, SIMULATOR } from "@/lib/about";
+import { APP_NAME, AUTHOR, COAUTHOR, IGNIS, SIMULATOR } from "@/lib/about";
 import { PaperDetails } from "./Paper";
 import { Avatar, Button, IconName, Row, Text } from "./ui";
 
@@ -12,8 +12,8 @@ export function AboutTheApp() {
       <Text style={{ fontSize: 15, lineHeight: 23 }}>
         {t("about.app", { app: APP_NAME })}
       </Text>
-      <Person {...AUTHOR} did={t("about.made")} />
-      <Person {...HELPER} did={t("about.helped")} />
+      <Person {...AUTHOR} />
+      <Person {...COAUTHOR} />
       <Row wrap>
         <Open icon="code" label={t("about.code")} url={AUTHOR.code} />
         <Open icon="user" label={t("about.portfolio")} url={AUTHOR.portfolio} />
@@ -22,21 +22,14 @@ export function AboutTheApp() {
   );
 }
 
-function Person({
-  name,
-  photo,
-  did,
-}: {
-  name: string;
-  photo: string;
-  did: string;
-}) {
+function Person({ name, photo }: { name: string; photo: string }) {
+  const { t } = useTranslation();
   return (
     <Row gap={12}>
       <Avatar name={name} photo={photo} size={52} />
       <View style={{ flex: 1 }}>
         <Text kind="strong">{name}</Text>
-        <Text tone="muted">{did}</Text>
+        <Text tone="muted">{t("about.coauthor")}</Text>
       </View>
     </Row>
   );

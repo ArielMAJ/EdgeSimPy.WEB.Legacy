@@ -110,8 +110,7 @@
   },
   "about": {
     "title": "About {{app}}",
-    "made": "Made this app",
-    "helped": "Helped to develop it",
+    "coauthor": "Co-author",
     "app": "With {{app}}, anyone can design a city, simulate it and see where its services run, without writing code.",
     "portfolio": "Portfolio",
     "code": "Code of this app",

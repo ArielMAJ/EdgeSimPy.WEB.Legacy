@@ -110,8 +110,7 @@
   },
   "about": {
     "title": "Acerca de {{app}}",
-    "made": "Hizo esta app",
-    "helped": "Ayudó a desarrollarla",
+    "coauthor": "Coautoría",
     "app": "Con {{app}}, cualquiera puede diseñar una ciudad, simularla y ver dónde se ejecutan sus servicios, sin escribir código.",
     "portfolio": "Portafolio",
     "code": "Código de esta app",

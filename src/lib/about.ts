@@ -11,8 +11,8 @@ export const AUTHOR = {
   code: "https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys",
 };
 
-/** Also helped to develop this app */
-export const HELPER = {
+/** Also made this app */
+export const COAUTHOR = {
   name: "Tauane Sales",
   photo: "https://avatars.githubusercontent.com/u/62819445?s=160",
 };

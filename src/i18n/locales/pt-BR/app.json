@@ -116,8 +116,7 @@
   },
   "about": {
     "title": "Sobre o {{app}}",
-    "made": "Fez este app",
-    "helped": "Ajudou a desenvolvê-lo",
+    "coauthor": "Coautoria",
     "app": "Com o {{app}}, qualquer pessoa pode criar uma cidade, simulá-la e ver onde os serviços dela rodam, sem escrever código.",
     "portfolio": "Portfólio",
     "code": "Código deste app",
