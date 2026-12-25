@@ -301,6 +301,8 @@ describe("the ARTA account in the page of the account", () => {
       requestPasswordReset: true,
     });
     await openApp("/account");
+    // As who is logged in, because emails can be on for only some people
+    expect(askedAs("activeFeatures")).toContain(tokenOf(7));
     await press("Add password");
     expect(asked("requestPasswordReset")).toEqual([{ email: ana.email }]);
     expect(page()).toContain(`We sent a link to ${ana.email}.`);

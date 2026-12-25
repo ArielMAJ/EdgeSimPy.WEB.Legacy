@@ -307,6 +307,19 @@ export function useSomeHave(feature: "emails"): boolean | undefined {
   return active.isError ? false : undefined;
 }
 
+/** Whether who is logged in has a feature, which can be on for only some people. */
+export function useIHave(feature: "emails"): boolean {
+  const { request } = useSession();
+  const mine = useQuery({
+    queryKey: ["activeFeatures", "mine"],
+    refetchInterval: NOTICE_FEATURES_MS,
+    queryFn: async () =>
+      (await request<{ activeFeatures: string[] }>(queries.activeFeatures))
+        .activeFeatures,
+  });
+  return !!mine.data?.includes(feature);
+}
+
 /** All of them, for admins */
 export function useFeatures() {
   const { request } = useSession();

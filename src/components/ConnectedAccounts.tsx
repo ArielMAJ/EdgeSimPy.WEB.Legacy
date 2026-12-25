@@ -10,8 +10,8 @@ import type { ArtaLogin } from "@/lib/arta";
 import {
   type LoginOptions,
   useCurrentUser,
+  useIHave,
   useLoginOptions,
-  useSomeHave,
 } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { RADIUS, useTheme } from "@/lib/theme";
@@ -95,7 +95,7 @@ function Accounts({
   // Another type of login is one more here
   const outside = [useArta(arta, logins)];
   const withPassword = options.password && logins.hasPassword;
-  const sendsEmails = useSomeHave("emails");
+  const sendsEmails = useIHave("emails");
   const email = user.data?.email;
   // By email, so that whoever finds this page open doesn't choose one
   const addPassword = useMutation({
