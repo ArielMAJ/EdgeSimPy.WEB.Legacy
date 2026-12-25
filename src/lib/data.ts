@@ -267,7 +267,7 @@ export function useCurrentUser() {
   });
 }
 
-interface LoginOptions {
+export interface LoginOptions {
   password: boolean;
   arta: ArtaLogin | null;
 }
@@ -305,6 +305,19 @@ export function useSomeHave(feature: "emails"): boolean | undefined {
   });
   if (active.data) return active.data.includes(feature);
   return active.isError ? false : undefined;
+}
+
+/** Whether who is logged in has a feature, which can be on for only some people. */
+export function useIHave(feature: "emails"): boolean {
+  const { request } = useSession();
+  const mine = useQuery({
+    queryKey: ["activeFeatures", "mine"],
+    refetchInterval: NOTICE_FEATURES_MS,
+    queryFn: async () =>
+      (await request<{ activeFeatures: string[] }>(queries.activeFeatures))
+        .activeFeatures,
+  });
+  return !!mine.data?.includes(feature);
 }
 
 /** All of them, for admins */

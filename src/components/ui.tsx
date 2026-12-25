@@ -216,6 +216,7 @@ export function Row({
 
 export function Button({
   label,
+  spoken = label,
   icon,
   onPress,
   kind = "quiet",
@@ -226,6 +227,8 @@ export function Button({
   faces,
 }: {
   label: string;
+  /** For screen readers, when the label alone doesn't say what it is about */
+  spoken?: string;
   icon?: IconName;
   onPress?: () => void;
   kind?: "main" | "quiet" | "danger";
@@ -259,7 +262,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       aria-disabled={inactive}
       aria-busy={busy}
       disabled={inactive}
