@@ -14,6 +14,8 @@ import { ApiError, graphql, mutations } from "./api";
 import { tokenStorage } from "./token-storage";
 
 type Ending = "expired" | "elsewhere";
+const isEnding = (why: string | null): why is Ending =>
+  why === "expired" || why === "elsewhere";
 
 interface Session {
   /** undefined while the saved session is being read */
@@ -60,10 +62,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    tokenStorage
-      .read()
-      .catch(() => null)
-      .then(change);
+    const open = async () => {
+      const saved = await tokenStorage.read().catch(() => null);
+      const why = await tokenStorage.takeEnding().catch(() => null);
+      if (!saved && isEnding(why)) setEnded(why);
+      change(saved);
+    };
+    void open();
   }, [change]);
 
   const logout = useCallback(async () => {
@@ -113,9 +118,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             return graphql<T>(query, variables, saved);
           }
         } else if (token && current.current === token) {
-          setEnded(error.reason === "REPLACED" ? "elsewhere" : "expired");
+          const why = error.reason === "REPLACED" ? "elsewhere" : "expired";
+          setEnded(why);
           change(null);
-          await tokenStorage.clear();
+          await tokenStorage.clear(why);
         }
         throw error;
       }

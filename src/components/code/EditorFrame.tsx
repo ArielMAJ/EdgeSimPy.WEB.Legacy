@@ -102,6 +102,15 @@ export function EditorFrame({
   const screen = useWindowDimensions();
   const [position, setPosition] = useState({ line: 1, column: 1 });
   const [failed, setFailed] = useState(false);
+  /** What pressing Format did, for a moment */
+  const [tidied, setTidied] = useState<"formatted" | "alreadyTidy" | null>(
+    null
+  );
+  useEffect(() => {
+    if (!tidied) return;
+    const timer = setTimeout(() => setTidied(null), 2500);
+    return () => clearTimeout(timer);
+  }, [tidied]);
   const [showsProblems, setShowsProblems] = useState(wide);
   const [isFull, setIsFull] = useState(false);
   const visible = useVisible(isFull);
@@ -117,8 +126,10 @@ export function EditorFrame({
     try {
       const next = await format(code);
       setFailed(false);
+      setTidied(next === code ? "alreadyTidy" : "formatted");
       ref.current?.setCode(next);
     } catch {
+      setTidied(null);
       setFailed(true);
     }
   };
@@ -187,14 +198,23 @@ export function EditorFrame({
               </Text>
             </>
           ) : (
-            <View style={{ flex: 1 }} />
+            <Text
+              kind="small"
+              tone="muted"
+              style={{ flex: 1 }}
+              accessibilityLiveRegion="polite"
+            >
+              {tidied && t(`algorithms.${tidied}`)}
+            </Text>
           )}
           {!readOnly && (
             <>
               <Button
                 iconOnly={!wide}
-                icon="align-left"
-                label={t("algorithms.format")}
+                icon={tidied ? "check" : "align-left"}
+                label={t(
+                  wide && tidied ? `algorithms.${tidied}` : "algorithms.format"
+                )}
                 onPress={tidy}
               />
               <Button

@@ -100,6 +100,14 @@ function Content({ algorithm }: { algorithm: Algorithm }) {
           </Row>
         </View>
       )}
+      {algorithm.isWaiting && (
+        <Row gap={6}>
+          <Icon name="clock" size={13} />
+          <Text kind="small" tone="muted" style={{ flex: 1 }}>
+            {t("publish.waitingHere")}
+          </Text>
+        </Row>
+      )}
       {algorithm.paper && <PaperBox paper={algorithm.paper} />}
       {!algorithm.isExample && (
         <View style={{ maxWidth: 380 }}>

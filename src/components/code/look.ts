@@ -55,7 +55,11 @@ export function look(mode: Mode, theme: Theme): Extension {
         },
         "&.cm-focused": { outline: "none" },
         ".cm-scroller": { fontFamily: MONO, lineHeight: "1.6" },
-        ".cm-content": { caretColor: theme.accent },
+        ".cm-content": {
+          caretColor: theme.accent,
+          // Only one line more than the code
+          paddingBottom: "1.6em",
+        },
         ".cm-cursor": { borderLeftColor: theme.accent, borderLeftWidth: "2px" },
         "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection":
           { backgroundColor: `${color.selection} !important` },
@@ -106,6 +110,11 @@ export function look(mode: Mode, theme: Theme): Extension {
           lineHeight: "1.45",
           padding: "8px 10px",
           maxWidth: "380px",
+        },
+        // The same width wherever it opens, so it is already right when it appears
+        ".cm-explanation": {
+          boxSizing: "border-box",
+          width: "min(340px, calc(100vw - 32px))",
         },
         ".cm-explanation code": { fontFamily: MONO, whiteSpace: "pre-wrap" },
         ".cm-explanation p": { margin: "6px 0 0", color: theme.muted },
