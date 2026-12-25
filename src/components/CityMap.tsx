@@ -12,6 +12,7 @@ import Svg, {
 import { type Point, samePoint } from "@/lib/scenario/types";
 import { counted } from "@/lib/format";
 import { font, useTheme } from "@/lib/theme";
+import { ZoomArea } from "./ZoomArea";
 import type { Outcome, Related, Selection } from "@/lib/trace";
 
 export interface MapPlace {
@@ -53,6 +54,8 @@ interface CityMapProps {
   onChoosePlace?: (at: Point) => void;
   /** To fit in this height, as long as the places don't get too close */
   height?: number;
+  /** All in sight, in this height, to bring closer with the fingers. For phones */
+  zoom?: boolean;
 }
 
 const SERVER = 28;
@@ -84,14 +87,18 @@ export const CityMap = memo(function CityMap({
   chosenPlace,
   onChoosePlace,
   height,
+  zoom,
 }: CityMapProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [available, setAvailable] = useState(0);
 
   const layout = useMemo(
-    () => (available ? createLayout(places, servers, available, height) : null),
-    [places, servers, available, height]
+    () =>
+      available
+        ? createLayout(places, servers, available, zoom ? undefined : height)
+        : null,
+    [places, servers, available, height, zoom]
   );
 
   const crowds = useMemo(() => {
@@ -112,260 +119,273 @@ export const CityMap = memo(function CityMap({
   const faded = (kind: "servers" | "users", id: number) =>
     related && !related[kind].has(id) ? 0.22 : 1;
 
-  return (
-    <View onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}>
-      {layout && (
-        <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
-          <Svg
-            width={layout.width}
-            height={layout.height}
-            accessibilityLabel={t("viewer.mapLabel", {
-              servers: counted(servers.length, "server"),
-              users: counted(users.length, "user"),
+  const drawing = layout && (
+    <Svg
+      width={layout.width}
+      height={layout.height}
+      accessibilityLabel={t("viewer.mapLabel", {
+        servers: counted(servers.length, "server"),
+        users: counted(users.length, "user"),
+      })}
+    >
+      {/* On the map itself it would also get the presses on servers and users */}
+      <Rect
+        width={layout.width}
+        height={layout.height}
+        fill="transparent"
+        onPress={() => onSelect?.(null)}
+      />
+      {links.map((link) => {
+        const from = layout.ofSwitch(link.between[0]);
+        const to = layout.ofSwitch(link.between[1]);
+        if (!from || !to) return null;
+        const toCloud = layout.isCloudSwitch(link.between);
+        return (
+          <Line
+            key={link.id}
+            x1={from.x}
+            y1={from.y}
+            x2={to.x}
+            y2={to.y}
+            stroke={theme.line}
+            strokeWidth={3}
+            strokeDasharray={toCloud ? "3 7" : undefined}
+            strokeLinecap="round"
+          />
+        );
+      })}
+
+      {related?.paths.map((path, index) => {
+        const points = path
+          .map(layout.ofSwitch)
+          .filter((point) => point !== undefined);
+        return points.length > 1 ? (
+          <Path
+            key={index}
+            d={`M${points.map(({ x, y }) => `${x} ${y}`).join("L")}`}
+            stroke={theme.highlight}
+            strokeWidth={5}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            fill="none"
+          />
+        ) : null;
+      })}
+
+      {layout.cityPlaces.map((place) => {
+        const { x, y } = layout.of(place.at);
+        const chosen = String(chosenPlace) === String(place.at);
+        // It would show through a server that is faded
+        const hidden = servers.some(
+          ({ at, cloud }) => !cloud && samePoint(at, place.at)
+        );
+        return (
+          <G
+            key={place.id}
+            onPress={onChoosePlace && (() => onChoosePlace(place.at))}
+          >
+            {onChoosePlace && (
+              <Circle cx={x} cy={y} r={24} fill="transparent" />
+            )}
+            {!hidden && (
+              <Circle
+                cx={x}
+                cy={y}
+                r={chosen ? 9 : 5}
+                fill={chosen ? theme.highlight : theme.surface}
+                stroke={chosen ? theme.ink : theme.waiting}
+                strokeWidth={2.5}
+              />
+            )}
+          </G>
+        );
+      })}
+
+      {moves.map((move, index) => {
+        const to = layout.ofServer(move.to);
+        const from =
+          move.from !== null ? layout.ofServer(move.from) : undefined;
+        if (!to) return null;
+        if (!from) {
+          const cloud = servers.some(
+            ({ id, cloud }) => cloud && id === move.to
+          );
+          const width = (cloud ? CLOUD_WIDTH : SERVER) + 10;
+          return (
+            <Rect
+              key={index}
+              x={to.x - width / 2}
+              y={to.y - SERVER / 2 - 5}
+              width={width}
+              height={SERVER + 10}
+              rx={cloud ? SERVER / 2 + 5 : 8}
+              fill="none"
+              stroke={theme.ink}
+              strokeWidth={1.5}
+              strokeDasharray="4 4"
+            />
+          );
+        }
+        return (
+          <Path
+            key={index}
+            d={arrow(from, to)}
+            stroke={theme.ink}
+            strokeWidth={2}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+      })}
+
+      {servers.map((server) => {
+        const { x, y } = layout.ofServer(server.id)!;
+        const chosen =
+          selection?.kind === "server" && selection.id === server.id;
+        const level = Math.min(1, Math.max(0, server.use));
+        const width = server.cloud ? CLOUD_WIDTH : SERVER;
+        const inside = SERVER - 4;
+        return (
+          <G
+            key={server.id}
+            opacity={faded("servers", server.id)}
+            onPress={
+              onSelect &&
+              (() => onSelect({ kind: "server", id: server.id }))
+            }
+            accessibilityLabel={t("viewer.busy", {
+              id: server.id,
+              share: `${Math.round(server.use * 100)}%`,
             })}
           >
-            {/* On the map itself it would also get the presses on servers and users */}
             <Rect
-              width={layout.width}
-              height={layout.height}
-              fill="transparent"
-              onPress={() => onSelect?.(null)}
+              x={x - width / 2}
+              y={y - SERVER / 2}
+              width={width}
+              height={SERVER}
+              rx={server.cloud ? SERVER / 2 : 5}
+              fill={theme.surface}
+              stroke={chosen ? theme.highlight : theme.ink}
+              strokeWidth={chosen ? 4 : 2}
             />
-            {links.map((link) => {
-              const from = layout.ofSwitch(link.between[0]);
-              const to = layout.ofSwitch(link.between[1]);
-              if (!from || !to) return null;
-              const toCloud = layout.isCloudSwitch(link.between);
-              return (
-                <Line
-                  key={link.id}
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
-                  stroke={theme.line}
-                  strokeWidth={3}
-                  strokeDasharray={toCloud ? "3 7" : undefined}
-                  strokeLinecap="round"
-                />
-              );
-            })}
+            {!server.cloud && level > 0 && (
+              <Rect
+                x={x - inside / 2}
+                y={y + inside / 2 - inside * level}
+                width={inside}
+                height={inside * level}
+                rx={3}
+                fill={theme.waiting}
+                opacity={0.45}
+              />
+            )}
+            <SvgText
+              x={x}
+              y={y + 4.5}
+              fontSize={13}
+              fontFamily={font.bold}
+              fill={theme.ink}
+              textAnchor="middle"
+            >
+              {server.cloud
+                ? t("viewer.cloud", { id: server.id })
+                : server.id}
+            </SvgText>
+          </G>
+        );
+      })}
 
-            {related?.paths.map((path, index) => {
-              const points = path
-                .map(layout.ofSwitch)
-                .filter((point) => point !== undefined);
-              return points.length > 1 ? (
-                <Path
-                  key={index}
-                  d={`M${points.map(({ x, y }) => `${x} ${y}`).join("L")}`}
-                  stroke={theme.highlight}
-                  strokeWidth={5}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              ) : null;
-            })}
-
-            {layout.cityPlaces.map((place) => {
-              const { x, y } = layout.of(place.at);
-              const chosen = String(chosenPlace) === String(place.at);
-              // It would show through a server that is faded
-              const hidden = servers.some(
-                ({ at, cloud }) => !cloud && samePoint(at, place.at)
-              );
-              return (
-                <G
-                  key={place.id}
-                  onPress={onChoosePlace && (() => onChoosePlace(place.at))}
-                >
-                  {onChoosePlace && (
-                    <Circle cx={x} cy={y} r={24} fill="transparent" />
-                  )}
-                  {!hidden && (
-                    <Circle
-                      cx={x}
-                      cy={y}
-                      r={chosen ? 9 : 5}
-                      fill={chosen ? theme.highlight : theme.surface}
-                      stroke={chosen ? theme.ink : theme.waiting}
-                      strokeWidth={2.5}
-                    />
-                  )}
-                </G>
-              );
-            })}
-
-            {moves.map((move, index) => {
-              const to = layout.ofServer(move.to);
-              const from =
-                move.from !== null ? layout.ofServer(move.from) : undefined;
-              if (!to) return null;
-              if (!from) {
-                const cloud = servers.some(
-                  ({ id, cloud }) => cloud && id === move.to
-                );
-                const width = (cloud ? CLOUD_WIDTH : SERVER) + 10;
-                return (
-                  <Rect
-                    key={index}
-                    x={to.x - width / 2}
-                    y={to.y - SERVER / 2 - 5}
-                    width={width}
-                    height={SERVER + 10}
-                    rx={cloud ? SERVER / 2 + 5 : 8}
-                    fill="none"
-                    stroke={theme.ink}
-                    strokeWidth={1.5}
-                    strokeDasharray="4 4"
-                  />
-                );
-              }
-              return (
-                <Path
-                  key={index}
-                  d={arrow(from, to)}
-                  stroke={theme.ink}
-                  strokeWidth={2}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              );
-            })}
-
-            {servers.map((server) => {
-              const { x, y } = layout.ofServer(server.id)!;
+      {crowds.map((crowd) => {
+        const center = layout.of(crowd[0].at);
+        const hidden = crowd.length - MAX_USERS_DRAWN;
+        // The one being followed is never among the ones left out
+        const isFollowed = ({ id }: MapUser) =>
+          selection?.kind === "user" && selection.id === id;
+        const drawn =
+          hidden > 0
+            ? [
+                ...crowd.filter(isFollowed),
+                ...crowd.filter((user) => !isFollowed(user)),
+              ].slice(0, MAX_USERS_DRAWN)
+            : crowd;
+        return (
+          <G key={String(crowd[0].at)}>
+            {drawn.map((user, index) => {
+              const distance = USER * 2.5 * Math.sqrt(index);
+              const angle = index * GOLDEN_ANGLE;
               const chosen =
-                selection?.kind === "server" && selection.id === server.id;
-              const level = Math.min(1, Math.max(0, server.use));
-              const width = server.cloud ? CLOUD_WIDTH : SERVER;
-              const inside = SERVER - 4;
+                selection?.kind === "user" && selection.id === user.id;
+              const x = center.x + distance * Math.cos(angle);
+              const y =
+                center.y +
+                layout.crowdOffset +
+                distance * Math.sin(angle);
               return (
                 <G
-                  key={server.id}
-                  opacity={faded("servers", server.id)}
+                  key={user.id}
+                  opacity={faded("users", user.id)}
                   onPress={
                     onSelect &&
-                    (() => onSelect({ kind: "server", id: server.id }))
+                    (() => onSelect({ kind: "user", id: user.id }))
                   }
-                  accessibilityLabel={t("viewer.busy", {
-                    id: server.id,
-                    share: `${Math.round(server.use * 100)}%`,
-                  })}
                 >
-                  <Rect
-                    x={x - width / 2}
-                    y={y - SERVER / 2}
-                    width={width}
-                    height={SERVER}
-                    rx={server.cloud ? SERVER / 2 : 5}
-                    fill={theme.surface}
-                    stroke={chosen ? theme.highlight : theme.ink}
-                    strokeWidth={chosen ? 4 : 2}
+                  <Circle
+                    cx={x}
+                    cy={y}
+                    r={USER * 1.8}
+                    fill="transparent"
                   />
-                  {!server.cloud && level > 0 && (
-                    <Rect
-                      x={x - inside / 2}
-                      y={y + inside / 2 - inside * level}
-                      width={inside}
-                      height={inside * level}
-                      rx={3}
-                      fill={theme.waiting}
-                      opacity={0.45}
-                    />
-                  )}
-                  <SvgText
-                    x={x}
-                    y={y + 4.5}
-                    fontSize={13}
-                    fontFamily={font.bold}
-                    fill={theme.ink}
-                    textAnchor="middle"
-                  >
-                    {server.cloud
-                      ? t("viewer.cloud", { id: server.id })
-                      : server.id}
-                  </SvgText>
+                  <Circle
+                    cx={x}
+                    cy={y}
+                    r={chosen ? USER + 2.5 : USER}
+                    fill={outcomeColor[user.outcome]}
+                    stroke={
+                      chosen
+                        ? theme.highlight
+                        : user.outcome === "waiting"
+                          ? theme.waiting
+                          : theme.surface
+                    }
+                    strokeWidth={
+                      chosen ? 3 : user.outcome === "waiting" ? 2 : 1
+                    }
+                  />
                 </G>
               );
             })}
-
-            {crowds.map((crowd) => {
-              const center = layout.of(crowd[0].at);
-              const hidden = crowd.length - MAX_USERS_DRAWN;
-              // The one being followed is never among the ones left out
-              const isFollowed = ({ id }: MapUser) =>
-                selection?.kind === "user" && selection.id === id;
-              const drawn =
-                hidden > 0
-                  ? [
-                      ...crowd.filter(isFollowed),
-                      ...crowd.filter((user) => !isFollowed(user)),
-                    ].slice(0, MAX_USERS_DRAWN)
-                  : crowd;
-              return (
-                <G key={String(crowd[0].at)}>
-                  {drawn.map((user, index) => {
-                    const distance = USER * 2.5 * Math.sqrt(index);
-                    const angle = index * GOLDEN_ANGLE;
-                    const chosen =
-                      selection?.kind === "user" && selection.id === user.id;
-                    const x = center.x + distance * Math.cos(angle);
-                    const y =
-                      center.y +
-                      layout.crowdOffset +
-                      distance * Math.sin(angle);
-                    return (
-                      <G
-                        key={user.id}
-                        opacity={faded("users", user.id)}
-                        onPress={
-                          onSelect &&
-                          (() => onSelect({ kind: "user", id: user.id }))
-                        }
-                      >
-                        <Circle
-                          cx={x}
-                          cy={y}
-                          r={USER * 1.8}
-                          fill="transparent"
-                        />
-                        <Circle
-                          cx={x}
-                          cy={y}
-                          r={chosen ? USER + 2.5 : USER}
-                          fill={outcomeColor[user.outcome]}
-                          stroke={
-                            chosen
-                              ? theme.highlight
-                              : user.outcome === "waiting"
-                                ? theme.waiting
-                                : theme.surface
-                          }
-                          strokeWidth={
-                            chosen ? 3 : user.outcome === "waiting" ? 2 : 1
-                          }
-                        />
-                      </G>
-                    );
-                  })}
-                  {hidden > 0 && (
-                    <SvgText
-                      x={center.x + 34}
-                      y={center.y + layout.crowdOffset + 4}
-                      fontSize={12}
-                      fontFamily={font.medium}
-                      fill={theme.muted}
-                    >
-                      {`+${hidden}`}
-                    </SvgText>
-                  )}
-                </G>
-              );
-            })}
-          </Svg>
+            {hidden > 0 && (
+              <SvgText
+                x={center.x + 34}
+                y={center.y + layout.crowdOffset + 4}
+                fontSize={12}
+                fontFamily={font.medium}
+                fill={theme.muted}
+              >
+                {`+${hidden}`}
+              </SvgText>
+            )}
+          </G>
+        );
+      })}
+    </Svg>
+  );
+  return (
+    <View onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}>
+      {layout && zoom && (
+        <ZoomArea
+          width={available}
+          height={Math.min(height ?? layout.height, layout.height)}
+          content={layout}
+          focus={chosenPlace && layout.of(chosenPlace)}
+        >
+          {drawing}
+        </ZoomArea>
+      )}
+      {layout && !zoom && (
+        <ScrollView horizontal contentContainerStyle={{ minWidth: "100%" }}>
+          {drawing}
         </ScrollView>
       )}
     </View>

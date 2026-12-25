@@ -246,9 +246,6 @@
     "deleteThis": "Delete {{name}}?",
     "deleteText": "It will be gone for good. Simulations you already made with it stay.",
     "noFile": "Its file was never uploaded",
-    "describeCity": "Describe a city",
-    "bringFile": "Bring a file",
-    "introNew": "Describe the city and see it on the map as you change it. Then you can adjust every server and user one by one.",
     "myCity": "My city",
     "fileText": "If you already use EdgeSimPy, bring one of its datasets, in JSON.",
     "chooseFile": "Choose a file",
@@ -257,7 +254,6 @@
     "notMine": "This scenario is by {{name}}. Saving makes a copy that is yours."
   },
   "setup": {
-    "city": "City",
     "across": "Places across",
     "down": "Places down",
     "servers": "Servers",
@@ -279,22 +275,19 @@
     "toleranceTip": "Answers slower than this count as late. Low is 30 to 45 ms, which the cloud usually can't meet. High is enough for the cloud.",
     "low": "Low",
     "medium": "Mixed",
-    "high": "High",
-    "yourCity": "Your city",
-    "mixItUp": "Mix it up",
-    "use": "Use this city"
+    "high": "High"
   },
   "editor": {
     "name": "Name",
     "description": "Description",
     "descriptionHint": "What do you want to find out with it?",
-    "download": "Download as JSON",
-    "fixErrors_one": "Fix the error under Problems to save it.",
-    "fixErrors_other": "Fix the {{count}} errors under Problems to save it.",
+    "download": "Download",
+    "fixErrors_one": "Fix the error under Issues to save it.",
+    "fixErrors_other": "Fix the {{count}} errors under Issues to save it.",
     "map": "Map",
-    "list": "List",
-    "problems": "Problems",
-    "problemsCount": "Problems ({{amount}})",
+    "list": "All",
+    "problems": "Issues",
+    "problemsCount": "Issues {{amount}}",
     "intro": "Tap a place (a circle) to add servers and users to it. Tap a server or a user to change it.",
     "noPlace": "No place chosen",
     "tapPlace": "Tap a place on the map to see what it has and add to it.",
@@ -307,7 +300,25 @@
     "walksAround": "Walks around",
     "empty": "This scenario is empty.",
     "type": "Type",
-    "showMoreLeft": "Show more ({{left}} left)"
+    "showMoreLeft": "Show more ({{left}} left)",
+    "openFile": "Open a file",
+    "openFileText": "It takes the place of the city that is open. You can undo it.",
+    "kept": "Not saved yet. A draft stays in this browser until you save or discard it.",
+    "notKept": "Not saved yet, and this browser can't keep a draft. Download it to be safe.",
+    "everything": "Everything the city has. Open any part to change it by hand.",
+    "types": {
+      "NetworkSwitch": "Network switches",
+      "NetworkLink": "Network links",
+      "BaseStation": "Base stations",
+      "User": "Users",
+      "ContainerLayer": "Container layers",
+      "ContainerImage": "Container images",
+      "Service": "Services",
+      "ContainerRegistry": "Container registries",
+      "Application": "Applications",
+      "EdgeServer": "Servers",
+      "CircularDurationAndIntervalAccessPattern": "Access patterns"
+    }
   },
   "place": {
     "nothing": "Nothing here yet.",
@@ -695,5 +706,28 @@
       "entry": "It needs a function “def algorithm(parameters):”, which runs in every step.",
       "tooLong": "The code is too long. It can have up to 100 thousand characters."
     }
+  },
+  "zoom": {
+    "all": "See all of it",
+    "closer": "Closer",
+    "farther": "Farther"
+  },
+  "random": {
+    "tab": "Random",
+    "title": "Draw at random",
+    "text": "Nobody chose what you see: where servers and users are, what each service needs and where people walk are drawn at random. Draw again until you like it, and use undo to go back.",
+    "all": "Draw everything again",
+    "replaces": "This makes a whole new city in the place of this one. You can undo it.",
+    "only": "Or only a part, and the rest stays as it is",
+    "parts": {
+      "servers": "Where servers are",
+      "users": "Where users are",
+      "needs": "What services need",
+      "walks": "Where people walk"
+    },
+    "answers": "What the city is like",
+    "asYouChange": "The city is drawn again as you change these.",
+    "whenYouPress": "This city changed after it was drawn, so these only count when you draw everything again.",
+    "drawThis": "Draw a city like this"
   }
 }

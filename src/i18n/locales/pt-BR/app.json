@@ -255,9 +255,6 @@
     "deleteThis": "Apagar {{name}}?",
     "deleteText": "Ele será perdido para sempre. As simulações que você já fez com ele ficam.",
     "noFile": "O arquivo dele nunca foi enviado",
-    "describeCity": "Descrever uma cidade",
-    "bringFile": "Trazer um arquivo",
-    "introNew": "Descreva a cidade e veja no mapa enquanto muda. Depois você pode ajustar cada servidor e usuário um por um.",
     "myCity": "Minha cidade",
     "fileText": "Se você já usa o EdgeSimPy, traga um dos conjuntos de dados dele, em JSON.",
     "chooseFile": "Escolher um arquivo",
@@ -266,7 +263,6 @@
     "notMine": "Este cenário é de {{name}}. Salvar faz uma cópia que é sua."
   },
   "setup": {
-    "city": "Cidade",
     "across": "Lugares na largura",
     "down": "Lugares na altura",
     "servers": "Servidores",
@@ -288,23 +284,20 @@
     "toleranceTip": "Respostas mais lentas que isso contam como atrasadas. Baixo é de 30 a 45 ms, o que a nuvem geralmente não consegue. Alto é suficiente para a nuvem.",
     "low": "Baixo",
     "medium": "Variado",
-    "high": "Alto",
-    "yourCity": "Sua cidade",
-    "mixItUp": "Embaralhar",
-    "use": "Usar esta cidade"
+    "high": "Alto"
   },
   "editor": {
     "name": "Nome",
     "description": "Descrição",
     "descriptionHint": "O que você quer descobrir com ele?",
-    "download": "Baixar como JSON",
-    "fixErrors_one": "Corrija o erro em Problemas para salvar.",
-    "fixErrors_other": "Corrija os {{count}} erros em Problemas para salvar.",
-    "fixErrors_zero": "Corrija os {{count}} erros em Problemas para salvar.",
+    "download": "Baixar",
+    "fixErrors_one": "Corrija o erro em Avisos para salvar.",
+    "fixErrors_other": "Corrija os {{count}} erros em Avisos para salvar.",
+    "fixErrors_zero": "Corrija os {{count}} erros em Avisos para salvar.",
     "map": "Mapa",
-    "list": "Lista",
-    "problems": "Problemas",
-    "problemsCount": "Problemas ({{amount}})",
+    "list": "Tudo",
+    "problems": "Avisos",
+    "problemsCount": "Avisos {{amount}}",
     "intro": "Toque em um lugar (um círculo) para adicionar servidores e usuários. Toque em um servidor ou usuário para mudá-lo.",
     "noPlace": "Nenhum lugar escolhido",
     "tapPlace": "Toque em um lugar no mapa para ver o que ele tem e adicionar algo.",
@@ -317,7 +310,25 @@
     "walksAround": "Anda pela cidade",
     "empty": "Este cenário está vazio.",
     "type": "Tipo",
-    "showMoreLeft": "Mostrar mais (faltam {{left}})"
+    "showMoreLeft": "Mostrar mais (faltam {{left}})",
+    "openFile": "Abrir um arquivo",
+    "openFileText": "Ele entra no lugar da cidade que está aberta. Dá para desfazer.",
+    "kept": "Ainda não foi salvo. Um rascunho fica neste navegador até você salvar ou descartar.",
+    "notKept": "Ainda não foi salvo, e este navegador não consegue guardar um rascunho. Baixe para garantir.",
+    "everything": "Tudo o que a cidade tem. Abra qualquer parte para mudar à mão.",
+    "types": {
+      "NetworkSwitch": "Switches de rede",
+      "NetworkLink": "Ligações de rede",
+      "BaseStation": "Estações base",
+      "User": "Usuários",
+      "ContainerLayer": "Camadas de contêiner",
+      "ContainerImage": "Imagens de contêiner",
+      "Service": "Serviços",
+      "ContainerRegistry": "Registros de contêiner",
+      "Application": "Aplicações",
+      "EdgeServer": "Servidores",
+      "CircularDurationAndIntervalAccessPattern": "Padrões de acesso"
+    }
   },
   "place": {
     "nothing": "Nada aqui ainda.",
@@ -713,5 +724,28 @@
       "entry": "Precisa de uma função “def algorithm(parameters):”, que roda em cada passo.",
       "tooLong": "O código é longo demais. Pode ter até 100 mil caracteres."
     }
+  },
+  "zoom": {
+    "all": "Ver tudo",
+    "closer": "Aproximar",
+    "farther": "Afastar"
+  },
+  "random": {
+    "tab": "Sortear",
+    "title": "Sortear",
+    "text": "Ninguém escolheu o que você vê: onde ficam servidores e usuários, o que cada serviço precisa e por onde as pessoas andam são sorteados. Sorteie de novo até gostar, e use desfazer para voltar.",
+    "all": "Sortear tudo de novo",
+    "replaces": "Isso cria uma cidade nova no lugar desta. Dá para desfazer.",
+    "only": "Ou só uma parte, e o resto fica como está",
+    "parts": {
+      "servers": "Onde ficam os servidores",
+      "users": "Onde ficam os usuários",
+      "needs": "O que os serviços precisam",
+      "walks": "Por onde as pessoas andam"
+    },
+    "answers": "Como é a cidade",
+    "asYouChange": "A cidade é sorteada de novo conforme você muda isto.",
+    "whenYouPress": "Esta cidade mudou depois do sorteio, então isto só vale quando sortear tudo de novo.",
+    "drawThis": "Sortear uma cidade assim"
   }
 }
