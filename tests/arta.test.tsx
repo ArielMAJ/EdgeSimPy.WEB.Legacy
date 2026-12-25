@@ -56,11 +56,12 @@ const sentTo = () => {
 /** Begins in the app, and gives the address that ARTA comes back to */
 const begin = async (
   from = "/login",
-  options: { account?: null } = outside
+  options: { account?: null } = outside,
+  who = "ARTA"
 ) => {
   await openApp(from, options);
   await press(
-    options.account === null ? "Continue with ARTA" : "Connect ARTA account"
+    options.account === null ? `Continue with ${who}` : `Connect ${who} account`
   );
   return `/login/arta?code=the-code&state=${sentTo().state}`;
 };
@@ -90,6 +91,38 @@ describe("logging in with ARTA", () => {
     expect(names("button")).toContain("Continue with ARTA");
     expect(names("button")).not.toContain("Log in");
     expect(names("button")).not.toContain("Forgot your password?");
+  });
+
+  it("does the same with Google and Apple", async () => {
+    const google = {
+      authorizeUrl: "https://arta.test/external/google",
+      clientId: "us",
+    };
+    answer({ loginOptions: { password: true, arta: null, google } });
+    const back = await begin("/scenarios", outside, "Google");
+    expect(names("button")).not.toContain("Continue with ARTA");
+    expect(names("button")).not.toContain("Continue with Apple");
+    expect(sentTo()).toMatchObject({
+      page: google.authorizeUrl,
+      client_id: "us",
+      redirect_uri: HERE,
+      code_challenge_method: "S256",
+    });
+    answer({ openWithArta: missing });
+    await openApp(back, outside);
+    expect(page()).toContain("to connect it to your Google account");
+
+    const again = await begin("/scenarios", outside, "Google");
+    await openApp(
+      again.replace("code=the-code", "error=access_denied"),
+      outside
+    );
+    expect(page()).toContain("You didn't let Google log you in here");
+    // What went wrong there isn't the same as giving up, and also says what to do
+    const last = await begin("/scenarios", outside, "Google");
+    await openApp(last.replace("code=the-code", "error=server_error"), outside);
+    expect(page()).toContain("The login with Google isn't working now");
+    expect(asked("openWithArta")).toHaveLength(1);
   });
 
   it("goes there and comes back to the page that was asked for", async () => {
@@ -239,7 +272,7 @@ describe("the ARTA account in the page of the account", () => {
     sessionStorage.clear();
     answer({
       loginOptions: { password: true, arta },
-      connectedLogins: { arta: false, hasPassword: true },
+      connectedLogins: { providers: [], hasPassword: true },
       openWithArta: inside,
     });
   });
@@ -254,7 +287,7 @@ describe("the ARTA account in the page of the account", () => {
   it("is connected to who is logged in", async () => {
     const back = await begin("/account", {});
     answer({
-      connectedLogins: { arta: true, hasPassword: true },
+      connectedLogins: { providers: ["arta"], hasPassword: true },
       openWithArta: missing,
       connectArta: { accessToken: tokenOf(7) },
     });
@@ -268,6 +301,20 @@ describe("the ARTA account in the page of the account", () => {
     expect(names("button")).toContain("Disconnect ARTA account");
   });
 
+  it("shows each type of login that is on, with its own state", async () => {
+    const google = { ...arta, authorizeUrl: "https://arta.test/google" };
+    answer({
+      loginOptions: { password: true, arta, google },
+      connectedLogins: { providers: ["google"], hasPassword: true },
+      disconnectLogin: true,
+    });
+    await openApp("/account");
+    expect(names("button")).toContain("Connect ARTA account");
+    expect(names("button")).not.toContain("Connect Apple account");
+    await press("Disconnect Google account");
+    expect(asked("disconnectLogin")).toEqual([{ provider: "google" }]);
+  });
+
   it("isn't connected to someone else who logged in meanwhile", async () => {
     const back = await begin("/account", {});
     await openApp(back, { account: 9 });
@@ -277,18 +324,18 @@ describe("the ARTA account in the page of the account", () => {
 
   it("is disconnected, unless it is the only way in", async () => {
     answer({
-      connectedLogins: { arta: true, hasPassword: true },
-      disconnectArta: true,
+      connectedLogins: { providers: ["arta"], hasPassword: true },
+      disconnectLogin: true,
     });
     await openApp("/account");
-    answer({ connectedLogins: { arta: false, hasPassword: true } });
+    answer({ connectedLogins: { providers: [], hasPassword: true } });
     await press("Disconnect ARTA account");
     await settle();
-    expect(asked("disconnectArta")).toHaveLength(1);
+    expect(asked("disconnectLogin")).toEqual([{ provider: "arta" }]);
     expect(names("button")).toContain("Connect ARTA account");
     expect(page()).toContain("Email and password" + ana.email);
 
-    answer({ connectedLogins: { arta: true, hasPassword: false } });
+    answer({ connectedLogins: { providers: ["arta"], hasPassword: false } });
     await openApp("/account");
     expect(isDisabled("Disconnect ARTA account")).toBe(true);
     expect(page()).toContain("No password yet");
@@ -297,7 +344,7 @@ describe("the ARTA account in the page of the account", () => {
 
   it("gets a password by email when it doesn't have one", async () => {
     answer({
-      connectedLogins: { arta: true, hasPassword: false },
+      connectedLogins: { providers: ["arta"], hasPassword: false },
       requestPasswordReset: true,
     });
     await openApp("/account");
@@ -312,7 +359,7 @@ describe("the ARTA account in the page of the account", () => {
   it("doesn't offer a password that it can't send", async () => {
     answer({
       activeFeatures: [],
-      connectedLogins: { arta: true, hasPassword: false },
+      connectedLogins: { providers: ["arta"], hasPassword: false },
     });
     await openApp("/account");
     expect(names("button")).not.toContain("Add password");
