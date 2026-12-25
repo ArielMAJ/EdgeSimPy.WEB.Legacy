@@ -67,6 +67,12 @@ export const GUIDE: {
   },
   {
     id: "account",
-    terms: ["credits", "savedScenarios", "savedSimulations", "atOnce"],
+    terms: [
+      "credits",
+      "savedScenarios",
+      "savedAlgorithms",
+      "savedSimulations",
+      "atOnce",
+    ],
   },
 ];

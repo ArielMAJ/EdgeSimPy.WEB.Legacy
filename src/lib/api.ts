@@ -166,6 +166,9 @@ export interface Algorithm extends Shared {
   latestVersion: number;
   basedOn: string | null;
   paper: Paper | null;
+  /** Of the code of others that it was adapted from, and where that code is */
+  license: string | null;
+  sourceUrl: string | null;
   /** For an admin to show it to everyone. It already opens by its link */
   isWaiting: boolean;
   createdAt: string | null;
@@ -199,16 +202,16 @@ const SUMMARY =
   "steps servers services users placedServices requests answeredRequests lateRequests waitingRequests onTimeRate averageDelay moves averagePower seconds";
 const PAPER = "url title authors abstract";
 const PUBLICATION = `id status reason askedAt paper { ${PAPER} }`;
-const ALGORITHM = `id name description isExample latestVersion basedOn isWaiting paper { ${PAPER} } createdAt updatedAt ${SHARED}`;
+const ALGORITHM = `id name description isExample latestVersion basedOn license sourceUrl isWaiting paper { ${PAPER} } createdAt updatedAt ${SHARED}`;
 const VERSION = "number note createdAt";
 const RUN = `id scenarioId scenarioName algorithm algorithmId algorithmName algorithmVersion ${SHARED} maxSteps seed status error createdAt summary { ${SUMMARY} }`;
 
 const LIMITS =
-  "maxAccounts maxScenarios maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
+  "maxAccounts maxScenarios maxAlgorithms maxSavedRuns maxRunsAtOnce maxRunsPerDayOverall startingCredits";
 const FEATURE =
   "key name description isOn rollout percentage people excludedPeople changedBy changedAt";
 const LIMITS_IN_USE = `limits { ${LIMITS} } defaults { ${LIMITS} } accounts runsToday changedAt`;
-const GRANT = "id email maxScenarios maxSavedRuns maxRunsAtOnce";
+const GRANT = "id email maxScenarios maxAlgorithms maxSavedRuns maxRunsAtOnce";
 
 const PERSON = "id name email credits scenarios savedRuns runsStarted joinedAt";
 const CREDIT_CHANGE = "id amount reason createdAt";
@@ -268,6 +271,7 @@ export interface Usage {
 export interface Limits {
   maxAccounts: number;
   maxScenarios: number;
+  maxAlgorithms: number;
   maxSavedRuns: number;
   maxRunsAtOnce: number;
   maxRunsPerDayOverall: number;
@@ -285,6 +289,7 @@ export interface LimitsInUse {
 /** What one person has of their own. null is like everyone. */
 export interface OwnLimits {
   maxScenarios: number | null;
+  maxAlgorithms: number | null;
   maxSavedRuns: number | null;
   maxRunsAtOnce: number | null;
 }
