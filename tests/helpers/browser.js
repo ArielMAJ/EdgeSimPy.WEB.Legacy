@@ -1,8 +1,11 @@
 /** What browsers have and the one of the tests doesn't */
 const { deserialize, serialize } = require("node:v8");
+const { webcrypto } = require("node:crypto");
 const { TextDecoder, TextEncoder } = require("node:util");
 
 globalThis.structuredClone ??= (value) => deserialize(serialize(value));
+if (!globalThis.crypto?.subtle)
+  Object.defineProperty(globalThis, "crypto", { value: webcrypto });
 globalThis.TextEncoder ??= TextEncoder;
 globalThis.TextDecoder ??= TextDecoder;
 // Nothing has to move for the tests

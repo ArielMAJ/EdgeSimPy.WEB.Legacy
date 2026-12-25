@@ -40,6 +40,34 @@ flowchart LR
 - **`i18n`** has English, Portuguese and Spanish, also for the errors of the server.
 - Files that end in `.web` are the version for browsers of what phones do in another way, such as the code editor.
 
+### Logging in with ARTA
+
+```mermaid
+sequenceDiagram
+    participant Person
+    participant App
+    participant ARTA as Page of ARTA
+    participant BFF
+    Person->>App: Continue with ARTA
+    App->>App: keeps two secrets of this login in the tab
+    App->>ARTA: goes there, with what checks them
+    ARTA->>App: /login/arta, with a code that works once
+    App->>App: did it begin in this tab?
+    App->>BFF: the code and its secret
+    alt connected, or new
+        BFF->>App: the login
+    else the email already has an account here
+        BFF->>App: a ticket
+        Person->>App: the password of the account here
+        App->>BFF: ticket and password
+        BFF->>App: the login, with both connected
+    end
+```
+
+`/login/arta` opened without a code begins the login, which is how the list of apps of ARTA opens this one.
+
+The button is only there when the panel of ARTA.SSO turns it on. The phones don't have it yet.
+
 ## 3. How a result is opened
 
 ```mermaid

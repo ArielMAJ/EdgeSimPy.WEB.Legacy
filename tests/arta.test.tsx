@@ -1,0 +1,251 @@
+import { createHash } from "node:crypto";
+import { leaveForGood, leaveTo } from "../src/lib/leave";
+import {
+  address,
+  ana,
+  answer,
+  asked,
+  askedAs,
+  isDisabled,
+  names,
+  openApp,
+  page,
+  press,
+  refusal,
+  settle,
+  tokenOf,
+  type,
+  useApp,
+} from "./helpers/app";
+
+jest.mock("../src/lib/leave", () => ({
+  leaveTo: jest.fn(),
+  leaveForGood: jest.fn(),
+}));
+
+const SESSION = "edgesimpy.session";
+const outside = { account: null };
+const HERE = "http://localhost/login/arta";
+const arta = {
+  authorizeUrl: "https://arta.test/oauth/authorize",
+  clientId: "us",
+};
+const inside = {
+  login: { accessToken: tokenOf(7) },
+  ticket: null,
+  email: null,
+};
+const missing = { login: null, ticket: "the-ticket", email: ana.email };
+
+/** Where the person was sent to */
+const sentTo = () => {
+  const [last] = jest.mocked(leaveTo).mock.lastCall!;
+  const { origin, pathname, searchParams } = new URL(last);
+  return {
+    page: origin + pathname,
+    ...Object.fromEntries(searchParams),
+  } as Record<string, string>;
+};
+/** Begins in the app, and gives the address that ARTA comes back to */
+const begin = async (
+  from = "/login",
+  options: { account?: null } = outside
+) => {
+  await openApp(from, options);
+  await press(
+    options.account === null ? "Continue with ARTA" : "Connect ARTA account"
+  );
+  return `/login/arta?code=the-code&state=${sentTo().state}`;
+};
+
+describe("logging in with ARTA", () => {
+  useApp();
+  beforeEach(() => {
+    sessionStorage.clear();
+    jest.mocked(leaveTo).mockClear();
+    answer({ loginOptions: { password: true, arta }, openWithArta: inside });
+  });
+
+  it("is only there when it is on", async () => {
+    answer({ loginOptions: { password: true, arta: null } });
+    await openApp("/login", outside);
+    expect(names("button")).not.toContain("Continue with ARTA");
+    answer({ loginOptions: refusal("INTERNAL") });
+    await openApp("/login", outside);
+    expect(names("button")).toContain("Log in");
+    expect(names("button")).not.toContain("Continue with ARTA");
+  });
+
+  it("can be the only one", async () => {
+    answer({ loginOptions: { password: false, arta } });
+    await openApp("/login", outside);
+    expect(names("button")).toContain("Continue with ARTA");
+    expect(names("button")).not.toContain("Log in");
+    expect(names("button")).not.toContain("Forgot your password?");
+  });
+
+  it("goes there and comes back to the page that was asked for", async () => {
+    const back = await begin("/scenarios?x=1");
+    const sent = sentTo();
+    expect(sent).toMatchObject({
+      page: arta.authorizeUrl,
+      response_type: "code",
+      client_id: "us",
+      redirect_uri: HERE,
+      code_challenge_method: "S256",
+    });
+    await openApp(back, outside);
+    const [{ input }] = asked("openWithArta");
+    expect(input).toMatchObject({ code: "the-code", redirectUri: HERE });
+    // Only who began it can finish it
+    expect(
+      createHash("sha256").update(input.verifier).digest("base64url")
+    ).toBe(sent.code_challenge);
+    expect(askedAs("openWithArta")).toEqual([null]);
+    expect(address()).toBe("/scenarios?x=1");
+    expect(localStorage.getItem(SESSION)).toBe(tokenOf(7));
+  });
+
+  it("asks once for the password of the account that is already here", async () => {
+    answer({
+      openWithArta: missing,
+      connectArta: refusal("UNAUTHENTICATED", "This password is wrong."),
+    });
+    await openApp(await begin(), outside);
+    expect(page()).toContain("You already have an account here");
+    expect(page()).toContain(ana.email);
+    expect(isDisabled("Connect the accounts")).toBe(true);
+    await type("Password of your account here", "no");
+    await press("Connect the accounts");
+    expect(page()).toContain("This password is wrong.");
+    expect(localStorage.getItem(SESSION)).toBe(null);
+
+    answer({ connectArta: { accessToken: tokenOf(7) } });
+    await type("Password of your account here", "secret");
+    await press("Connect the accounts");
+    expect(asked("connectArta").at(-1)).toEqual({
+      ticket: "the-ticket",
+      password: "secret",
+    });
+    expect(address()).toBe("/");
+  });
+
+  it("doesn't take a login that didn't begin here", async () => {
+    // Someone sends the address of their own login, for others to work in their account
+    await openApp("/login/arta?code=theirs&state=theirs", outside);
+    expect(page()).toContain("This login didn't begin in this page");
+    await begin();
+    await openApp("/login/arta?code=theirs&state=other", outside);
+    expect(page()).toContain("This login didn't begin in this page");
+    expect(asked("openWithArta")).toEqual([]);
+    expect(address()).toBe("/login/arta");
+    await press("Go back");
+    expect(address()).toBe("/login");
+  });
+
+  it("begins by itself when the page is opened from the list of apps", async () => {
+    await openApp("/login/arta", outside);
+    expect(jest.mocked(leaveForGood).mock.lastCall![0]).toContain(
+      `${arta.authorizeUrl}?response_type=code`
+    );
+    expect(asked("openWithArta")).toEqual([]);
+
+    jest.mocked(leaveForGood).mockClear();
+    await openApp("/login/arta");
+    expect(address()).toBe("/");
+    answer({ loginOptions: { password: true, arta: null } });
+    localStorage.clear();
+    await openApp("/login/arta", outside);
+    expect(address()).toBe("/login");
+    expect(leaveForGood).not.toHaveBeenCalled();
+  });
+
+  it("works once for each time", async () => {
+    const back = await begin();
+    await openApp(back, outside);
+    localStorage.clear();
+    await openApp(back, outside);
+    expect(page()).toContain("This login didn't begin in this page");
+    expect(asked("openWithArta")).toHaveLength(1);
+  });
+
+  it("says why it didn't work", async () => {
+    const back = await begin();
+    await openApp(
+      back.replace("code=the-code", "error=access_denied"),
+      outside
+    );
+    expect(page()).toContain("You didn't let ARTA log you in here");
+    expect(asked("openWithArta")).toEqual([]);
+
+    answer({
+      openWithArta: refusal(
+        "BAD_USER_INPUT",
+        "This login took too long or was already used. Try again."
+      ),
+    });
+    await openApp(await begin(), outside);
+    expect(page()).toContain("This login took too long");
+  });
+});
+
+describe("the ARTA account in the page of the account", () => {
+  useApp();
+  beforeEach(() => {
+    sessionStorage.clear();
+    answer({
+      loginOptions: { password: true, arta },
+      connectedLogins: { arta: false, hasPassword: true },
+      openWithArta: inside,
+    });
+  });
+
+  it("is only there when it is on", async () => {
+    answer({ loginOptions: { password: true, arta: null } });
+    await openApp("/account");
+    expect(page()).not.toContain("ARTA account");
+    expect(asked("connectedLogins")).toEqual([]);
+  });
+
+  it("is connected to who is logged in", async () => {
+    const back = await begin("/account", {});
+    answer({
+      connectedLogins: { arta: true, hasPassword: true },
+      openWithArta: missing,
+      connectArta: { accessToken: tokenOf(7) },
+    });
+    await openApp(back);
+    expect(askedAs("openWithArta")).toEqual([tokenOf(7)]);
+    expect(page()).toContain("Confirm that it is you");
+    await type("Password of your account here", "secret");
+    await press("Connect the accounts");
+    expect(address()).toBe("/account");
+    expect(page()).toContain("Your ARTA account is connected.");
+    expect(names("button")).toContain("Disconnect");
+  });
+
+  it("isn't connected to someone else who logged in meanwhile", async () => {
+    const back = await begin("/account", {});
+    await openApp(back, { account: 9 });
+    expect(page()).toContain("This login didn't begin in this page");
+    expect(asked("openWithArta")).toEqual([]);
+  });
+
+  it("is disconnected, unless it is the only way in", async () => {
+    answer({
+      connectedLogins: { arta: true, hasPassword: true },
+      disconnectArta: true,
+    });
+    await openApp("/account");
+    answer({ connectedLogins: { arta: false, hasPassword: true } });
+    await press("Disconnect");
+    await settle();
+    expect(asked("disconnectArta")).toHaveLength(1);
+    expect(names("button")).toContain("Connect ARTA account");
+
+    answer({ connectedLogins: { arta: true, hasPassword: false } });
+    await openApp("/account");
+    expect(isDisabled("Disconnect")).toBe(true);
+    expect(page()).toContain("is your only way to log in");
+  });
+});

@@ -37,6 +37,7 @@ import {
 import { byteLength, downloadText, uploadText } from "./files";
 import { parseScenario } from "./scenario/json";
 import { Scenario, countItems } from "./scenario/types";
+import { HAS_ARTA, type ArtaLogin } from "./arta";
 import { useSession } from "./session";
 import type { Trace } from "./trace";
 
@@ -264,6 +265,27 @@ export function useCurrentUser() {
       (await request<{ currentUser: CurrentUser }>(queries.currentUser))
         .currentUser,
   });
+}
+
+interface LoginOptions {
+  password: boolean;
+  arta: ArtaLogin | null;
+}
+
+const ONLY_PASSWORD: LoginOptions = { password: true, arta: null };
+
+/** The types of login that are on. Undefined while it isn't known. */
+export function useLoginOptions(): LoginOptions | undefined {
+  const { data, isError } = useQuery({
+    queryKey: ["loginOptions"],
+    enabled: HAS_ARTA,
+    staleTime: NOTICE_FEATURES_MS,
+    queryFn: async () =>
+      (await graphql<{ loginOptions: LoginOptions }>(queries.loginOptions))
+        .loginOptions,
+  });
+  if (!HAS_ARTA || (isError && !data)) return ONLY_PASSWORD;
+  return data;
 }
 
 /** How long a page that stays open takes to notice that a feature was changed */
