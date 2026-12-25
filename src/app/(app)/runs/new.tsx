@@ -137,7 +137,7 @@ function Form({
   const { scenarioId, chosen, maxSteps, seed, stopWhenPlaced } = settings;
   const change = (part: Partial<Settings>) =>
     setSettings((current) => ({ ...current, ...part }));
-  const forget = useKeepDraft(
+  const { forget } = useKeepDraft(
     "run",
     base,
     settings === initial ? null : settings

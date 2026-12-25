@@ -7,7 +7,6 @@ import {
   Icon,
   Label,
   NumberField,
-  Panel,
   Row,
   Select,
   Text,
@@ -29,6 +28,8 @@ import {
 import { useTheme } from "@/lib/theme";
 
 interface PlacePanelProps {
+  /** False when what is around it has the title */
+  showsTitle: boolean;
   scenario: Scenario;
   at: Point;
   onChange: (scenario: Scenario) => void;
@@ -37,6 +38,7 @@ interface PlacePanelProps {
 
 /** What is in a place, and what can be added to it. */
 export function PlacePanel({
+  showsTitle,
   scenario,
   at,
   onChange,
@@ -56,10 +58,12 @@ export function PlacePanel({
   const users = here("User");
 
   return (
-    <Panel>
-      <Label kind="heading" tip="place">
-        {t("editor.place", { at: at.join(", ") })}
-      </Label>
+    <>
+      {showsTitle && (
+        <Label kind="heading" tip="place">
+          {t("editor.place", { at: at.join(", ") })}
+        </Label>
+      )}
       {!servers.length && !users.length && (
         <Text tone="muted">{t("place.nothing")}</Text>
       )}
@@ -152,7 +156,7 @@ export function PlacePanel({
           />
         </>
       )}
-    </Panel>
+    </>
   );
 }
 
