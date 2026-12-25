@@ -112,6 +112,7 @@ const nothing = (): typeof answers => ({
   publicationRequests: [],
   creditHistory: [],
   acceptsAccounts: true,
+  loginOptions: { password: true, arta: null },
   systemOwner: { name: "Ada", email: "ada@example.com", donationUrl: null },
   usage: {
     credits: 5,
