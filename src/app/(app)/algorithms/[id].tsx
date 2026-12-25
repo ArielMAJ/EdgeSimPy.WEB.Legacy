@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Actions } from "@/components/algorithms/Actions";
+import { CopyButton, isOwn } from "@/components/algorithms/Copy";
 import { History } from "@/components/algorithms/History";
 import { Workbench } from "@/components/algorithms/Workbench";
 import { Whose } from "@/components/Hub";
@@ -23,12 +24,7 @@ import { useDescribe } from "@/lib/algorithms/names";
 import { useDraft } from "@/lib/drafts";
 import type { Algorithm, Paper } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
-import {
-  useAlgorithm,
-  useAlgorithmCode,
-  useCreateAlgorithm,
-  useSaveVersion,
-} from "@/lib/data";
+import { useAlgorithm, useAlgorithmCode, useSaveVersion } from "@/lib/data";
 import { Failed } from "@/components/Toasts";
 
 export default function AlgorithmScreen() {
@@ -157,7 +153,9 @@ function Content({ algorithm }: { algorithm: Algorithm }) {
         />
       ) : (
         <>
-          {!isOld && !algorithm.mine && <CopyToChange algorithm={algorithm} />}
+          {!isOld && !isOwn(algorithm) && (
+            <CopyToChange algorithm={algorithm} />
+          )}
           {isOld && <OldVersion algorithm={algorithm} version={asked} />}
           <Code
             // A saved version keeps what is open, and another one replaces it
@@ -186,7 +184,7 @@ function Code({
   const [first] = useState(version);
   const saved = useAlgorithmCode(algorithm.id, first);
   const draft = useDraft<string>(`algorithm.${algorithm.id}`, String(first));
-  const readOnly = !algorithm.mine || version !== algorithm.latestVersion;
+  const readOnly = version !== algorithm.latestVersion;
   if (draft === undefined) return null;
   return (
     <Fetched query={saved} loading={t("algorithms.loadingEditor")}>
@@ -204,44 +202,16 @@ function Code({
   );
 }
 
+/** Before anything is changed, so that nobody wonders where it went. */
 function CopyToChange({ algorithm }: { algorithm: Algorithm }) {
   const { t } = useTranslation();
-  const code = useAlgorithmCode(algorithm.id, algorithm.latestVersion);
-  const create = useCreateAlgorithm();
-  const description = useDescribe()(algorithm);
   return (
-    <>
-      <Row wrap>
-        <Text tone="muted" style={{ flexShrink: 1 }}>
-          {t("algorithms.copyToChange")}
-        </Text>
-        <Button
-          icon="copy"
-          label={t("algorithms.copy")}
-          disabled={!code.data}
-          busy={create.isPending}
-          onPress={() =>
-            create.mutate(
-              {
-                input: {
-                  name: t("algorithms.copyName", {
-                    name: algorithm.name,
-                  }).slice(0, 120),
-                  description,
-                  code: code.data!.code,
-                  basedOn: t("algorithms.withVersion", {
-                    name: algorithm.name,
-                    version: algorithm.latestVersion,
-                  }),
-                },
-              },
-              { onSuccess: ({ id }) => router.push(`/algorithms/${id}`) }
-            )
-          }
-        />
-      </Row>
-      <Failed error={create.error} />
-    </>
+    <Row wrap>
+      <Text tone="muted" style={{ flexShrink: 1 }}>
+        {t("algorithms.copyToChange")}
+      </Text>
+      <CopyButton algorithm={algorithm} version={algorithm.latestVersion} />
+    </Row>
   );
 }
 
@@ -267,7 +237,10 @@ function OldVersion({
       </Notice>
       <Row wrap>
         <Button label={t("algorithms.openLast")} onPress={openLast} />
-        {algorithm.mine && (
+        {!isOwn(algorithm) && (
+          <CopyButton algorithm={algorithm} version={version} />
+        )}
+        {isOwn(algorithm) && (
           <Button
             icon="rotate-ccw"
             label={t("algorithms.restore")}

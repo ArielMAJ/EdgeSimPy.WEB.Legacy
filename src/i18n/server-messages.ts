@@ -86,6 +86,7 @@ const MESSAGES: [RegExp, Translation][] = [
   [/^The place where own algorithms run/, "sandboxBusy"],
   [/^Own algorithms can't run/, "sandboxOff"],
   [/^Only its owner can/, "onlyOwner"],
+  [/^It comes with the system\. Make a copy/, "copyToChange"],
   [/^An admin has to approve it/, "needsApproval"],
   [/^There is no paper number/, "noDoi"],
   [/^This paper was not found/, "paperNotFound"],

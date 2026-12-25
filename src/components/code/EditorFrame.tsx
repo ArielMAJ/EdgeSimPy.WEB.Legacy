@@ -82,6 +82,7 @@ export function EditorFrame({
   status,
   readOnly = false,
   canSave,
+  saveLabel,
   onSave,
   onRun,
 }: {
@@ -94,6 +95,8 @@ export function EditorFrame({
   status: ReactNode;
   readOnly?: boolean;
   canSave: boolean;
+  /** When it isn't a new version that is saved */
+  saveLabel?: string;
   onSave: () => void;
   onRun: () => void;
 }) {
@@ -223,7 +226,7 @@ export function EditorFrame({
               <Button
                 iconOnly={!wide}
                 icon="save"
-                label={t("algorithms.save")}
+                label={saveLabel ?? t("algorithms.save")}
                 disabled={!canSave}
                 onPress={onSave}
               />

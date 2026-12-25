@@ -684,7 +684,14 @@
     "cantFormat": "Fix the errors before formatting.",
     "copy": "Make a copy",
     "copyName": "Copy of {{name}}",
-    "copyToChange": "You can read it here. To change it, make a copy.",
+    "copied": "This is your own copy, made from {{from}}. The original didn't change.",
+    "copyOf": "Copy of {{from}}",
+    "changedFrom": "Changed from {{from}}",
+    "copyExplained": "{{name}} isn't yours, so what you changed is saved in a new algorithm of yours. {{name}} stays as it is.",
+    "nameOfCopy": "Name of your copy",
+    "saveCopy": "Save as my copy",
+    "copyAndSimulate": "Save my copy and simulate",
+    "copyToChange": "You can change the code right here. This algorithm isn't yours, so saving makes your own copy.",
     "edit": "Name and description",
     "delete": "Delete algorithm",
     "deleteThis": "Delete {{name}}?",
@@ -729,7 +736,7 @@
     "height": "Height of the editor",
     "formatted": "Formatted",
     "alreadyTidy": "Already tidy",
-    "standardAdmin": "It comes with the app. What you save or change here, everyone sees."
+    "standardAdmin": "It comes with the app. If you change its name or description, or hide it, that is for everyone. Its code doesn't change here."
   },
   "zoom": {
     "all": "See all of it",

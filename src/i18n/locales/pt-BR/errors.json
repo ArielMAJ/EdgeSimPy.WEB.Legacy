@@ -64,6 +64,7 @@
   "sandboxBusy": "O lugar onde rodam os algoritmos próprios está ocupado, ou chegou ao limite deste mês. Os exemplos ainda funcionam. Tente mais tarde.",
   "sandboxOff": "Algoritmos próprios ainda não rodam neste sistema.",
   "onlyOwner": "Só quem criou pode mudar.",
+  "copyToChange": "Este algoritmo vem com o app. Faça uma cópia para mudar o código.",
   "needsApproval": "Um admin precisa aprovar antes de todos poderem ver.",
   "noDoi": "Não há um DOI neste link. Escreva os dados à mão.",
   "paperNotFound": "Não encontramos este artigo. Confira o link, ou escreva os dados à mão.",
