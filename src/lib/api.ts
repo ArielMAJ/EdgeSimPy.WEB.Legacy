@@ -230,6 +230,8 @@ export const queries = {
   currentUser: "{ currentUser { name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
+  loginOptions: "{ loginOptions { password arta { authorizeUrl clientId } } }",
+  connectedLogins: "{ connectedLogins { arta hasPassword } }",
   activeFeatures: "{ activeFeatures }",
   features: `{ features { ${FEATURE} } }`,
   featureChanges: `query ($key: ID!) { featureChanges(key: $key) { ${FEATURE} } }`,
@@ -371,6 +373,11 @@ export interface Person {
 export const mutations = {
   login: `mutation ($input: LoginRequestInput!) {
     loginRequest(input: $input) { accessToken expiresAt } }`,
+  openWithArta: `mutation ($input: ArtaInput!) {
+    openWithArta(input: $input) { login { accessToken } ticket email } }`,
+  connectArta: `mutation ($ticket: String!, $password: String!) {
+    connectArta(ticket: $ticket, password: $password) { accessToken } }`,
+  disconnectArta: "mutation { disconnectArta }",
   logOut: "mutation { logOut }",
   closeTip: "mutation ($tip: String!) { closeTip(tip: $tip) }",
   showAllTips: "mutation { showAllTips }",

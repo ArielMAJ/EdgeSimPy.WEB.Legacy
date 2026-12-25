@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Href, Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 import {
   FORM_GAP,
   AuthField,
@@ -9,16 +10,17 @@ import {
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
+import { ArtaButton } from "@/components/auth/ArtaButton";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Reveal } from "@/components/motion";
-import { Button, Notice, Sheet } from "@/components/ui";
+import { Button, Notice, Sheet, Text } from "@/components/ui";
 import { AboutTheApp, AboutIgnis } from "@/components/About";
 import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import i18n from "@/i18n";
 import { APP_NAME } from "@/lib/about";
 import { graphql, queries } from "@/lib/api";
-import { useSomeHave } from "@/lib/data";
+import { useLoginOptions, useSomeHave } from "@/lib/data";
 import { isGoodPassword } from "@/lib/password";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
@@ -41,6 +43,10 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [about, setAbout] = useState(false);
 
+  const options = useLoginOptions();
+  const arta = options?.arta;
+  // Until it is known, it is what there almost always is
+  const withPassword = !arta || options.password;
   const sendsEmails = useSomeHave("emails");
   const registering = mode === "register";
   const accepts = useQuery({
@@ -100,56 +106,75 @@ export default function Login() {
       title={registering ? t("auth.createYour") : t("auth.welcomeBack")}
       subtitle={registering ? t("auth.itIsFree") : undefined}
     >
-      <ModeSwitch
-        mode={mode}
-        onChange={(next) => {
-          setMode(next);
-          setError(null);
-        }}
-      />
-      <Reveal open={registering} gap={FORM_GAP}>
-        <AuthField
-          label={t("auth.name")}
-          hint={
-            name.trim() && !/\S\s+\S/.test(name)
-              ? t("auth.addSurname")
-              : undefined
-          }
-          autoComplete="name"
-          value={name}
-          onChangeText={setName}
-        />
+      <Reveal open={withPassword} gap={FORM_GAP}>
+        <View style={{ gap: FORM_GAP }}>
+          <ModeSwitch
+            mode={mode}
+            onChange={(next) => {
+              setMode(next);
+              setError(null);
+            }}
+          />
+          <Reveal open={registering} gap={FORM_GAP}>
+            <AuthField
+              label={t("auth.name")}
+              hint={
+                name.trim() && !/\S\s+\S/.test(name)
+                  ? t("auth.addSurname")
+                  : undefined
+              }
+              autoComplete="name"
+              value={name}
+              onChangeText={setName}
+            />
+          </Reveal>
+          <AuthField
+            label={t("common.email")}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <PasswordField
+            label={t("common.password")}
+            autoComplete={registering ? "new-password" : "current-password"}
+            value={password}
+            onChangeText={setPassword}
+            onSubmitEditing={submit}
+          />
+          <Reveal open={registering} gap={FORM_GAP}>
+            <PasswordRules password={password} />
+          </Reveal>
+          <Reveal open={full} gap={FORM_GAP}>
+            <Notice tone="late">{t("auth.full")}</Notice>
+          </Reveal>
+          <Button
+            kind="main"
+            roomy
+            label={registering ? t("auth.createAccount") : t("auth.logIn")}
+            disabled={incomplete}
+            busy={busy}
+            onPress={submit}
+          />
+        </View>
       </Reveal>
-      <AuthField
-        label={t("common.email")}
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <PasswordField
-        label={t("common.password")}
-        autoComplete={registering ? "new-password" : "current-password"}
-        value={password}
-        onChangeText={setPassword}
-        onSubmitEditing={submit}
-      />
-      <Reveal open={registering} gap={FORM_GAP}>
-        <PasswordRules password={password} />
+      <Reveal open={!!arta} gap={FORM_GAP}>
+        {arta && (
+          <View style={{ gap: 10 }}>
+            {withPassword && (
+              <Text tone="muted" style={{ textAlign: "center" }}>
+                {t("arta.or")}
+              </Text>
+            )}
+            <ArtaButton roomy arta={arta} label={t("arta.continue")} />
+          </View>
+        )}
       </Reveal>
-      <Reveal open={full} gap={FORM_GAP}>
-        <Notice tone="late">{t("auth.full")}</Notice>
-      </Reveal>
-      <Button
-        kind="main"
-        roomy
-        label={registering ? t("auth.createAccount") : t("auth.logIn")}
-        disabled={incomplete}
-        busy={busy}
-        onPress={submit}
-      />
-      <Reveal open={!registering && !!sendsEmails} gap={FORM_GAP}>
+      <Reveal
+        open={withPassword && !registering && !!sendsEmails}
+        gap={FORM_GAP}
+      >
         <TextLink
           label={t("auth.forgot")}
           onPress={() => router.push("/forgot-password")}

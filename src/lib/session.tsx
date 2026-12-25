@@ -29,6 +29,8 @@ interface Session {
   /** Who was here before nobody was. Null when nobody was */
   left: string | null;
   login: (email: string, password: string) => Promise<void>;
+  /** With a login that the server already gave */
+  enter: (token: string) => Promise<void>;
   /** Only creates the account. Logging in comes after */
   register: (
     fullName: string,
@@ -87,16 +89,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await tokenStorage.clear();
   }, [change]);
 
+  const enter = useCallback(
+    async (next: string) => {
+      await tokenStorage.save(next);
+      setEnded(null);
+      change(next);
+    },
+    [change]
+  );
+
   const login = useCallback(
     async (email: string, password: string) => {
       const { loginRequest } = await graphql<{
         loginRequest: { accessToken: string };
       }>(mutations.login, { input: { email: email.trim(), password } });
-      await tokenStorage.save(loginRequest.accessToken);
-      setEnded(null);
-      change(loginRequest.accessToken);
+      await enter(loginRequest.accessToken);
     },
-    [change]
+    [enter]
   );
 
   const register = useCallback(
@@ -143,11 +152,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       forgetEnding,
       left,
       login,
+      enter,
       register,
       logout,
       request,
     }),
-    [token, ended, forgetEnding, left, login, register, logout, request]
+    [token, ended, forgetEnding, left, login, enter, register, logout, request]
   );
   return (
     <SessionContext.Provider value={session}>

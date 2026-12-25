@@ -66,5 +66,10 @@
   "papersDown": "No podemos leer artículos ahora. Inténtalo pronto, o escribe los datos.",
   "linkStart": "El enlace tiene que empezar con https://",
   "titleFirst": "Escribe el título del artículo.",
-  "paperTooLong": "Este texto es demasiado largo. Usa hasta {{count}} caracteres."
+  "paperTooLong": "Este texto es demasiado largo. Usa hasta {{count}} caracteres.",
+  "wrongPassword": "Esta contraseña es incorrecta.",
+  "artaTaken": "Esta cuenta ARTA ya está conectada a otra cuenta de aquí.",
+  "passwordFirst": "Elige una contraseña primero, o ya no podrás entrar.",
+  "artaTooLate": "Esta entrada tardó demasiado o ya se usó. Intenta de nuevo.",
+  "artaOff": "La entrada con ARTA está apagada."
 }
