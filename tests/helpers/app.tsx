@@ -4,7 +4,7 @@ import i18n from "../../src/i18n";
 import { languagePreference } from "../../src/i18n/language";
 import { mutations, queries } from "../../src/lib/api";
 import { themePreference } from "../../src/lib/theme";
-import { createRoot, pages } from "./pages";
+import { createRoot, loadPages, pages } from "./pages";
 
 /**
  * Opens the whole app, with its real pages and addresses, and uses it like a person: by what
@@ -377,6 +377,7 @@ const fillBrowser = () => {
 
 /** To call once in each file */
 export const useApp = () => {
+  beforeAll(loadPages, 120_000);
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();

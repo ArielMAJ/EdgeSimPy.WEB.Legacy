@@ -12,4 +12,6 @@ exports.pages = Object.assign((file) => require(join(PAGES, file)), {
   resolve: (file) => file,
   id: "pages",
 });
+/** The first time takes long, and it is not the time of a test */
+exports.loadPages = () => files.forEach(exports.pages);
 exports.createRoot = require("react-dom/client").createRoot;

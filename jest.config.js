@@ -10,6 +10,8 @@ module.exports = {
   preset: "jest-expo/web",
   testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],
   setupFiles: ["<rootDir>/tests/helpers/browser.js"],
+  // Many of them do a lot, in computers that are slower than ours
+  testTimeout: 20_000,
   collectCoverageFrom: ["src/**/*.{ts,tsx}"],
   transform: {
     ...preset.transform,

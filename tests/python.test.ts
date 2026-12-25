@@ -11,7 +11,7 @@ import {
 const offered = (text: string, explicit = false) => {
   const pos = text.indexOf("|");
   const state = EditorState.create({
-    doc: text.replace("|", ""),
+    doc: text.replaceAll("|", ""),
     extensions: python(),
   });
   const found = completeEdgeSimPy(new CompletionContext(state, pos, explicit));
@@ -90,7 +90,7 @@ type Explain = (
 /** What is explained when the mouse stops over the "|" of some code */
 const explained = (text: string) => {
   const { source } = explainOnHover as unknown as { source: Explain };
-  const state = EditorState.create({ doc: text.replace("|", "") });
+  const state = EditorState.create({ doc: text.replaceAll("|", "") });
   const found = source({ state } as EditorView, text.indexOf("|"));
   if (!found) return null;
   const { dom } = found.create();
