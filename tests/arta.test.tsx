@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { forgetArtaReturn, takeArtaReturn } from "../src/lib/arta.web";
 import { leaveForGood, leaveTo } from "../src/lib/leave";
 import {
   address,
@@ -8,7 +9,7 @@ import {
   askedAs,
   isDisabled,
   names,
-  openApp,
+  openApp as openPage,
   page,
   press,
   refusal,
@@ -22,6 +23,12 @@ jest.mock("../src/lib/leave", () => ({
   leaveTo: jest.fn(),
   leaveForGood: jest.fn(),
 }));
+
+/** A new page, as each time that ARTA comes back */
+const openApp: typeof openPage = (...where) => {
+  forgetArtaReturn();
+  return openPage(...where);
+};
 
 const SESSION = "edgesimpy.session";
 const outside = { account: null };
@@ -63,6 +70,7 @@ describe("logging in with ARTA", () => {
   beforeEach(() => {
     sessionStorage.clear();
     jest.mocked(leaveTo).mockClear();
+    jest.mocked(leaveForGood).mockClear();
     answer({ loginOptions: { password: true, arta }, openWithArta: inside });
   });
 
@@ -158,6 +166,42 @@ describe("logging in with ARTA", () => {
     await openApp("/login/arta", outside);
     expect(address()).toBe("/login");
     expect(leaveForGood).not.toHaveBeenCalled();
+  });
+
+  it("comes back in the phones that are some years old too", async () => {
+    // The Safari of before 2023 doesn't have it
+    const size = Object.getOwnPropertyDescriptor(
+      URLSearchParams.prototype,
+      "size"
+    );
+    Object.defineProperty(URLSearchParams.prototype, "size", {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      await openApp(await begin(), outside);
+      expect(address()).toBe("/");
+      expect(leaveForGood).not.toHaveBeenCalled();
+    } finally {
+      if (size) Object.defineProperty(URLSearchParams.prototype, "size", size);
+    }
+  });
+
+  it("gives the same answer when the page is made twice", async () => {
+    for (const [what, expected] of [
+      ["code=the-code", { gaveUp: false, isNew: false }],
+      ["error=access_denied", { gaveUp: true, isNew: false, input: null }],
+    ] as const) {
+      const back = await begin();
+      history.replaceState(null, "", back.replace("code=the-code", what));
+      const first = takeArtaReturn();
+      expect(first).toMatchObject(expected);
+      expect(window.location.search).toBe("");
+      expect(takeArtaReturn()).toEqual(first);
+      // The router can also write the address again
+      history.replaceState(null, "", back.replace("code=the-code", what));
+      expect(takeArtaReturn()).toEqual(first);
+    }
   });
 
   it("works once for each time", async () => {

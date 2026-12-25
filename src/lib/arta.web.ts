@@ -50,11 +50,27 @@ const NOTHING: ArtaReturn = {
   connecting: null,
 };
 
-/** What came back, only once. It leaves the address and the browser. */
+let taken: { state: string | null; answer: ArtaReturn } | null = null;
+
+/**
+ * What came back. It works once, and leaves the address and the browser. The page can be
+ * made more than once while it opens, and gets the same answer each time.
+ */
 export function takeArtaReturn(): ArtaReturn {
-  const found = new URLSearchParams(window.location.search);
-  if (!found.size) return { ...NOTHING, isNew: true };
+  const { search } = window.location;
+  const found = new URLSearchParams(search);
+  const state = found.get("state");
+  if (taken && (!search || state === taken.state)) return taken.answer;
+  if (!search) return { ...NOTHING, isNew: true };
   window.history.replaceState(window.history.state, "", PAGE);
+  taken = { state, answer: read(found) };
+  return taken.answer;
+}
+
+/** ARTA always comes back to a new page, which remembers nothing. For the tests */
+export const forgetArtaReturn = () => void (taken = null);
+
+function read(found: URLSearchParams): ArtaReturn {
   try {
     const begun = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
     if (!begun || found.get("state") !== begun.state) return NOTHING;
