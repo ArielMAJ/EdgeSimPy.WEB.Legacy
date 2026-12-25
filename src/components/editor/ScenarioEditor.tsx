@@ -7,6 +7,7 @@ import {
   Field,
   Label,
   Notice,
+  NumberField,
   Panel,
   Row,
   Select,
@@ -26,6 +27,7 @@ import {
   type ScenarioSettings,
   buildScenario,
 } from "@/lib/scenario/build";
+import { type CitySize, resizeCity, sizeOf } from "@/lib/scenario/resize";
 import { settingsOf, shufflePart } from "@/lib/scenario/shuffle";
 import { createRandom } from "@/lib/scenario/random";
 import {
@@ -138,6 +140,22 @@ export function ScenarioEditor({
     setSettings(next);
     setDrawn(city);
     setContent(city);
+  };
+  /** Its size and what it had before, so that growing it back brings it back */
+  const [resized, setResized] = useState<{
+    from: Scenario;
+    to: Scenario;
+  } | null>(null);
+  const isResized = content === resized?.to;
+  const size = useMemo(() => sizeOf(content), [content]);
+  const resize = (next: CitySize) => {
+    const from = isResized ? resized.from : content;
+    const to = resizeCity(from, next);
+    if (!isResized) change(to);
+    else setContent(to);
+    setResized({ from, to });
+    setPlace(null);
+    setSettings({ ...settings, ...next });
   };
   const newSeed = () => 1 + Math.floor(Math.random() * 4294967295);
 
@@ -296,6 +314,14 @@ export function ScenarioEditor({
           <Intro id="editor">{t("editor.intro")}</Intro>
           <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
             <Panel style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
+              {size && (
+                <CitySizeFields size={size} wide={wide} onChange={resize} />
+              )}
+              <Reveal open={isResized && hasLess(size, resized.from)} gap={10}>
+                <Text kind="small" tone="muted">
+                  {t("editor.movedCloser")}
+                </Text>
+              </Reveal>
               {map}
             </Panel>
             {wide && (
@@ -325,7 +351,9 @@ export function ScenarioEditor({
               scenario={content}
               settings={settings}
               isDrawn={isDrawn}
-              onSettings={(next) => (isDrawn ? redraw(next) : setSettings(next))}
+              onSettings={(next) =>
+                isDrawn ? redraw(next) : setSettings(next)
+              }
               onDraw={() => draw({ ...settings, seed: newSeed() })}
               onShuffle={(part) =>
                 change(
@@ -412,6 +440,54 @@ export function ScenarioEditor({
         </ItemSheet>
       )}
     </>
+  );
+}
+
+const MOST_PLACES = 10;
+
+const hasLess = (size: CitySize | null, before: Scenario): boolean => {
+  const was = sizeOf(before);
+  return (
+    !!size && !!was && (size.columns < was.columns || size.rows < was.rows)
+  );
+};
+
+/** Files can have more places than what can be asked for here */
+function CitySizeFields({
+  size,
+  wide,
+  onChange,
+}: {
+  size: CitySize;
+  wide: boolean;
+  onChange: (size: CitySize) => void;
+}) {
+  const { t } = useTranslation();
+  const column = { flex: wide ? 1 : undefined };
+  return (
+    <View
+      style={{ flexDirection: wide ? "row" : "column", gap: wide ? 24 : 8 }}
+    >
+      <View style={column}>
+        <NumberField
+          label={t("setup.across")}
+          tip="place"
+          value={size.columns}
+          onChange={(columns) => onChange({ ...size, columns })}
+          min={1}
+          max={Math.max(MOST_PLACES, size.columns)}
+        />
+      </View>
+      <View style={column}>
+        <NumberField
+          label={t("setup.down")}
+          value={size.rows}
+          onChange={(rows) => onChange({ ...size, rows })}
+          min={1}
+          max={Math.max(MOST_PLACES, size.rows)}
+        />
+      </View>
+    </View>
   );
 }
 

@@ -81,7 +81,8 @@ export function shufflePart(
   return scenario;
 }
 
-function put(scenario: Scenario, type: string, item: Item, at: Point) {
+/** Changes the place of a server or a user */
+export function put(scenario: Scenario, type: string, item: Item, at: Point) {
   const station = stationAt(scenario, at);
   if (!station) return;
   const { id } = item.attributes;

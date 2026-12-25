@@ -3,6 +3,7 @@ import {
   insertServer,
   insertUser,
   neighbours,
+  nextId,
   walkTrace,
 } from "./edit";
 import { Random, between, createRandom, pick } from "./random";
@@ -136,7 +137,7 @@ export function toleratedDelay(
   return random() < 0.5 ? strict() : relaxed();
 }
 
-function hexagonalGrid(columns: number, rows: number): Point[] {
+export function hexagonalGrid(columns: number, rows: number): Point[] {
   const places: Point[] = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < columns; x++) places.push([x * 2 + (y % 2), y]);
@@ -145,8 +146,11 @@ function hexagonalGrid(columns: number, rows: number): Point[] {
 }
 
 /** A place has a base station for its users and a switch for the network. */
-function insertPlace(scenario: Scenario, at: Point) {
-  const id = scenario.BaseStation.length + 1;
+export function insertPlace(scenario: Scenario, at: Point) {
+  const id = Math.max(
+    nextId(scenario, "BaseStation"),
+    nextId(scenario, "NetworkSwitch")
+  );
   scenario.NetworkSwitch.push({
     attributes: {
       id,
@@ -175,16 +179,16 @@ function insertPlace(scenario: Scenario, at: Point) {
   return id;
 }
 
-function insertLink(
+export function insertLink(
   scenario: Scenario,
   from: number,
   to: number,
-  delay: number,
-  bandwidth: number
+  delay = LINK_DELAY,
+  bandwidth = 12.5
 ) {
   scenario.NetworkLink.push({
     attributes: {
-      id: scenario.NetworkLink.length + 1,
+      id: nextId(scenario, "NetworkLink"),
       delay,
       bandwidth,
       bandwidth_demand: 0,
@@ -200,17 +204,19 @@ function insertLink(
 }
 
 function connectNeighbours(scenario: Scenario, places: Point[]) {
-  places.forEach(([x, y], from) => {
-    places.forEach(([otherX, otherY], to) => {
-      const touches =
-        (y === otherY && Math.abs(x - otherX) === 2) ||
-        (Math.abs(y - otherY) === 1 && Math.abs(x - otherX) === 1);
-      if (from < to && touches) {
-        insertLink(scenario, from + 1, to + 1, LINK_DELAY, 12.5);
+  places.forEach((place, from) => {
+    places.forEach((other, to) => {
+      if (from < to && touches(place, other)) {
+        insertLink(scenario, from + 1, to + 1);
       }
     });
   });
 }
+
+/** Whether two places of the grid are side by side */
+export const touches = ([x, y]: Point, [otherX, otherY]: Point): boolean =>
+  (y === otherY && Math.abs(x - otherX) === 2) ||
+  (Math.abs(y - otherY) === 1 && Math.abs(x - otherX) === 1);
 
 function insertCloud(scenario: Scenario, places: Point[], delay: number) {
   const middle = Math.max(...places.map(([x]) => x)) / 2;
