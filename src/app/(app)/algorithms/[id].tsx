@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { Actions } from "@/components/algorithms/Actions";
 import { History } from "@/components/algorithms/History";
 import { Workbench } from "@/components/algorithms/Workbench";
@@ -22,6 +22,7 @@ import {
 import { useDescribe } from "@/lib/algorithms/names";
 import { useDraft } from "@/lib/drafts";
 import type { Algorithm, Paper } from "@/lib/api";
+import { useTheme } from "@/lib/theme";
 import {
   useAlgorithm,
   useAlgorithmCode,
@@ -43,6 +44,33 @@ export default function AlgorithmScreen() {
         {(data) => <Content key={id} algorithm={data} />}
       </Fetched>
     </Screen>
+  );
+}
+
+/** Of who wrote the code before, which stays with it. */
+function License({ of: { license, sourceUrl } }: { of: Algorithm }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  if (!sourceUrl?.startsWith("https://")) {
+    return (
+      <Text kind="small" tone="muted">
+        {license}
+      </Text>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={t("algorithms.licenseLink", { license })}
+      hitSlop={10}
+      onPress={() => Linking.openURL(sourceUrl)}
+      style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
+    >
+      <Icon name="external-link" size={12} color={theme.accent} />
+      <Text kind="small" style={{ color: theme.accent }}>
+        {license}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -91,6 +119,7 @@ function Content({ algorithm }: { algorithm: Algorithm }) {
                 {t("algorithms.basedOn", { name: algorithm.basedOn })}
               </Text>
             )}
+            {algorithm.license && <License of={algorithm} />}
           </Row>
         </View>
       )}

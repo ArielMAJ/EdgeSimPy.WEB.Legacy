@@ -661,6 +661,7 @@
     "isExample": "Ejemplo",
     "version": "Versión {{number}}",
     "withVersion": "{{name}} v{{version}}",
+    "licenseLink": "Su licencia es {{license}}. Abrir el origen",
     "basedOn": "Basado en {{name}}",
     "name": "Nombre",
     "description": "Descripción",
