@@ -102,10 +102,10 @@ function LogInFirst() {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     // Who logs out in the page of the account has finished
-    if (left && !ended && path === "/account") returnTo.clear();
+    if (left && !ended && address === "/account") returnTo.clear();
     else returnTo.save(address, left);
     setSaved(true);
-  }, [address, path, ended, left]);
+  }, [address, ended, left]);
   return saved ? <Redirect href="/login" /> : null;
 }
 
