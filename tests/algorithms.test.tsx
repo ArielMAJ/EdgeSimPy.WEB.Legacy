@@ -398,8 +398,8 @@ describe("the code of an algorithm", () => {
     });
     const opened = jest.spyOn(window, "open").mockReturnValue(null);
     await openApp("/algorithms/a1");
-    expect(editor().state.readOnly).toBe(true);
     expect(names("[role=button]")).not.toContain("Save version");
+    expect(page()).toContain("This algorithm isn't yours");
     expect(page()).toContain("Based on Ignis v1");
     await press("Its license is MIT. Open the source");
     expect(opened).toHaveBeenCalled();
@@ -408,9 +408,70 @@ describe("the code of an algorithm", () => {
       name: "Copy of Closest",
       description: "Looks for the closest server",
       code: CODE,
+      note: "Copy of Closest v3",
       basedOn: "Closest v3",
     });
     expect(address()).toBe("/algorithms/a9");
+    expect(page()).toContain("This is your own copy, made from Closest v3.");
+  });
+
+  it.each([
+    ["of someone else", { mine: false }, "a1"],
+    ["that comes with the app", { isExample: true }, "a1"],
+  ])("saves what changed in one %s as a copy", async (_, changes, id) => {
+    answer({
+      algorithm: algorithm(changes),
+      createAlgorithm: algorithm({ id: "a9", latestVersion: 1 }),
+    });
+    await openApp(`/algorithms/${id}`);
+    expect(isDisabled("Save as my copy")).toBe(true);
+    await write("x = 1");
+    await press("Save as my copy");
+    expect(page()).toContain("Closest stays as it is.");
+    expect(field("Name of your copy").value).toBe("Copy of Closest");
+    await type("Name of your copy", "Mine");
+    await type("What changed", "faster");
+    await press("Save as my copy");
+    expect(asked("saveAlgorithmVersion")).toEqual([]);
+    expect(asked("createAlgorithm")).toEqual([
+      {
+        input: {
+          name: "Mine",
+          description: "Looks for the closest server",
+          code: "x = 1",
+          note: "Changed from Closest v3: faster",
+          basedOn: "Closest v3",
+        },
+      },
+    ]);
+    expect(address()).toBe("/algorithms/a9");
+    expect(page()).toContain("The original didn't change.");
+  });
+
+  it("simulates what changed in the one of someone else with the copy", async () => {
+    answer({
+      algorithm: algorithm({ mine: false }),
+      createAlgorithm: algorithm({ id: "a9", latestVersion: 1 }),
+    });
+    await openApp("/algorithms/a1");
+    await write("x = 1");
+    await press("Simulate");
+    await press("Save my copy and simulate");
+    expect(address()).toBe("/runs/new?algorithm=a9&version=1");
+  });
+
+  it("copies an older version of someone else", async () => {
+    answer({
+      algorithm: algorithm({ mine: false }),
+      createAlgorithm: algorithm({ id: "a9" }),
+    });
+    await openApp("/algorithms/a1?version=1");
+    expect(names("[role=button]")).not.toContain("Bring this version back");
+    await press("Make a copy");
+    expect(asked("createAlgorithm")[0].input).toMatchObject({
+      code: CODE.replace("2", "21"),
+      basedOn: "Closest v1",
+    });
   });
 
   it("doesn't open a license from a strange address", async () => {
@@ -540,6 +601,8 @@ describe("what its owner can do", () => {
     await openApp("/algorithms/ignis");
     expect(page()).toContain("It comes with the app.");
     expect(names("[role=button]")).not.toContain("Delete algorithm");
+    expect(names("[role=button]")).not.toContain("Save version");
+    expect(names("[role=button]")).toContain("Save as my copy");
   });
 });
 

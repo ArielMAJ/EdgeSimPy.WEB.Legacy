@@ -451,6 +451,7 @@ export const useCreateAlgorithm = () =>
       name: string;
       description: string;
       code: string;
+      note?: string;
       basedOn?: string;
     };
   }>("createAlgorithm");
