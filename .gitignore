@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 .env
+
+# Report of the tests
+coverage/
