@@ -46,11 +46,11 @@ describe("the menu", () => {
         find(tab, "[role=tab]").click();
         await settle();
         expect(address()).toBe(
-          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`
+          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`,
         );
         expect(all("[role=tab][aria-selected=true]")).toHaveLength(1);
       }
-    }
+    },
   );
 
   it("opens about, and comes back", async () => {
@@ -152,13 +152,13 @@ describe("the guide", () => {
     await openApp("/algorithms");
     await press("What is this? Algorithm");
     expect(all("[aria-live=polite]").at(-1)!.textContent).toMatch(
-      /^Algorithm.{20}/
+      /^Algorithm.{20}/,
     );
     await press("Close");
     expect(
       all("[aria-live=polite]")
         .map((it) => it.textContent)
-        .join()
+        .join(),
     ).not.toMatch(/^Algorithm/);
   });
 });
@@ -209,10 +209,9 @@ describe("light and dark", () => {
 describe("what another website asks for", () => {
   /** What runs before the page is drawn */
   const start = () => {
-    const [, script] = readFileSync("public/index.html", "utf8").match(
-      /<script>([\s\S]*?)<\/script>/
-    )!;
-    new Function(script)();
+    const page = readFileSync("public/index.html", "utf8");
+    const from = page.indexOf("<script>") + "<script>".length;
+    new Function(page.slice(from, page.indexOf("</script>")))();
   };
 
   it("is for this visit, until somebody chooses", async () => {
