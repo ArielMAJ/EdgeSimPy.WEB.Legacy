@@ -109,7 +109,9 @@
     "showTyped": "Mostrar o que digitei",
     "hideTyped": "Esconder o que digitei",
     "pitch": "Crie uma cidade com servidores e usuários, escolha o algoritmo que decide onde os serviços rodam e veja cada decisão dele.",
-    "shortPitch": "Crie uma cidade e veja onde os serviços dela rodam."
+    "shortPitch": "Crie uma cidade e veja onde os serviços dela rodam.",
+    "invited": "Contas novas são só para e-mails convidados.",
+    "closed": "Este sistema não está aceitando contas novas agora."
   },
   "connected": {
     "title": "Contas conectadas",

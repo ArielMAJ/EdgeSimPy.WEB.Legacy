@@ -272,6 +272,8 @@ export interface LoginOptions extends Partial<
   Record<Provider, ArtaLogin | null>
 > {
   password: boolean;
+  /** What stops new accounts. Without it, everyone can have one */
+  registration?: "list" | "nobody" | "full" | null;
 }
 
 const ONLY_PASSWORD: LoginOptions = { password: true };

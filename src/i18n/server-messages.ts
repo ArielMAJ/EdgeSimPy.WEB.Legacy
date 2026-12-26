@@ -48,6 +48,10 @@ const MESSAGES: [RegExp, Translation][] = [
   // How to ask for one is in a panel next to it
   [/^All the accounts of this system are taken/, "accountsFull"],
   [/^This system has no more room for accounts/, "accountsFull"],
+  [/^This system doesn't accept new accounts/, "registrationClosed"],
+  [/^New accounts are only for invited/, "notInvited"],
+  [/^Only invited emails can log in/, "notAllowed"],
+  [/^There are too many people here/, "tooManyPeople"],
   [/already registered/, "registered"],
   [/^An error occurred during registration/, "registerFailed"],
   [/^Write your name and surname/, "nameRule"],

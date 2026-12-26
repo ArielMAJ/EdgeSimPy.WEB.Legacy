@@ -103,7 +103,9 @@
     "showTyped": "Show what I typed",
     "hideTyped": "Hide what I typed",
     "pitch": "Design a city with servers and users, choose the algorithm that decides where services run, and watch every decision it makes.",
-    "shortPitch": "Design a city, and watch where its services run."
+    "shortPitch": "Design a city, and watch where its services run.",
+    "invited": "New accounts are only for invited emails.",
+    "closed": "This system isn't taking new accounts now."
   },
   "connected": {
     "title": "Connected accounts",

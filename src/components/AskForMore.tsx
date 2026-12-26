@@ -8,7 +8,9 @@ import { Button, Panel, Row, Text } from "./ui";
 /** Whether an error is about a limit someone can ask to be raised. */
 export const isAboutLimits = (error: unknown): boolean =>
   error instanceof ApiError &&
-  ["LIMIT_REACHED", "NO_CREDITS", "ACCOUNTS_FULL"].includes(error.code);
+  ["LIMIT_REACHED", "NO_CREDITS", "ACCOUNTS_FULL", "NOT_INVITED"].includes(
+    error.code
+  );
 
 /** How to get an account when there is no room, or more credits and limits. */
 export function AskForMore({ what }: { what: "account" | "limits" }) {
