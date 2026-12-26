@@ -2,249 +2,249 @@
   "terms": {
     "scenario": {
       "title": "Scenario",
-      "text": "The city you want to test: its places, the network between them, the servers, and the users with the services they need. You can use the same scenario in many simulations."
+      "text": "The city under test: its places, network, servers, users and the services they require. A scenario can be used in any number of simulations."
     },
     "simulation": {
       "title": "Simulation",
-      "text": "One algorithm working on one scenario, second by second. At the end you can watch every decision it made. Each simulation uses one credit."
+      "text": "The execution of one algorithm on one scenario, second by second. Every decision can be reviewed afterwards. Each simulation uses one credit."
     },
     "algorithm": {
       "title": "Algorithm",
-      "text": "The strategy that decides on which server each service runs, and when to move it. Simulating the same scenario with two algorithms shows which one serves its users better."
+      "text": "The strategy that decides which server runs each service and when to migrate it. Simulate the same scenario with different algorithms to compare them."
     },
     "ignis": {
       "title": "Ignis",
-      "text": "Many small agents, one for each service. Each agent looks by itself for the closest server with room for its service."
+      "text": "A multi-agent algorithm. Each service has its own agent, which independently selects the closest server with available capacity."
     },
     "thea": {
       "title": "Thea",
-      "text": "Decides for all the services at once, the most demanding applications first. It weighs the delay for users, privacy and the power the servers use, and what it places stays there."
+      "text": "Decides for all services at once, starting with the most demanding applications. It considers user delay, privacy and server power. Services are not migrated after placement."
     },
     "argos": {
       "title": "Argos",
-      "text": "Each user gets the closest servers with room, first from the providers they trust the most. Who accepts the least delay chooses first."
+      "text": "Assigns each user the closest servers with available capacity, prioritizing their most trusted providers. Users who accept the lowest delay are served first."
     },
     "faticanti": {
       "title": "Faticanti",
-      "text": "Goes by rounds: the first service of every application, then the second of each, and so on. Each one goes to the provider its user trusts the most, and then to the closest server."
+      "text": "Works in rounds: the first service of every application, then the second, and so on. Each service goes to the user's most trusted provider, then to the closest server."
     },
     "place": {
       "title": "Place",
-      "text": "A point of the city, with an antenna that users nearby connect to. Lines between places are network links, and each one adds some delay."
+      "text": "A point in the city with an antenna that serves nearby users. The lines between places are network links, each of which adds delay."
     },
     "server": {
       "title": "Server",
-      "text": "A computer in a place of the city that runs services. The closer it is to a user, the faster it answers. On the map it is a numbered square, and it fills up as its CPU gets busy."
+      "text": "A computer in the city that runs services. Proximity to the user reduces the response time. On the map, it is a numbered square that fills as its CPU usage increases."
     },
     "cloud": {
       "title": "Cloud",
-      "text": "A data centre with room for everything, but far away, so its answers take longer."
+      "text": "A remote data center with capacity for all services, but with longer response times."
     },
     "user": {
       "title": "User",
-      "text": "Someone in the city who uses an application. Each dot on the map is a user. Some stay in the same place, and others walk around."
+      "text": "A person in the city who uses an application, shown as a dot on the map. Users may be stationary or moving."
     },
     "service": {
       "title": "Service",
-      "text": "The program a user needs. It has to run on a server with enough free CPU and memory. Choosing that server is the job of the algorithm."
+      "text": "The program a user requires. It must run on a server with sufficient free CPU and memory. The algorithm selects that server."
     },
     "request": {
       "title": "Requests",
-      "text": "In every step, each user who is using an application counts as one request. It can be answered on time, answered late, or left waiting."
+      "text": "In each step, every user of an application counts as one request, which may be on time, late or waiting."
     },
     "onTime": {
       "title": "On time",
-      "text": "The answer arrived within the delay the user accepts."
+      "text": "The response arrived within the user's accepted delay."
     },
     "late": {
       "title": "Late",
-      "text": "The user got an answer, but it took longer than they accept. Usually the service runs too far from them."
+      "text": "The response exceeded the user's accepted delay, usually because the service runs too far away."
     },
     "waiting": {
       "title": "Waiting",
-      "text": "The user got no answer, because the service isn't running on any server yet."
+      "text": "There was no response, because the service is not yet running on any server."
     },
     "outcomes": {
       "title": "On time, late and waiting",
-      "text": "On time: the answer came within the delay the user accepts. Late: it took longer than that. Waiting: the service isn't running anywhere yet, so there was no answer."
+      "text": "On time: response within the accepted delay. Late: response above the accepted delay. Waiting: no response, as the service is not yet running."
     },
     "delay": {
       "title": "Delay",
-      "text": "How long an answer takes to reach the user, in milliseconds. It grows with the network links between the user and the server."
+      "text": "The time a response takes to reach the user, in milliseconds. It increases with the network links between the user and the server."
     },
     "acceptedDelay": {
-      "title": "Delay a user accepts",
-      "text": "The longest delay that is still fine for the user. Anything above it counts as late."
+      "title": "Accepted delay",
+      "text": "The maximum acceptable delay for the user. Responses above it are counted as late."
     },
     "placed": {
       "title": "Services placed",
-      "text": "How many services were running on a server at the end. The others never found one with room."
+      "text": "The number of services running on a server at the end of the simulation. The others were not placed."
     },
     "moves": {
-      "title": "Moves",
-      "text": "How many times a service changed from one server to another. Moving can bring it closer to its user, but it also takes time and network."
+      "title": "Migrations",
+      "text": "The number of times a service changed servers. A migration may bring it closer to its user, at the cost of time and network usage."
     },
     "power": {
       "title": "Average power",
-      "text": "The electricity all the servers used together, on average, in watts."
+      "text": "The average electrical power used by all servers combined, in watts."
     },
     "cpuUse": {
-      "title": "CPU in use at the edge",
-      "text": "How busy the servers in the city were, all together. The cloud isn't counted."
+      "title": "Edge CPU usage",
+      "text": "The combined CPU usage of the city's servers, excluding the cloud."
     },
     "memory": {
       "title": "Memory",
-      "text": "What a server has available for its services. A service only fits where there is enough free memory."
+      "text": "The memory a server has available for services. A service requires sufficient free memory."
     },
     "step": {
       "title": "Step",
-      "text": "One simulated second. In each step users move and make requests, and the algorithm may place or move services."
+      "text": "One simulated second. In each step, users move and send requests, and the algorithm may place or migrate services."
     },
     "steps": {
       "title": "Steps",
-      "text": "How long to simulate. One step is one second in the city. 60 is enough to see most services find a server; use more to see what happens as users walk."
+      "text": "The duration of the simulation, at one second per step. 60 steps are usually sufficient to place most services. Use more to observe the effect of user movement."
     },
     "seed": {
       "title": "Seed",
-      "text": "The number that all the random choices come from. With the same seed you always get the same result. Change it to see if the result was luck."
+      "text": "The number that determines all random choices. The same seed always produces the same result. Change it to check that the result is not due to chance."
     },
     "stopWhenPlaced": {
-      "title": "Stop when all are placed",
-      "text": "Ends the simulation as soon as every service has a server. Leave it off to also see what happens afterwards, for example when users walk away."
+      "title": "Stop when all services are placed",
+      "text": "Ends the simulation once every service has a server. Leave it off to observe later events, such as the effect of user movement."
     },
     "changes": {
-      "title": "Changes",
-      "text": "Steps where something happened: a service was placed or moved, or more users became late. They are the small marks under the timeline."
+      "title": "Events",
+      "text": "Steps in which a service was placed or migrated, or more users became late. They are marked below the timeline."
     },
     "timeline": {
-      "title": "Where each service ran",
-      "text": "Each line is a service, and time goes from left to right. The number inside is the server it was on, and C is the cloud. The colour says if its users were on time, late or waiting. A dark line below means it was moving. Tap anywhere to go to that moment."
+      "title": "Service placement over time",
+      "text": "Each row is a service, and time runs from left to right. The number is its server, and C is the cloud. The color shows whether its users were on time, late or waiting. A dark line below indicates a migration. Select any point to go to that step."
     },
     "notes": {
       "title": "Algorithm's notes",
-      "text": "What the algorithm wrote while it decided, in this step. In Ignis, each agent takes care of one service."
+      "text": "The algorithm's own record of its decisions in this step. In Ignis, each agent manages one service."
     },
     "metrics": {
       "title": "Raw data",
-      "text": "A JSON file with everything EdgeSimPy measured in each step, to analyse with your own tools."
+      "text": "A JSON file with all EdgeSimPy measurements for each step, for analysis in other tools."
     },
     "walking": {
-      "title": "Users who walk",
-      "text": "They go from place to place during the simulation. A server that was close can become far, and the algorithm may have to move their service."
+      "title": "Moving users",
+      "text": "Users who go from place to place during the simulation. As distances change, their services may need to be migrated."
     },
     "pause": {
-      "title": "Rest in each place",
-      "text": "How many steps a walking user stays in a place before going to the next one."
+      "title": "Steps at each place",
+      "text": "The number of steps a moving user remains at a place before continuing."
     },
     "serviceSize": {
-      "title": "Size of the services",
-      "text": "How much CPU and memory they need. Heavy ones fill the servers sooner, so some may not fit."
+      "title": "Service size",
+      "text": "The CPU and memory each service requires. Heavy services fill the servers sooner, and some may not fit."
     },
     "mapHelp": {
-      "title": "How to read the map",
-      "text": "Circles are places and lines are the network. Numbered squares are servers, which fill up as they get busy. Dots are users: blue is on time, orange is late and empty is waiting. A dashed frame is a server preparing a service, and an arrow is a service moving. Tap a server or a user to follow it."
+      "title": "Map legend",
+      "text": "Circles are places, and lines are the network. Numbered squares are servers, which fill with use. Dots are users: blue is on time, orange is late and empty is waiting. A dashed frame is a service in preparation, and an arrow is a migration. Select a server or user to follow it."
     },
     "problems": {
       "title": "Problems",
-      "text": "Things in the scenario that would break the simulation or give strange results. Errors must be fixed before saving. The others are only warnings."
+      "text": "Items that would interrupt the simulation or distort its results. Errors must be corrected before saving. Warnings are optional."
     },
     "credits": {
       "title": "Credits",
-      "text": "Each simulation uses one credit. It comes back if the simulation can't start. Deleting a simulation doesn't give its credit back."
+      "text": "Each simulation uses one credit, refunded if it cannot start. Deleting a simulation does not refund its credit."
     },
     "savedScenarios": {
       "title": "Saved scenarios",
-      "text": "How many scenarios your account can keep. Delete one to make room for another."
+      "text": "The maximum number of scenarios in your account. Delete one to add another."
     },
     "savedAlgorithms": {
       "title": "Saved algorithms",
-      "text": "How many algorithms your account can keep, whatever versions each has. Delete one to make room for another."
+      "text": "The maximum number of algorithms in your account, regardless of their versions. Delete one to add another."
     },
     "savedSimulations": {
       "title": "Saved simulations",
-      "text": "How many simulations your account can keep. Delete one to make room for another."
+      "text": "The maximum number of simulations in your account. Delete one to add another."
     },
     "atOnce": {
-      "title": "At the same time",
-      "text": "How many simulations can be going at once. When one ends, you can start another."
+      "title": "Simultaneous simulations",
+      "text": "The maximum number of simulations in progress. Another can start when one finishes."
     },
     "systemAccounts": {
       "title": "Accounts",
-      "text": "How many people can have an account. When it is full, new people see how to ask you for one. Lowering it removes nobody."
+      "text": "The maximum number of accounts. When it is reached, new users are shown how to request one. Lowering it does not remove existing accounts."
     },
     "systemSimulations": {
-      "title": "Simulations of everyone in 24 hours",
-      "text": "Protects the servers from too much work in one day, whatever credits people have. Admins aren't counted."
+      "title": "Total simulations in 24 hours",
+      "text": "Protects the servers from excessive daily use, regardless of available credits. Administrators are not counted."
     },
     "startingCredits": {
-      "title": "First credits",
-      "text": "What each new account begins with. Changing it doesn't change the accounts that already exist."
+      "title": "Initial credits",
+      "text": "The credits each new account receives. Existing accounts are not affected by changes."
     },
     "invite": {
       "title": "Invite",
-      "text": "Guarantees an account to someone, even when there is no more room. They still have to create it, with this email."
+      "text": "Reserves an account even when the limit has been reached. The person must register with this email."
     }
   },
   "fields": {
     "coordinates": {
       "title": "Coordinates",
-      "text": "Where it is in the city: column and row."
+      "text": "Position in the city: column and row."
     },
     "coordinates_trace": {
       "title": "Coordinates trace",
-      "text": "Where the user is in each step, from the first to the last."
+      "text": "The user's position in each step."
     },
     "cpu": {
       "title": "CPU",
-      "text": "How many CPU cores the server has."
+      "text": "Number of CPU cores."
     },
     "memory": {
       "title": "Memory",
-      "text": "How much memory the server has, in MB."
+      "text": "Memory capacity, in MB."
     },
     "disk": {
       "title": "Disk",
-      "text": "How much disk the server has, in MB."
+      "text": "Disk capacity, in MB."
     },
     "cpu_demand": {
       "title": "CPU demand",
-      "text": "In a service, the CPU cores it needs. In a server, the ones already taken."
+      "text": "For a service, the CPU cores required. For a server, the cores in use."
     },
     "memory_demand": {
       "title": "Memory demand",
-      "text": "In a service, the memory it needs, in MB. In a server, what is already taken."
+      "text": "For a service, the memory required, in MB. For a server, the memory in use."
     },
     "disk_demand": {
       "title": "Disk demand",
-      "text": "Disk already taken, in MB."
+      "text": "Disk space in use, in MB."
     },
     "delay": {
       "title": "Delay",
-      "text": "Milliseconds this link adds to everything that crosses it."
+      "text": "Delay added by this link, in milliseconds."
     },
     "bandwidth": {
       "title": "Bandwidth",
-      "text": "How much data the link can carry at once."
+      "text": "Data capacity of the link."
     },
     "bandwidth_demand": {
       "title": "Bandwidth demand",
-      "text": "How much of the bandwidth is already taken."
+      "text": "Bandwidth in use."
     },
     "wireless_delay": {
       "title": "Wireless delay",
-      "text": "Milliseconds between a user and the antenna."
+      "text": "Delay between a user and the antenna, in milliseconds."
     },
     "delay_slas": {
       "title": "Delay SLAs",
-      "text": "The longest delay the user accepts for each application, in milliseconds."
+      "text": "Maximum accepted delay for each application, in milliseconds."
     },
     "delays": {
       "title": "Delays",
-      "text": "The delay of each application at the start."
+      "text": "Initial delay of each application."
     },
     "communication_paths": {
       "title": "Communication paths",
-      "text": "The way through the network to each application."
+      "text": "Network route to each application."
     },
     "making_requests": {
       "title": "Making requests",
@@ -252,19 +252,19 @@
     },
     "providers_trust": {
       "title": "Providers trust",
-      "text": "How much the user trusts the company behind each server."
+      "text": "The user's level of trust in each provider."
     },
     "privacy_requirement": {
       "title": "Privacy requirement",
-      "text": "How private the service is. Thea keeps private ones on servers the user trusts."
+      "text": "Privacy level of the service. Thea places private services on servers the user trusts."
     },
     "infrastructure_provider": {
       "title": "Infrastructure provider",
-      "text": "The company the server belongs to."
+      "text": "The company that owns the server."
     },
     "active": {
       "title": "Active",
-      "text": "Whether it is turned on."
+      "text": "Whether it is in operation."
     },
     "available": {
       "title": "Available",
@@ -272,47 +272,47 @@
     },
     "power_model": {
       "title": "Power model",
-      "text": "The formula that says how much electricity it uses."
+      "text": "The formula used to calculate electricity use."
     },
     "power_model_parameters": {
       "title": "Power model parameters",
-      "text": "The values of the formula for its electricity."
+      "text": "The parameters of the electricity formula."
     },
     "max_concurrent_layer_downloads": {
       "title": "Max concurrent layer downloads",
-      "text": "How many parts of container images it can download at once."
+      "text": "Maximum number of container image layers downloaded at the same time."
     },
     "image_digest": {
       "title": "Image digest",
-      "text": "The container image the service starts from."
+      "text": "The container image used by the service."
     },
     "duration_values": {
       "title": "Duration values",
-      "text": "For how many steps the user keeps using the application."
+      "text": "The number of steps of continuous use of the application."
     },
     "interval_values": {
       "title": "Interval values",
-      "text": "How many steps the user waits before using it again."
+      "text": "The number of steps between uses."
     },
     "size": {
       "title": "Size",
-      "text": "Its size, in MB."
+      "text": "Size, in MB."
     },
     "base_station": {
       "title": "Base station",
-      "text": "The antenna of the place where it is."
+      "text": "The antenna at this place."
     },
     "network_switch": {
       "title": "Network switch",
-      "text": "The network equipment that connects the place to the others."
+      "text": "The equipment that connects this place to the others."
     },
     "mobility_model": {
       "title": "Mobility model",
-      "text": "How the user walks around."
+      "text": "How the user moves around the city."
     },
     "access_patterns": {
       "title": "Access patterns",
-      "text": "When the user makes requests."
+      "text": "When the user sends requests."
     }
   }
 }

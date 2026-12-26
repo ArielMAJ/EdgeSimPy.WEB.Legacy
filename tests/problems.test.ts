@@ -26,7 +26,10 @@ it("asks for what every city needs", () => {
 });
 
 it.each<[string, (city: Scenario) => void]>([
-  ['error: EdgeSimPy doesn\'t know the type "Car".', (c) => (c.Car = c.User)],
+  [
+    'error: The type "Car" is not supported by EdgeSimPy.',
+    (c) => (c.Car = c.User),
+  ],
   [
     "error: User 1 appears more than once.",
     (c) => (c.User[1].attributes.id = 1),
@@ -40,15 +43,15 @@ it.each<[string, (city: Scenario) => void]>([
     (c) => (c.EdgeServer[0].relationships.base_station = null),
   ],
   [
-    "error: User 1 goes to 50,50, where there is no base station.",
+    "error: User 1 moves to 50,50, which has no base station.",
     (c) => c.User[0].attributes.coordinates_trace.push([50, 50]),
   ],
   [
-    "error: User 1 needs a delay limit and an access pattern for application 1.",
+    "error: User 1 requires a delay limit and an access pattern for application 1.",
     (c) => (c.User[0].attributes.delay_slas = {}),
   ],
   [
-    "error: User 1 doesn't use any application.",
+    "error: User 1 does not use any application.",
     (c) => (c.User[0].relationships.applications = []),
   ],
   [
@@ -60,11 +63,11 @@ it.each<[string, (city: Scenario) => void]>([
     (c) => (c.Application[0].relationships.services = []),
   ],
   [
-    "error: Service 1 uses an image that doesn't exist.",
+    "error: Service 1 uses an image that does not exist.",
     (c) => (c.Service[0].attributes.image_digest = "?"),
   ],
   [
-    "warning: Service 1 doesn't fit in any server.",
+    "warning: Service 1 does not fit on any server.",
     (c) => (c.Service[0].attributes.cpu_demand = 1e9),
   ],
   [
@@ -72,7 +75,7 @@ it.each<[string, (city: Scenario) => void]>([
     (c) => (c.Service[0].attributes._available = true),
   ],
   [
-    "error: Network switch 2 can't be reached from the others.",
+    "error: Network switch 2 is not connected to the others.",
     (c) =>
       (c.NetworkLink = c.NetworkLink.filter(
         ({ relationships }) =>
@@ -93,6 +96,6 @@ it("counts what the servers can take, without a cloud to help them", () => {
     city.EdgeServer[0].attributes.cpu = 1;
   });
   expect(messages.join()).toMatch(
-    /warning: The services need \d+ CPUs and the servers have 1,/
+    /warning: The services require \d+ CPUs and the servers have 1\./
   );
 });

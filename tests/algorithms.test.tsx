@@ -92,9 +92,9 @@ describe("the list of algorithms", () => {
   it("shows mine and the ones that came with the app", async () => {
     await openApp("/algorithms");
     expect(page()).toContain("Looks for the closest server");
-    expect(page()).toContain("They came with the system.");
+    expect(page()).toContain("Algorithms included with the platform.");
     await press("Public");
-    expect(page()).not.toContain("They came with the system.");
+    expect(page()).not.toContain("Algorithms included with the platform.");
     await press("Mine");
     await press(/^Closest/);
     expect(address()).toBe("/algorithms/a1");
@@ -103,7 +103,7 @@ describe("the list of algorithms", () => {
   it("begins with nothing", async () => {
     answer({ savedAlgorithms: [], algorithms: [] });
     await openApp("/algorithms", phone);
-    expect(page()).toContain("You have nothing here yet.");
+    expect(page()).toContain("No items yet.");
     await press("New algorithm");
     expect(address()).toBe("/algorithms/new");
   });
@@ -128,14 +128,14 @@ describe("a new algorithm", () => {
     ]);
     expect(address()).toBe("/algorithms/a9");
     await openApp("/algorithms/new");
-    expect(page()).not.toContain("These are your changes");
+    expect(page()).not.toContain("Your unsaved changes were restored");
   });
 
   it("needs a name", async () => {
     await openApp("/algorithms/new");
     await type("Name", " ");
     await press("Save version");
-    expect(page()).toContain("Give it a name first.");
+    expect(page()).toContain("Enter a name.");
     expect(asked("createAlgorithm")).toEqual([]);
   });
 
@@ -145,10 +145,10 @@ describe("a new algorithm", () => {
     await write("mine = 1");
     await press("Ignis");
     expect(code()).toBe("ignis = 1");
-    expect(page()).toContain("The code you had changed was replaced.");
-    await press("Bring it back");
+    expect(page()).toContain("Your modified code was replaced.");
+    await press("Restore");
     expect(code()).toBe("mine = 1");
-    expect(page()).not.toContain("The code you had changed was replaced.");
+    expect(page()).not.toContain("Your modified code was replaced.");
     await press("Ignis");
     await press("Simulate");
     expect(asked("createAlgorithm")[0].input).toMatchObject({
@@ -161,25 +161,28 @@ describe("a new algorithm", () => {
   it("starts from a file, which gives it a name", async () => {
     await openApp("/algorithms/new");
     pick("nearest.py", "n = 1");
-    await press("My file");
+    await press("File");
     expect(code()).toBe("n = 1");
     expect(field("Name").value).toBe("nearest");
     await type("Name", "Better name");
     pick("other.py", "n = 2");
-    await press("Simple");
-    await press("My file");
+    await press("Basic");
+    await press("File");
     expect(code()).toBe("n = 2");
     expect(field("Name").value).toBe("Better name");
   });
 
   it("says when an example couldn't be read, and keeps the code", async () => {
     answer({
-      algorithmCode: refusal("NOT_FOUND", "It was not found, or was deleted."),
+      algorithmCode: refusal(
+        "NOT_FOUND",
+        "This item was not found or has been deleted."
+      ),
     });
     await openApp("/algorithms/new");
     await write("mine = 1");
     await press("Ignis");
-    expect(page()).toContain("It was not found, or was deleted.");
+    expect(page()).toContain("This item was not found or has been deleted.");
     expect(code()).toBe("mine = 1");
   });
 
@@ -193,7 +196,7 @@ describe("a new algorithm", () => {
     await openApp("/algorithms/new");
     await press("Save version");
     expect(page()).toContain("You can save up to 1 algorithm.");
-    expect(page()).toContain("Get more credits");
+    expect(page()).toContain("Request credits");
   });
 
   it("brings back a draft, or discards it", async () => {
@@ -202,8 +205,8 @@ describe("a new algorithm", () => {
     window.dispatchEvent(new Event("pagehide"));
     await openApp("/algorithms/new");
     expect(code()).toBe("mine = 1");
-    expect(page()).toContain("These are your changes from before");
-    await press("Discard them");
+    expect(page()).toContain("Your unsaved changes were restored");
+    await press("Discard changes");
     expect(code()).toContain("def algorithm(parameters)");
   });
 
@@ -231,11 +234,11 @@ describe("the code of an algorithm", () => {
     expect(isDisabled("Save version")).toBe(true);
     expect(page()).toContain("Saved");
     await write(CODE.replace("2", "9"));
-    expect(page()).toContain("Not saved yet");
+    expect(page()).toContain("Not saved");
     await key(document.body, "s", { ctrlKey: true });
     expect(page()).toContain("Save version 4");
     expect(page()).toContain("Lines: +1 −1");
-    await type("What changed", "Nine");
+    await type("Description of changes", "Nine");
     await press("Save version");
     expect(asked("saveAlgorithmVersion")).toEqual([
       {
@@ -267,14 +270,14 @@ describe("the code of an algorithm", () => {
     answer({
       saveAlgorithmVersion: refusal(
         "CONFLICT",
-        "There is a newer version of this algorithm, saved somewhere else. Copy your changes and open it again."
+        "There is a newer version of this algorithm was saved elsewhere. Copy your changes and open it again."
       ),
     });
     await openApp("/algorithms/a1");
     await write("x = 1");
     await press("Save version");
     await press("Save version");
-    expect(page()).toContain("There is a newer version of this algorithm");
+    expect(page()).toContain("A newer version of this algorithm");
     await press("Close");
     expect(code()).toBe("x = 1");
   });
@@ -285,7 +288,7 @@ describe("the code of an algorithm", () => {
     window.dispatchEvent(new Event("pagehide"));
     await openApp("/algorithms/a1");
     expect(code()).toBe("x = 1");
-    await press("Discard them");
+    await press("Discard changes");
     expect(code()).toBe(CODE);
   });
 
@@ -309,7 +312,7 @@ describe("the code of an algorithm", () => {
     });
     await openApp("/algorithms/a1");
     await until(() => expect(page()).toContain("3 problems"));
-    expect(page()).toContain("The module os can't be used here.");
+    expect(page()).toContain("The module os is not permitted.");
     expect(isDisabled("Simulate")).toBe(true);
     await press(/^Unused import/);
     expect(page()).toContain("Line 3, column 1");
@@ -347,20 +350,20 @@ describe("the code of an algorithm", () => {
   it("is tidied, unless it has errors", async () => {
     await openApp("/algorithms/a1");
     await press("Format");
-    expect(names("[role=button]")).toContain("Already tidy");
+    expect(names("[role=button]")).toContain("Code already formatted");
     await write("x=1");
-    await press(/^(Format|Already tidy)$/);
+    await press(/^(Format|Code already formatted)$/);
     expect(code()).toBe("x = 1");
-    expect(names("[role=button]")).toContain("Formatted");
+    expect(names("[role=button]")).toContain("Code formatted");
     await write("!!");
-    await press(/^Format/);
-    expect(page()).toContain("Fix the errors before formatting.");
+    await press(/^(Format|Code formatted)$/);
+    expect(page()).toContain("Correct the errors before formatting.");
     await until(() => expect(names("[role=button]")).toContain("Format"));
   });
 
   it("changes its height, and keeps it", async () => {
     await openApp("/algorithms/a1");
-    const grip = () => find("Height of the editor", "[role=slider]");
+    const grip = () => find("Editor height", "[role=slider]");
     const height = () => Number(grip().getAttribute("aria-valuenow"));
     const best = height();
     await key(grip(), "ArrowDown");
@@ -378,11 +381,11 @@ describe("the code of an algorithm", () => {
 
   it("uses the whole screen, until Escape", async () => {
     await openApp("/algorithms/a1", phone);
-    await press("Use the whole screen");
+    await press("Full screen");
     expect(names("[role=slider]")).toEqual([]);
     await key(document.body, "Escape");
-    expect(names("[role=button]")).toContain("Use the whole screen");
-    expect(names("[role=slider]")).toEqual(["Height of the editor"]);
+    expect(names("[role=button]")).toContain("Full screen");
+    expect(names("[role=slider]")).toEqual(["Editor height"]);
   });
 
   it("can't be changed by others, who can copy it", async () => {
@@ -399,11 +402,11 @@ describe("the code of an algorithm", () => {
     const opened = jest.spyOn(window, "open").mockReturnValue(null);
     await openApp("/algorithms/a1");
     expect(names("[role=button]")).not.toContain("Save version");
-    expect(page()).toContain("This algorithm isn't yours");
+    expect(page()).toContain("the algorithm is not yours");
     expect(page()).toContain("Based on Ignis v1");
-    await press("Its license is MIT. Open the source");
+    await press("License: MIT. View source");
     expect(opened).toHaveBeenCalled();
-    await press("Make a copy");
+    await press("Create a copy");
     expect(asked("createAlgorithm")[0].input).toEqual({
       name: "Copy of Closest",
       description: "Looks for the closest server",
@@ -412,7 +415,7 @@ describe("the code of an algorithm", () => {
       basedOn: "Closest v3",
     });
     expect(address()).toBe("/algorithms/a9");
-    expect(page()).toContain("This is your own copy, made from Closest v3.");
+    expect(page()).toContain("Copy created from Closest v3.");
   });
 
   it.each([
@@ -424,14 +427,14 @@ describe("the code of an algorithm", () => {
       createAlgorithm: algorithm({ id: "a9", latestVersion: 1 }),
     });
     await openApp(`/algorithms/${id}`);
-    expect(isDisabled("Save as my copy")).toBe(true);
+    expect(isDisabled("Save as a copy")).toBe(true);
     await write("x = 1");
-    await press("Save as my copy");
-    expect(page()).toContain("Closest stays as it is.");
-    expect(field("Name of your copy").value).toBe("Copy of Closest");
-    await type("Name of your copy", "Mine");
-    await type("What changed", "faster");
-    await press("Save as my copy");
+    await press("Save as a copy");
+    expect(page()).toContain("Closest cannot be edited.");
+    expect(field("Name of the copy").value).toBe("Copy of Closest");
+    await type("Name of the copy", "Mine");
+    await type("Description of changes", "faster");
+    await press("Save as a copy");
     expect(asked("saveAlgorithmVersion")).toEqual([]);
     expect(asked("createAlgorithm")).toEqual([
       {
@@ -445,7 +448,7 @@ describe("the code of an algorithm", () => {
       },
     ]);
     expect(address()).toBe("/algorithms/a9");
-    expect(page()).toContain("The original didn't change.");
+    expect(page()).toContain("The original was not changed.");
   });
 
   it("simulates what changed in the one of someone else with the copy", async () => {
@@ -456,7 +459,7 @@ describe("the code of an algorithm", () => {
     await openApp("/algorithms/a1");
     await write("x = 1");
     await press("Simulate");
-    await press("Save my copy and simulate");
+    await press("Save copy and simulate");
     expect(address()).toBe("/runs/new?algorithm=a9&version=1");
   });
 
@@ -466,8 +469,8 @@ describe("the code of an algorithm", () => {
       createAlgorithm: algorithm({ id: "a9" }),
     });
     await openApp("/algorithms/a1?version=1");
-    expect(names("[role=button]")).not.toContain("Bring this version back");
-    await press("Make a copy");
+    expect(names("[role=button]")).not.toContain("Restore this version");
+    await press("Create a copy");
     expect(asked("createAlgorithm")[0].input).toMatchObject({
       code: CODE.replace("2", "21"),
       basedOn: "Closest v1",
@@ -484,7 +487,7 @@ describe("the code of an algorithm", () => {
     });
     await openApp("/algorithms/a1");
     expect(page()).toContain("MIT");
-    expect(names("[role=link]").join()).not.toContain("Its license");
+    expect(names("[role=link]").join()).not.toContain("License:");
   });
 
   it("opens in the line that failed", async () => {
@@ -518,12 +521,12 @@ describe("the history of an algorithm", () => {
           .sort()
       ).toEqual([1, 2, 3]);
       await press(/^v1/);
-      expect(page()).toContain("The first version");
+      expect(page()).toContain("Initial version");
       await press("Open this version");
       expect(address()).toBe("/algorithms/a1?version=1");
-      expect(page()).toContain("This is version 1. The last one is 3.");
+      expect(page()).toContain("This is version 1. The latest is 3.");
       expect(editor().state.readOnly).toBe(true);
-      await press("Open the last one");
+      await press("Open latest version");
       expect(address()).toBe("/algorithms/a1");
     }
   );
@@ -532,7 +535,7 @@ describe("the history of an algorithm", () => {
     answer({ algorithmCode: { number: 1, code: CODE } });
     await openApp("/algorithms/a1");
     await press("History");
-    expect(page()).toContain("These two are the same.");
+    expect(page()).toContain("The versions are identical.");
   });
 
   it("brings an old one back", async () => {
@@ -543,15 +546,15 @@ describe("the history of an algorithm", () => {
       ),
     });
     await openApp("/algorithms/a1?version=1");
-    await press("Bring this version back");
-    expect(page()).toContain("There is a newer version");
+    await press("Restore this version");
+    expect(page()).toContain("A newer version");
     answer({ saveAlgorithmVersion: algorithm({ latestVersion: 4 }) });
-    await press("Bring this version back");
+    await press("Restore this version");
     expect(asked("saveAlgorithmVersion").at(-1)).toEqual({
       id: "a1",
       input: {
         code: CODE.replace("2", "21"),
-        note: "Version 1 again",
+        note: "Version 1 restored",
         basedOnVersion: 3,
       },
     });
@@ -599,10 +602,10 @@ describe("what its owner can do", () => {
       algorithm: { ...examples[0], mine: true },
     });
     await openApp("/algorithms/ignis");
-    expect(page()).toContain("It comes with the app.");
+    expect(page()).toContain("This algorithm is included with the platform.");
     expect(names("[role=button]")).not.toContain("Delete algorithm");
     expect(names("[role=button]")).not.toContain("Save version");
-    expect(names("[role=button]")).toContain("Save as my copy");
+    expect(names("[role=button]")).toContain("Save as a copy");
   });
 });
 
@@ -621,14 +624,14 @@ describe("sharing", () => {
     await openApp("/algorithms/a1");
     await press("Share");
     expect(asked("sharing")).toEqual([{ kind: "algorithm", id: "a1" }]);
-    await type("Email of the person", "caio");
+    await type("Email address", "caio");
     expect(isDisabled("Add")).toBe(true);
-    await type("Email of the person", " Caio@Example.com");
+    await type("Email address", " Caio@Example.com");
     await press("Add");
-    expect(field("Email of the person").value).toBe("");
+    expect(field("Email address").value).toBe("");
     await press("Remove bia@example.com");
     // What was typed and not added is still what they want
-    await type("Email of the person", "davi@example.com");
+    await type("Email address", "davi@example.com");
     await press("Save");
     expect(asked("share")).toEqual([
       {
@@ -640,7 +643,7 @@ describe("sharing", () => {
         },
       },
     ]);
-    expect(page()).not.toContain("Who can see it");
+    expect(page()).not.toContain("Access");
   });
 
   it("copies the link", async () => {
@@ -662,38 +665,38 @@ describe("sharing", () => {
     });
     await openApp("/algorithms/a1");
     await press("Share");
-    await press("Everyone here");
+    await press("All users");
     expect(isDisabled("Fill in")).toBe(true);
     await type("Link or DOI", "10.1/x");
     await press("Fill in");
     expect(asked("paper")).toEqual([{ link: "10.1/x" }]);
     expect(field("Title").value).toBe("Near is better");
     await type("Authors", "Ana");
-    await press("Ask to publish");
+    await press("Request publication");
     expect(asked("askToPublish")).toEqual([
       {
         id: "a1",
         paper: { ...paper, url: "https://doi.org/10.1/found", authors: "Ana" },
       },
     ]);
-    expect(page()).toContain("Waiting for an admin");
+    expect(page()).toContain("Under review");
     await press("OK");
-    expect(page()).not.toContain("Waiting for an admin");
+    expect(page()).not.toContain("Under review");
   });
 
   it("says when the paper wasn't found", async () => {
     answer({
       paper: refusal(
         "NOT_FOUND",
-        "We didn't find this paper. Check the link, or write the details by hand."
+        "The paper was not found. Check the link or enter the details manually."
       ),
     });
     await openApp("/algorithms/a1");
     await press("Share");
-    await press("Everyone here");
+    await press("All users");
     await type("Link or DOI", "x");
     await press("Fill in");
-    expect(page()).toContain("We didn't find this paper.");
+    expect(page()).toContain("The paper was not found.");
   });
 
   it("shows what is waiting, to change or give up", async () => {
@@ -703,21 +706,21 @@ describe("sharing", () => {
       algorithm: algorithm({ isWaiting: true, paper }),
     });
     await openApp("/algorithms/a1");
-    expect(page()).toContain("Waiting for an admin to show it to everyone.");
+    expect(page()).toContain("Under review by an administrator.");
     await press("Share");
-    await press("Everyone here");
-    expect(page()).toContain("An admin still has to answer.");
-    await press("Change it");
+    await press("All users");
+    expect(page()).toContain("Under review by an administrator.");
+    await press("Edit");
     expect(field("Title").value).toBe("Near is better");
     await press("Close");
     await press("Share");
-    await press("Everyone here");
+    await press("All users");
     answer({
       publication: { ...publication, status: "refused", reason: "No title" },
     });
-    await press("Cancel the request");
+    await press("Cancel request");
     expect(asked("giveUpPublishing")).toEqual([{ id: "a1" }]);
-    expect(page()).toContain("An admin didn't approve it: No title");
+    expect(page()).toContain("The request was not approved: No title");
   });
 
   it("publishes at once when an admin asks", async () => {
@@ -727,9 +730,9 @@ describe("sharing", () => {
     });
     await openApp("/algorithms/a1");
     await press("Share");
-    await press("Everyone here");
+    await press("All users");
     await press("Publish");
-    expect(page()).toContain("Everyone can see it now");
+    expect(page()).toContain("Published");
   });
 
   it("lets an admin hide what isn't theirs", async () => {
@@ -739,7 +742,7 @@ describe("sharing", () => {
     });
     await openApp("/algorithms/a1");
     await press("Share");
-    await press("Make it private");
+    await press("Make private");
     expect(asked("share")).toEqual([
       {
         kind: "algorithm",
@@ -754,7 +757,7 @@ describe("sharing", () => {
     const opened = jest.spyOn(window, "open").mockReturnValue(null);
     await openApp("/algorithms/a1");
     await press(/^Paper: /);
-    await press("Read all");
+    await press("Read more");
     expect(names("[role=button]")).toContain("Show less");
     await press("Open the paper");
     expect(opened.mock.calls[0][0]).toBe(paper.url);
