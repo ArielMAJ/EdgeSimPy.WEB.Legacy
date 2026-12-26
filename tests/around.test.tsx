@@ -46,17 +46,19 @@ describe("the menu", () => {
         find(tab, "[role=tab]").click();
         await settle();
         expect(address()).toBe(
-          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`,
+          tab === "Simulations" ? "/" : `/${tab.toLowerCase()}`
         );
         expect(all("[role=tab][aria-selected=true]")).toHaveLength(1);
       }
-    },
+    }
   );
 
   it("opens about, and comes back", async () => {
     await openApp("/guide");
-    await press("About this app");
-    expect(page()).toContain("Our own algorithm, from this paper.");
+    await press("About");
+    expect(page()).toContain(
+      "The algorithm developed by our team, presented in this paper."
+    );
     await press("Back");
     expect(address()).toBe("/guide");
     // Opened by its address, there is nothing to go back to
@@ -85,11 +87,11 @@ describe("the account", () => {
       ],
     });
     await openApp("/guide");
-    await press("5 credits left. See your account.");
-    expect(page()).toContain("First credits");
+    await press("5 credits available. View your account.");
+    expect(page()).toContain("Initial credits");
     expect(page()).toContain("+10");
     expect(page()).toContain("1 of 10");
-    expect(page()).toContain("Talk to Ada.");
+    expect(page()).toContain("Contact: Ada.");
   });
 
   it("has no credits to show to an admin", async () => {
@@ -104,9 +106,9 @@ describe("the account", () => {
       },
     });
     await openApp("/account", phone);
-    expect(page()).toContain("You are an admin, so you have no limits");
+    expect(page()).toContain("Administrator account: no limits");
     expect(page()).not.toContain("credits left");
-    expect(page()).not.toContain("Get more credits");
+    expect(page()).not.toContain("Request credits");
   });
 
   it("shows what it can when a part fails", async () => {
@@ -119,11 +121,11 @@ describe("the account", () => {
 describe("the guide", () => {
   it("explains the words of each part", async () => {
     await openApp("/guide");
-    expect(page()).toContain("What each word means");
+    expect(page()).toContain("Glossary");
     const before = page();
     await press("The results");
     expect(page()).not.toBe(before);
-    await press("Simulate a city");
+    await press("New simulation");
     expect(address()).toBe("/runs/new");
   });
 
@@ -131,12 +133,12 @@ describe("the guide", () => {
     answer({ showAllTips: true });
     await openApp("/algorithms");
     expect(page()).toContain("Write your own algorithm");
-    await press("Got it, hide this");
+    await press("Hide tip");
     expect(page()).not.toContain("Write your own algorithm");
     expect(asked("closeTip")).toEqual([{ tip: "algorithms" }]);
     await press("Guide");
-    await press("Show the tips I closed");
-    expect(names("[role=button]")).not.toContain("Show the tips I closed");
+    await press("Restore hidden tips");
+    expect(names("[role=button]")).not.toContain("Restore hidden tips");
     await press("Algorithms");
     expect(page()).toContain("Write your own algorithm");
   });
@@ -150,15 +152,15 @@ describe("the guide", () => {
 
   it("explains a word where it is", async () => {
     await openApp("/algorithms");
-    await press("What is this? Algorithm");
+    await press("Help: Algorithm");
     expect(all("[aria-live=polite]").at(-1)!.textContent).toMatch(
-      /^Algorithm.{20}/,
+      /^Algorithm.{20}/
     );
     await press("Close");
     expect(
       all("[aria-live=polite]")
         .map((it) => it.textContent)
-        .join(),
+        .join()
     ).not.toMatch(/^Algorithm/);
   });
 });
@@ -173,10 +175,10 @@ describe("the language", () => {
     expect(localStorage.getItem("edgesimpy.language")).toBe("pt-BR");
     await press("Fechar");
     await press("Cenários");
-    expect(page()).toContain("Comece aqui");
+    expect(page()).toContain("Primeiros passos");
     await i18n.changeLanguage("es");
     await openApp("/scenarios");
-    expect(page()).not.toContain("Start here");
+    expect(page()).not.toContain("Getting started");
   });
 });
 
@@ -306,13 +308,13 @@ describe("the map on a phone", () => {
     const start = place();
     await drag(map, [{ x: -20 }, { x: -60 }]);
     expect(place()).toBe(start);
-    await press("Closer");
-    await press("Closer");
+    await press("Zoom in");
+    await press("Zoom in");
     const closer = place();
     expect(closer).not.toBe(start);
     await drag(map, [{ x: -20 }, { x: -60 }]);
     expect(place()).not.toBe(closer);
-    await press("See all of it");
+    await press("Fit to screen");
     expect(place()).toBe(start);
   });
 });
@@ -332,7 +334,7 @@ describe("the city that moves", () => {
       removeEventListener() {},
     })) as never;
     void open();
-    await until(() => expect(page()).toContain("Welcome back"));
+    await until(() => expect(page()).toContain("Welcome"));
     const before = users();
     await until(() => expect(users()).not.toBe(before));
     globalThis.matchMedia = matchMedia;

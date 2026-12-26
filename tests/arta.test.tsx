@@ -117,11 +117,11 @@ describe("logging in with ARTA", () => {
       again.replace("code=the-code", "error=access_denied"),
       outside
     );
-    expect(page()).toContain("You didn't let Google log you in here");
+    expect(page()).toContain("Login with Google was not completed");
     // What went wrong there isn't the same as giving up, and also says what to do
     const last = await begin("/scenarios", outside, "Google");
     await openApp(last.replace("code=the-code", "error=server_error"), outside);
-    expect(page()).toContain("The login with Google isn't working now");
+    expect(page()).toContain("Login with Google is temporarily unavailable");
     expect(asked("openWithArta")).toHaveLength(1);
   });
 
@@ -153,17 +153,17 @@ describe("logging in with ARTA", () => {
       connectArta: refusal("UNAUTHENTICATED", "This password is wrong."),
     });
     await openApp(await begin(), outside);
-    expect(page()).toContain("You already have an account here");
+    expect(page()).toContain("You already have an account");
     expect(page()).toContain(ana.email);
-    expect(isDisabled("Connect the accounts")).toBe(true);
-    await type("Password of your account here", "no");
-    await press("Connect the accounts");
-    expect(page()).toContain("This password is wrong.");
+    expect(isDisabled("Connect accounts")).toBe(true);
+    await type("EdgeSimPy.Web password", "no");
+    await press("Connect accounts");
+    expect(page()).toContain("Incorrect password.");
     expect(localStorage.getItem(SESSION)).toBe(null);
 
     answer({ connectArta: { accessToken: tokenOf(7) } });
-    await type("Password of your account here", "secret");
-    await press("Connect the accounts");
+    await type("EdgeSimPy.Web password", "secret");
+    await press("Connect accounts");
     expect(asked("connectArta").at(-1)).toEqual({
       ticket: "the-ticket",
       password: "secret",
@@ -174,10 +174,10 @@ describe("logging in with ARTA", () => {
   it("doesn't take a login that didn't begin here", async () => {
     // Someone sends the address of their own login, for others to work in their account
     await openApp("/login/arta?code=theirs&state=theirs", outside);
-    expect(page()).toContain("This login didn't begin in this page");
+    expect(page()).toContain("This login request is invalid or has expired");
     await begin();
     await openApp("/login/arta?code=theirs&state=other", outside);
-    expect(page()).toContain("This login didn't begin in this page");
+    expect(page()).toContain("This login request is invalid or has expired");
     expect(asked("openWithArta")).toEqual([]);
     expect(address()).toBe("/login/arta");
     await press("Go back");
@@ -242,7 +242,7 @@ describe("logging in with ARTA", () => {
     await openApp(back, outside);
     localStorage.clear();
     await openApp(back, outside);
-    expect(page()).toContain("This login didn't begin in this page");
+    expect(page()).toContain("This login request is invalid or has expired");
     expect(asked("openWithArta")).toHaveLength(1);
   });
 
@@ -252,17 +252,17 @@ describe("logging in with ARTA", () => {
       back.replace("code=the-code", "error=access_denied"),
       outside
     );
-    expect(page()).toContain("You didn't let ARTA log you in here");
+    expect(page()).toContain("Login with ARTA was not completed");
     expect(asked("openWithArta")).toEqual([]);
 
     answer({
       openWithArta: refusal(
         "BAD_USER_INPUT",
-        "This login took too long or was already used. Try again."
+        "This login request has expired or was already used. Please try again."
       ),
     });
     await openApp(await begin(), outside);
-    expect(page()).toContain("This login took too long");
+    expect(page()).toContain("This login request has expired");
   });
 });
 
@@ -293,11 +293,11 @@ describe("the ARTA account in the page of the account", () => {
     });
     await openApp(back);
     expect(askedAs("openWithArta")).toEqual([tokenOf(7)]);
-    expect(page()).toContain("Confirm that it is you");
-    await type("Password of your account here", "secret");
-    await press("Connect the accounts");
+    expect(page()).toContain("Confirm your identity");
+    await type("EdgeSimPy.Web password", "secret");
+    await press("Connect accounts");
     expect(address()).toBe("/account");
-    expect(page()).toContain("Your ARTA account is connected.");
+    expect(page()).toContain("Your ARTA account was connected.");
     expect(names("button")).toContain("Disconnect ARTA account");
   });
 
@@ -318,7 +318,7 @@ describe("the ARTA account in the page of the account", () => {
   it("isn't connected to someone else who logged in meanwhile", async () => {
     const back = await begin("/account", {});
     await openApp(back, { account: 9 });
-    expect(page()).toContain("This login didn't begin in this page");
+    expect(page()).toContain("This login request is invalid or has expired");
     expect(asked("openWithArta")).toEqual([]);
   });
 
@@ -338,8 +338,8 @@ describe("the ARTA account in the page of the account", () => {
     answer({ connectedLogins: { providers: ["arta"], hasPassword: false } });
     await openApp("/account");
     expect(isDisabled("Disconnect ARTA account")).toBe(true);
-    expect(page()).toContain("No password yet");
-    expect(page()).toContain("This is your only way to log in");
+    expect(page()).toContain("No password set");
+    expect(page()).toContain("This is your only login method");
   });
 
   it("gets a password by email when it doesn't have one", async () => {
@@ -352,8 +352,8 @@ describe("the ARTA account in the page of the account", () => {
     expect(askedAs("activeFeatures")).toContain(tokenOf(7));
     await press("Add password");
     expect(asked("requestPasswordReset")).toEqual([{ email: ana.email }]);
-    expect(page()).toContain(`We sent a link to ${ana.email}.`);
-    expect(names("button")).toContain("Send again");
+    expect(page()).toContain(`We sent a link to ${ana.email} to set`);
+    expect(names("button")).toContain("Resend");
   });
 
   it("doesn't offer a password that it can't send", async () => {
@@ -363,6 +363,6 @@ describe("the ARTA account in the page of the account", () => {
     });
     await openApp("/account");
     expect(names("button")).not.toContain("Add password");
-    expect(page()).toContain("so it can't be disconnected");
+    expect(page()).toContain("and cannot be disconnected");
   });
 });

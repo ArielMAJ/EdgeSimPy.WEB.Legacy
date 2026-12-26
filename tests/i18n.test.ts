@@ -69,15 +69,17 @@ describe("Messages of the servers", () => {
       translateServer(
         "You can save up to 5 scenarios. Delete one to make room."
       )
-    ).toBe("Você pode salvar até 5 cenários. Apague um para abrir espaço.");
+    ).toBe(
+      "O limite de 5 cenários salvos foi atingido. Exclua um para continuar."
+    );
     expect(
       translateServer(
         "There is a problem with our notifications. Try again later, or write to Ariel at a@b.co."
       )
-    ).toContain("escreva para Ariel em a@b.co.");
+    ).toContain("contate Ariel em a@b.co.");
     await i18n.changeLanguage("es");
     expect(translateServer("Too many tries. Wait 1 minutes.")).toBe(
-      "Demasiados intentos. Espera 1 minuto."
+      "Demasiados intentos. Intente de nuevo en 1 minuto."
     );
   });
 
