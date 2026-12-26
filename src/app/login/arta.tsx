@@ -13,6 +13,7 @@ import { graphql, mutations } from "@/lib/api";
 import { goToArta, takeArtaReturn } from "@/lib/arta";
 import { useLoginOptions, useSomeHave } from "@/lib/data";
 import { leaveForGood } from "@/lib/leave";
+import { NAMES } from "@/lib/providers";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
 
@@ -22,10 +23,12 @@ interface Answer {
   email: string | null;
 }
 
-/** Where the page of ARTA comes back to. */
+/** Where ARTA, Google and Apple come back to. */
 export default function BackFromArta() {
   const { t } = useTranslation();
-  const [{ isNew, input, gaveUp, connecting }] = useState(takeArtaReturn);
+  const [{ provider, isNew, input, gaveUp, failed, connecting }] =
+    useState(takeArtaReturn);
+  const who = NAMES[provider];
   const { token, account, enter } = useSession();
   const [password, setPassword] = useState("");
   const sendsEmails = useSomeHave("emails");
@@ -33,11 +36,11 @@ export default function BackFromArta() {
   const finish = useCallback(
     async (login: { accessToken: string }) => {
       await enter(login.accessToken);
-      if (connecting !== null) toast.show(t("arta.connected"), "info");
+      if (connecting !== null) toast.show(t("arta.connected", { who }), "info");
       // The login page knows where the person was
       router.replace(connecting === null ? "/login" : "/account");
     },
-    [connecting, enter, t]
+    [connecting, enter, t, who]
   );
 
   const isRead = token !== undefined;
@@ -75,14 +78,16 @@ export default function BackFromArta() {
     if (!isNew || !isRead || !options) return;
     const toLogin = () => router.replace("/login");
     if (token || !options.arta) toLogin();
-    else goToArta(options.arta, null, leaveForGood).catch(toLogin);
+    else goToArta("arta", options.arta, null, leaveForGood).catch(toLogin);
   }, [isNew, isRead, !options]);
 
   const problem = gaveUp
-    ? t("arta.gaveUp")
-    : (!input && !isNew) || isOther
-      ? t("arta.beginAgain")
-      : opening.error?.message;
+    ? t("arta.gaveUp", { who })
+    : failed
+      ? t("arta.failed", { who })
+      : (!input && !isNew) || isOther
+        ? t("arta.beginAgain")
+        : opening.error?.message;
   const back = () =>
     router.replace(connecting !== null && token ? "/account" : "/login");
 
@@ -95,8 +100,8 @@ export default function BackFromArta() {
         title={connecting === null ? t("arta.alreadyHere") : t("arta.isItYou")}
         subtitle={
           connecting === null
-            ? t("arta.alreadyHereWhy", { email: opening.data.email })
-            : t("arta.isItYouWhy", { email: opening.data.email })
+            ? t("arta.alreadyHereWhy", { who, email: opening.data.email })
+            : t("arta.isItYouWhy", { who, email: opening.data.email })
         }
       >
         <PasswordField
@@ -128,7 +133,7 @@ export default function BackFromArta() {
     );
   }
   return (
-    <AuthScreen title={t("arta.title")}>
+    <AuthScreen title={t("arta.title", { who })}>
       {problem ? (
         <>
           <Notice tone={gaveUp ? "late" : undefined}>{problem}</Notice>

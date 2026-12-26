@@ -27,10 +27,11 @@ const counted = (key: CountedKey) => (count: string) =>
 const MESSAGES: [RegExp, Translation][] = [
   [/^Invalid email or password/, "wrongLogin"],
   [/^This password is wrong/, "wrongPassword"],
-  [/^This ARTA account is already connected/, "artaTaken"],
+  [/^This (ARTA )?account is already connected/, "artaTaken"],
   [/^Choose a password first, or/, "passwordFirst"],
   [/^This login took too long/, "artaTooLate"],
-  [/^The login with ARTA is turned off/, "artaOff"],
+  [/^(The login with ARTA|This type of login) is turned off/, "artaOff"],
+  [/^Your account there doesn't share an email/, "noEmailThere"],
   [/^An error occurred while logging in/, "logInFailed"],
   [/^Your session expired/, "expired"],
   [/^You logged in somewhere else/, () => i18n.t("auth.elsewhere")],

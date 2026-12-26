@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useGoToArta } from "@/components/auth/ArtaButton";
-import { ArtaMark } from "@/components/auth/ArtaMark";
+import { useGoTo } from "@/components/auth/ProviderButton";
+import { ProviderMark } from "@/components/auth/ProviderMark";
 import { Button, Fetched, Icon, Panel, Row, Text } from "@/components/ui";
 import { graphql, mutations, queries } from "@/lib/api";
 import type { ArtaLogin } from "@/lib/arta";
@@ -12,51 +12,73 @@ import {
   useCurrentUser,
   useIHave,
   useLoginOptions,
+  useProviders,
 } from "@/lib/data";
+import { NAMES, type Provider } from "@/lib/providers";
 import { useSession } from "@/lib/session";
 import { RADIUS, useTheme } from "@/lib/theme";
 import { toast } from "@/lib/toasts";
 
 interface Connected {
-  arta: boolean;
+  providers: string[];
   hasPassword: boolean;
 }
 
 const MARK = 40;
 
 /** An account of somewhere else that can log in to this one. */
-interface Outside {
-  id: string;
-  name: string;
-  mark: ReactNode;
+function Outside({
+  provider,
+  login,
+  isConnected,
+  withPassword,
+  sendsEmails,
+}: {
+  provider: Provider;
+  login: ArtaLogin;
   isConnected: boolean;
-  busy: boolean;
-  connect: () => void;
-  disconnect: () => void;
-}
-
-function useArta(arta: ArtaLogin, { arta: isConnected }: Connected): Outside {
+  /** Without one, what is connected can be the only way in */
+  withPassword: boolean;
+  sendsEmails: boolean;
+}) {
   const { t } = useTranslation();
   const { account, request } = useSession();
   const queryClient = useQueryClient();
-  const { go, busy } = useGoToArta(arta, account);
+  const { go, busy } = useGoTo(provider, login, account);
+  const who = NAMES[provider];
+  const name = t("arta.account", { who });
   const disconnect = useMutation({
-    mutationFn: () => request(mutations.disconnectArta),
+    mutationFn: () => request(mutations.disconnectLogin, { provider }),
     onSuccess: () => {
-      toast.show(t("arta.disconnected"), "info");
+      toast.show(t("arta.disconnected", { who }), "info");
       return queryClient.invalidateQueries({ queryKey: ["connectedLogins"] });
     },
     onError: (problem) => toast.show(problem.message),
   });
-  return {
-    id: "arta",
-    name: t("arta.account"),
-    mark: <ArtaMark size={MARK} />,
-    isConnected,
-    busy: busy || disconnect.isPending,
-    connect: go,
-    disconnect: () => disconnect.mutate(),
-  };
+  return (
+    <Line
+      name={name}
+      mark={<ProviderMark provider={provider} size={MARK} />}
+      isOn={isConnected}
+      state={t(isConnected ? "connected.on" : "connected.off")}
+      why={
+        isConnected && !withPassword
+          ? t(sendsEmails ? "connected.onlyOne" : "connected.onlyOneNow")
+          : undefined
+      }
+    >
+      <Button
+        label={t(isConnected ? "connected.disconnect" : "connected.connect")}
+        spoken={t(
+          isConnected ? "connected.disconnectThis" : "connected.connectThis",
+          { name }
+        )}
+        disabled={isConnected && !withPassword}
+        busy={busy || disconnect.isPending}
+        onPress={isConnected ? () => disconnect.mutate() : go}
+      />
+    </Line>
+  );
 }
 
 /** Every way that the person has to log in, when there is more than the password. */
@@ -64,36 +86,33 @@ export function ConnectedAccounts() {
   const { t } = useTranslation();
   const { request } = useSession();
   const options = useLoginOptions();
+  const hasOthers = useProviders().length > 0;
   const connected = useQuery({
     queryKey: ["connectedLogins"],
-    enabled: !!options?.arta,
+    enabled: hasOthers,
     queryFn: async () =>
       (await request<{ connectedLogins: Connected }>(queries.connectedLogins))
         .connectedLogins,
   });
-  if (!options?.arta) return null;
-  const { arta } = options;
+  if (!options || !hasOthers) return null;
   return (
     <Fetched query={connected} loading={t("connected.loading")}>
-      {(logins) => <Accounts arta={arta} options={options} logins={logins} />}
+      {(logins) => <Accounts options={options} logins={logins} />}
     </Fetched>
   );
 }
 
 function Accounts({
-  arta,
   options,
   logins,
 }: {
-  arta: ArtaLogin;
   options: LoginOptions;
   logins: Connected;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const user = useCurrentUser();
-  // Another type of login is one more here
-  const outside = [useArta(arta, logins)];
+  const providers = useProviders();
   const withPassword = options.password && logins.hasPassword;
   const sendsEmails = useIHave("emails");
   const email = user.data?.email;
@@ -152,34 +171,15 @@ function Accounts({
             )}
           </Line>
         )}
-        {outside.map((one) => (
-          <Line
-            key={one.id}
-            name={one.name}
-            mark={one.mark}
-            isOn={one.isConnected}
-            state={t(one.isConnected ? "connected.on" : "connected.off")}
-            why={
-              one.isConnected && !withPassword
-                ? t(sendsEmails ? "connected.onlyOne" : "connected.onlyOneNow")
-                : undefined
-            }
-          >
-            <Button
-              label={t(
-                one.isConnected ? "connected.disconnect" : "connected.connect"
-              )}
-              spoken={t(
-                one.isConnected
-                  ? "connected.disconnectThis"
-                  : "connected.connectThis",
-                { name: one.name }
-              )}
-              disabled={one.isConnected && !withPassword}
-              busy={one.busy}
-              onPress={one.isConnected ? one.disconnect : one.connect}
-            />
-          </Line>
+        {providers.map(({ provider, login }) => (
+          <Outside
+            key={provider}
+            provider={provider}
+            login={login}
+            isConnected={logins.providers.includes(provider)}
+            withPassword={withPassword}
+            sendsEmails={!!sendsEmails}
+          />
         ))}
       </View>
     </Panel>

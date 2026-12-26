@@ -214,10 +214,19 @@ export function Row({
   );
 }
 
+export interface Brand {
+  fill: string;
+  line: string;
+  ink: string;
+  font?: string;
+}
+
 export function Button({
   label,
   spoken = label,
   icon,
+  mark,
+  brand,
   onPress,
   kind = "quiet",
   disabled,
@@ -230,6 +239,10 @@ export function Button({
   /** For screen readers, when the label alone doesn't say what it is about */
   spoken?: string;
   icon?: IconName;
+  /** In the place of the icon, such as the one of a company */
+  mark?: ReactNode;
+  /** The colors and the font that a company asks for in its own button */
+  brand?: Brand;
   onPress?: () => void;
   kind?: "main" | "quiet" | "danger";
   disabled?: boolean;
@@ -244,8 +257,9 @@ export function Button({
   const theme = useTheme();
   const height = useControlHeight();
   const inactive = disabled || busy;
-  const color =
-    kind === "main"
+  const color = brand
+    ? brand.ink
+    : kind === "main"
       ? theme.onAccent
       : kind === "danger"
         ? theme.danger
@@ -253,7 +267,11 @@ export function Button({
   const name = (shown: string) => (
     <Text
       kind="strong"
-      style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
+      style={[
+        { color },
+        roomy && { fontSize: 16, lineHeight: 22 },
+        !!brand?.font && { fontFamily: brand.font },
+      ]}
       numberOfLines={1}
     >
       {shown}
@@ -275,18 +293,22 @@ export function Button({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        gap: 6,
+        gap: brand ? 10 : 6,
         borderRadius: roomy ? 10 : RADIUS.control,
         borderWidth: kind === "main" ? 0 : 1,
-        borderColor: theme.line,
-        backgroundColor: kind === "main" ? theme.accent : theme.surface,
+        borderColor: brand ? brand.line : theme.line,
+        backgroundColor: brand
+          ? brand.fill
+          : kind === "main"
+            ? theme.accent
+            : theme.surface,
         opacity: inactive ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
       {busy ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        !faces && icon && <Icon name={icon} color={color} />
+        (mark ?? (!faces && icon && <Icon name={icon} color={color} />))
       )}
       {faces ? (
         <Morph names={faces.map((face) => face.label)} shown={label}>

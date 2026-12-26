@@ -1,5 +1,6 @@
 import type { ArtaLogin, ArtaReturn } from "./arta";
 import { leaveTo } from "./leave";
+import { PROVIDERS, type Provider } from "./providers";
 
 const KEY = "edgesimpy.arta";
 const PAGE = "/login/arta";
@@ -15,10 +16,11 @@ const written = (bytes: Uint8Array) =>
 const random = () => written(crypto.getRandomValues(new Uint8Array(32)));
 
 /**
- * Goes to the page of ARTA, which comes back to `PAGE`. What stays in this tab proves that
+ * Goes to ARTA, to Google or to Apple, and all of them come back to `PAGE`. What stays in this tab proves that
  * it was here that the login began: without it, nobody can use the address that comes back.
  */
 export async function goToArta(
+  provider: Provider,
   { authorizeUrl, clientId }: ArtaLogin,
   connecting: string | null,
   leave = leaveTo
@@ -29,7 +31,10 @@ export async function goToArta(
     "SHA-256",
     new TextEncoder().encode(verifier)
   );
-  sessionStorage.setItem(KEY, JSON.stringify({ state, verifier, connecting }));
+  sessionStorage.setItem(
+    KEY,
+    JSON.stringify({ provider, state, verifier, connecting })
+  );
   const address = new URL(authorizeUrl);
   address.search = new URLSearchParams({
     response_type: "code",
@@ -44,9 +49,11 @@ export async function goToArta(
 }
 
 const NOTHING: ArtaReturn = {
+  provider: "arta",
   isNew: false,
   input: null,
   gaveUp: false,
+  failed: false,
   connecting: null,
 };
 
@@ -77,6 +84,7 @@ function read(found: URLSearchParams): ArtaReturn {
     sessionStorage.removeItem(KEY);
     const code = found.get("code");
     return {
+      provider: PROVIDERS.includes(begun.provider) ? begun.provider : "arta",
       isNew: false,
       input: code && {
         code,
@@ -84,6 +92,7 @@ function read(found: URLSearchParams): ArtaReturn {
         redirectUri: window.location.origin + PAGE,
       },
       gaveUp: found.get("error") === "access_denied",
+      failed: !code && found.get("error") !== "access_denied",
       connecting: begun.connecting,
     } as ArtaReturn;
   } catch {
