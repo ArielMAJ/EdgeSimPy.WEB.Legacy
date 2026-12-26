@@ -77,5 +77,9 @@
   "passwordFirst": "Escolha uma senha primeiro, ou você não consegue mais entrar.",
   "artaTooLate": "Esta entrada demorou demais ou já foi usada. Tente de novo.",
   "artaOff": "Este tipo de entrada está desligado.",
-  "noEmailThere": "Sua conta de lá não compartilha um e-mail. Use outra forma de entrar."
+  "noEmailThere": "Sua conta de lá não compartilha um e-mail. Use outra forma de entrar.",
+  "registrationClosed": "Este sistema não está aceitando contas novas agora.",
+  "notInvited": "Contas novas são só para e-mails convidados.",
+  "notAllowed": "Só e-mails convidados podem entrar agora.",
+  "tooManyPeople": "Há pessoas demais aqui agora. Tente de novo em alguns minutos."
 }

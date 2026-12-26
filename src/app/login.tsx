@@ -50,7 +50,8 @@ export default function Login() {
   // Until it is known, it is what there almost always is
   const withPassword = !hasOthers || !!options?.password;
   const sendsEmails = useSomeHave("emails");
-  const registering = mode === "register";
+  const canRegister = options?.registration !== "nobody";
+  const registering = mode === "register" && canRegister;
   const accepts = useQuery({
     queryKey: ["acceptsAccounts"],
     enabled: registering,
@@ -58,7 +59,9 @@ export default function Login() {
       (await graphql<{ acceptsAccounts: boolean }>(queries.acceptsAccounts))
         .acceptsAccounts,
   });
-  const full = registering && accepts.data === false;
+  const full =
+    registering && (accepts.data === false || options?.registration === "full");
+  const invited = registering && options?.registration === "list";
 
   const { ended, forgetEnding } = session;
   useEffect(() => {
@@ -110,13 +113,15 @@ export default function Login() {
     >
       <Reveal open={withPassword} gap={FORM_GAP}>
         <View style={{ gap: FORM_GAP }}>
-          <ModeSwitch
-            mode={mode}
-            onChange={(next) => {
-              setMode(next);
-              setError(null);
-            }}
-          />
+          <Reveal open={canRegister} gap={FORM_GAP}>
+            <ModeSwitch
+              mode={mode}
+              onChange={(next) => {
+                setMode(next);
+                setError(null);
+              }}
+            />
+          </Reveal>
           <Reveal open={registering} gap={FORM_GAP}>
             <AuthField
               label={t("auth.name")}
@@ -150,6 +155,9 @@ export default function Login() {
           </Reveal>
           <Reveal open={full} gap={FORM_GAP}>
             <Notice tone="late">{t("auth.full")}</Notice>
+          </Reveal>
+          <Reveal open={invited && !full} gap={FORM_GAP}>
+            <Notice tone="late">{t("auth.invited")}</Notice>
           </Reveal>
           <Button
             kind="main"
@@ -189,6 +197,11 @@ export default function Login() {
           label={t("auth.forgot")}
           onPress={() => router.push("/forgot-password")}
         />
+      </Reveal>
+      <Reveal open={!canRegister} gap={FORM_GAP}>
+        <Text tone="muted" style={{ textAlign: "center" }}>
+          {t("auth.closed")}
+        </Text>
       </Reveal>
       <Reveal open={full || isAboutLimits(error)} gap={FORM_GAP}>
         <AskForMore what="account" />
