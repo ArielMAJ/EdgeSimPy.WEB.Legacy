@@ -72,5 +72,9 @@
   "passwordFirst": "Choose a password first, or you can't log in anymore.",
   "artaTooLate": "This login took too long or was already used. Try again.",
   "artaOff": "This type of login is turned off.",
-  "noEmailThere": "Your account there doesn't share an email. Use another way to log in."
+  "noEmailThere": "Your account there doesn't share an email. Use another way to log in.",
+  "registrationClosed": "This system isn't taking new accounts now.",
+  "notInvited": "New accounts are only for invited emails.",
+  "notAllowed": "Only invited emails can log in now.",
+  "tooManyPeople": "There are too many people here now. Try again in a few minutes."
 }

@@ -205,6 +205,42 @@ describe("creating an account", () => {
     expect(page()).toContain("Get an account");
     expect(page()).toContain("Ada");
   });
+
+  it("isn't offered while nobody can", async () => {
+    answer({ loginOptions: { password: true, registration: "nobody" } });
+    await openApp("/login", outside);
+    expect(page()).not.toContain("Create account");
+    expect(page()).toContain("isn't taking new accounts now");
+    answer({ login: { accessToken: tokenOf(7) } });
+    await logIn();
+    expect(address()).toBe("/");
+  });
+
+  it.each([
+    ["list", "New accounts are only for invited emails."],
+    ["full", "All the accounts are taken."],
+  ])("says before who can (%s)", async (registration, text) => {
+    answer({ loginOptions: { password: true, registration } });
+    await openApp("/login", outside);
+    expect(page()).not.toContain(text);
+    all("[role=switch]")[0].click();
+    await settle();
+    expect(page()).toContain(text);
+  });
+
+  it("says why it was refused, and who to ask", async () => {
+    answer({
+      register: refusal(
+        "NOT_INVITED",
+        "New accounts are only for invited emails. Talk to Ada."
+      ),
+    });
+    await open();
+    await fill();
+    await press("Create account");
+    expect(page()).toContain("New accounts are only for invited emails.");
+    expect(page()).toContain("Get an account");
+  });
 });
 
 describe("the links that come by email", () => {

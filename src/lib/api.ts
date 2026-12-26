@@ -234,7 +234,7 @@ export const queries = {
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
   loginOptions: `{ loginOptions { password arta { ${PLACE} }
-    google { ${PLACE} } apple { ${PLACE} } } }`,
+    google { ${PLACE} } apple { ${PLACE} } registration } }`,
   connectedLogins: "{ connectedLogins { providers hasPassword } }",
   activeFeatures: "{ activeFeatures }",
   features: `{ features { ${FEATURE} } }`,
