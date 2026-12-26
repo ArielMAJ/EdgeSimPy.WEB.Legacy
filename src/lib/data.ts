@@ -38,6 +38,7 @@ import { byteLength, downloadText, uploadText } from "./files";
 import { parseScenario } from "./scenario/json";
 import { Scenario, countItems } from "./scenario/types";
 import { HAS_ARTA, type ArtaLogin } from "./arta";
+import { PROVIDERS, type Provider } from "./providers";
 import { useSession } from "./session";
 import type { Trace } from "./trace";
 
@@ -267,12 +268,13 @@ export function useCurrentUser() {
   });
 }
 
-export interface LoginOptions {
+export interface LoginOptions extends Partial<
+  Record<Provider, ArtaLogin | null>
+> {
   password: boolean;
-  arta: ArtaLogin | null;
 }
 
-const ONLY_PASSWORD: LoginOptions = { password: true, arta: null };
+const ONLY_PASSWORD: LoginOptions = { password: true };
 
 /** The types of login that are on. Undefined while it isn't known. */
 export function useLoginOptions(): LoginOptions | undefined {
@@ -286,6 +288,15 @@ export function useLoginOptions(): LoginOptions | undefined {
   });
   if (!HAS_ARTA || (isError && !data)) return ONLY_PASSWORD;
   return data;
+}
+
+/** The accounts of somewhere else that open the ones here, and where to go for each. */
+export function useProviders() {
+  const options = useLoginOptions();
+  return PROVIDERS.flatMap((provider) => {
+    const login = options?.[provider];
+    return login ? [{ provider, login }] : [];
+  });
 }
 
 /** How long a page that stays open takes to notice that a feature was changed */

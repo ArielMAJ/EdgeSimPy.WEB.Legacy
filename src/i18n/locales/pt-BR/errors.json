@@ -73,8 +73,9 @@
   "titleFirst": "Escreva o título do artigo.",
   "paperTooLong": "Este texto é longo demais. Use até {{count}} caracteres.",
   "wrongPassword": "Esta senha está errada.",
-  "artaTaken": "Esta conta ARTA já está conectada a outra conta daqui.",
+  "artaTaken": "Esta conta já está conectada a outra conta daqui.",
   "passwordFirst": "Escolha uma senha primeiro, ou você não consegue mais entrar.",
   "artaTooLate": "Esta entrada demorou demais ou já foi usada. Tente de novo.",
-  "artaOff": "A entrada com ARTA está desligada."
+  "artaOff": "Este tipo de entrada está desligado.",
+  "noEmailThere": "Sua conta de lá não compartilha um e-mail. Use outra forma de entrar."
 }

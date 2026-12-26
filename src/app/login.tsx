@@ -10,9 +10,9 @@ import {
   PasswordField,
   TextLink,
 } from "@/components/auth/AuthScreen";
-import { ArtaButton } from "@/components/auth/ArtaButton";
 import { ModeSwitch, type Mode } from "@/components/auth/ModeSwitch";
 import { PasswordRules } from "@/components/auth/PasswordRules";
+import { ProviderButton } from "@/components/auth/ProviderButton";
 import { Reveal } from "@/components/motion";
 import { Button, Notice, Sheet, Text } from "@/components/ui";
 import { AboutTheApp, AboutIgnis } from "@/components/About";
@@ -20,8 +20,9 @@ import { AskForMore, isAboutLimits } from "@/components/AskForMore";
 import i18n from "@/i18n";
 import { APP_NAME } from "@/lib/about";
 import { graphql, queries } from "@/lib/api";
-import { useLoginOptions, useSomeHave } from "@/lib/data";
+import { useLoginOptions, useProviders, useSomeHave } from "@/lib/data";
 import { isGoodPassword } from "@/lib/password";
+import { NAMES } from "@/lib/providers";
 import { returnTo } from "@/lib/return-to";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toasts";
@@ -44,9 +45,10 @@ export default function Login() {
   const [about, setAbout] = useState(false);
 
   const options = useLoginOptions();
-  const arta = options?.arta;
+  const providers = useProviders();
+  const hasOthers = providers.length > 0;
   // Until it is known, it is what there almost always is
-  const withPassword = !arta || options.password;
+  const withPassword = !hasOthers || !!options?.password;
   const sendsEmails = useSomeHave("emails");
   const registering = mode === "register";
   const accepts = useQuery({
@@ -159,15 +161,23 @@ export default function Login() {
           />
         </View>
       </Reveal>
-      <Reveal open={!!arta} gap={FORM_GAP}>
-        {arta && (
+      <Reveal open={hasOthers} gap={FORM_GAP}>
+        {hasOthers && (
           <View style={{ gap: 10 }}>
             {withPassword && (
               <Text tone="muted" style={{ textAlign: "center" }}>
                 {t("arta.or")}
               </Text>
             )}
-            <ArtaButton roomy arta={arta} label={t("arta.continue")} />
+            {providers.map(({ provider, login }) => (
+              <ProviderButton
+                key={provider}
+                roomy
+                provider={provider}
+                login={login}
+                label={t("arta.continue", { who: NAMES[provider] })}
+              />
+            ))}
           </View>
         )}
       </Reveal>

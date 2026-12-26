@@ -225,13 +225,17 @@ export const PAGE_SIZE = 100;
 const LIST = "$offset: Int!, $scope: Scope!, $search: String!";
 const LISTED = `limit: ${PAGE_SIZE}, offset: $offset, scope: $scope, search: $search`;
 
+/** Where a login of somewhere else begins */
+const PLACE = "authorizeUrl clientId";
+
 export const queries = {
   closedTips: "{ closedTips }",
   currentUser: "{ currentUser { name email isAdmin isEmailConfirmed } }",
   systemOwner: "{ systemOwner { name email donationUrl } }",
   acceptsAccounts: "{ acceptsAccounts }",
-  loginOptions: "{ loginOptions { password arta { authorizeUrl clientId } } }",
-  connectedLogins: "{ connectedLogins { arta hasPassword } }",
+  loginOptions: `{ loginOptions { password arta { ${PLACE} }
+    google { ${PLACE} } apple { ${PLACE} } } }`,
+  connectedLogins: "{ connectedLogins { providers hasPassword } }",
   activeFeatures: "{ activeFeatures }",
   features: `{ features { ${FEATURE} } }`,
   featureChanges: `query ($key: ID!) { featureChanges(key: $key) { ${FEATURE} } }`,
@@ -377,7 +381,8 @@ export const mutations = {
     openWithArta(input: $input) { login { accessToken } ticket email } }`,
   connectArta: `mutation ($ticket: String!, $password: String!) {
     connectArta(ticket: $ticket, password: $password) { accessToken } }`,
-  disconnectArta: "mutation { disconnectArta }",
+  disconnectLogin:
+    "mutation ($provider: String!) { disconnectLogin(provider: $provider) }",
   logOut: "mutation { logOut }",
   closeTip: "mutation ($tip: String!) { closeTip(tip: $tip) }",
   showAllTips: "mutation { showAllTips }",

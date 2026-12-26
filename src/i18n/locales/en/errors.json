@@ -68,8 +68,9 @@
   "titleFirst": "Write the title of the paper.",
   "paperTooLong": "This text is too long. Use up to {{count}} characters.",
   "wrongPassword": "This password is wrong.",
-  "artaTaken": "This ARTA account is already connected to another account here.",
+  "artaTaken": "This account is already connected to another account here.",
   "passwordFirst": "Choose a password first, or you can't log in anymore.",
   "artaTooLate": "This login took too long or was already used. Try again.",
-  "artaOff": "The login with ARTA is turned off."
+  "artaOff": "This type of login is turned off.",
+  "noEmailThere": "Your account there doesn't share an email. Use another way to log in."
 }
