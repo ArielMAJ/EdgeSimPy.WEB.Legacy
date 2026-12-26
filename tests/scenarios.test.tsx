@@ -83,7 +83,7 @@ describe("the list of scenarios", () => {
     await openApp("/scenarios", phone);
     await press(/^Lab/);
     expect(address()).toBe("/scenarios/s1");
-    expect(page()).toContain("Places across");
+    expect(page()).toContain("Width (places)");
     await press("Back");
     expect(address()).toBe("/scenarios");
   });
@@ -91,7 +91,7 @@ describe("the list of scenarios", () => {
   it("can't simulate one without its file", async () => {
     answer({ scenarios: [scenario({ ready: false })] });
     await openApp("/scenarios");
-    expect(page()).toContain("Its file was never uploaded");
+    expect(page()).toContain("File not uploaded");
     expect(isDisabled("Simulate")).toBe(true);
     expect(asked("scenario")).toEqual([]);
   });
@@ -100,7 +100,7 @@ describe("the list of scenarios", () => {
     answer({ deleteScenario: refusal("INTERNAL", "Not now.") });
     await openApp("/scenarios");
     await press("Delete Lab");
-    await press("Keep it");
+    await press("Cancel");
     expect(asked("deleteScenario")).toEqual([]);
     await press("Delete Lab");
     await press("Delete scenario");
@@ -108,7 +108,7 @@ describe("the list of scenarios", () => {
     answer({ deleteScenario: true, scenarios: [] });
     await press("Delete scenario");
     expect(asked("deleteScenario").at(-1)).toEqual({ id: "s1" });
-    expect(page()).toContain("Start here");
+    expect(page()).toContain("Getting started");
     expect(page()).not.toContain("Six servers");
   });
 
@@ -139,7 +139,7 @@ describe("changing a scenario", () => {
     expect(field("Name").value).toBe("Lab");
     await type("Name", " Harbor ");
     await type("Description", "By the sea");
-    await until(() => expect(page()).toContain("Not saved yet."));
+    await until(() => expect(page()).toContain("Not saved."));
     await press("Save");
     expect(asked("updateScenario")).toEqual([
       { id: "s1", input: { name: "Harbor", description: "By the sea" } },
@@ -151,14 +151,14 @@ describe("changing a scenario", () => {
     expect(address()).toBe("/scenarios");
     // Nothing is left to bring back
     await openApp("/scenarios/s1");
-    expect(page()).not.toContain("These are your changes");
+    expect(page()).not.toContain("Your unsaved changes were restored");
   });
 
   it("needs a name, and keeps what was written when it can't be saved", async () => {
     answer({
       replaceScenarioFile: refusal(
         "NOT_FOUND",
-        "It was not found, or was deleted."
+        "This item was not found or has been deleted."
       ),
     });
     await openApp("/scenarios/s1");
@@ -166,7 +166,7 @@ describe("changing a scenario", () => {
     expect(isDisabled("Save")).toBe(true);
     await type("Name", "Harbor");
     await press("Save");
-    expect(page()).toContain("It was not found, or was deleted.");
+    expect(page()).toContain("This item was not found or has been deleted.");
     expect(field("Name").value).toBe("Harbor");
     expect(address()).toBe("/scenarios/s1");
   });
@@ -175,12 +175,12 @@ describe("changing a scenario", () => {
     await openApp("/scenarios/s1");
     await type("Name", "Harbor");
     await until(() =>
-      expect(page()).toContain("A draft stays in this browser")
+      expect(page()).toContain("A draft is kept in this browser")
     );
     await openApp("/scenarios/s1");
-    expect(page()).toContain("These are your changes from before");
+    expect(page()).toContain("Your unsaved changes were restored");
     expect(field("Name").value).toBe("Harbor");
-    await press("Discard them");
+    await press("Discard changes");
     expect(field("Name").value).toBe("Lab");
     // It was changed somewhere else since
     await type("Name", "Harbor");
@@ -190,21 +190,21 @@ describe("changing a scenario", () => {
     expect(field("Name").value).toBe("Lab");
   });
 
-  it("warns when this browser can't keep a draft", async () => {
+  it("warns when This browser cannot keep a draft", async () => {
     await openApp("/scenarios/s1");
     jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("Full");
     });
     await type("Name", "Harbor");
     await until(() =>
-      expect(page()).toContain("this browser can't keep a draft")
+      expect(page()).toContain("This browser cannot keep a draft")
     );
   });
 
   it("makes a copy of the one of someone else", async () => {
     answer({ scenario: { ...link, mine: false, ownerName: "Bia" } });
     await openApp("/scenarios/s1");
-    expect(page()).toContain("This scenario is by Bia.");
+    expect(page()).toContain("This scenario belongs to Bia.");
     await press("Save");
     expect(asked("updateScenario")).toEqual([]);
     expect(asked("createScenario")[0].input.name).toBe("Lab");
@@ -213,7 +213,7 @@ describe("changing a scenario", () => {
 
   it("adds a server and a user to a place, and undoes it", async () => {
     await openApp("/scenarios/s1");
-    expect(page()).toContain("Tap a place on the map");
+    expect(page()).toContain("Select a place on the map");
     const { EdgeServer, BaseStation } = city();
     const taken = EdgeServer.map(({ attributes }) =>
       String(attributes.coordinates)
@@ -224,12 +224,12 @@ describe("changing a scenario", () => {
     const at = BaseStation[index].attributes.coordinates;
     await openPlace(index);
     expect(page()).toContain(`Place ${at.join(", ")}`);
-    await press("A server");
+    await press("Server");
     await choose("Server model", /^E5645/);
     await press("Add server");
-    await press("A user");
-    await press("More: CPU their service needs");
-    await setNumber("Delay they accept (ms)", "25");
+    await press("User");
+    await press("More: Service CPU");
+    await setNumber("Accepted delay (ms)", "25");
     await press("Add user");
     await press("Save");
     const { EdgeServer: servers, User: users, Service: services } = saved();
@@ -258,11 +258,11 @@ describe("changing a scenario", () => {
 
   it("changes its size, and brings back what was in the places", async () => {
     await openApp("/scenarios/s1");
-    await press("Less: Places across");
-    expect(page()).toContain("What was in the places you removed moved");
-    await press("More: Places across");
-    expect(page()).not.toContain("What was in the places you removed moved");
-    await press("Less: Places down");
+    await press("Less: Width (places)");
+    expect(page()).toContain("Items from the removed places were moved");
+    await press("More: Width (places)");
+    expect(page()).not.toContain("Items from the removed places were moved");
+    await press("Less: Height (places)");
     await press("Save");
     expect(saved().BaseStation).toHaveLength(12 + CLOUD);
     expect(saved().User).toHaveLength(20);
@@ -270,10 +270,10 @@ describe("changing a scenario", () => {
 
   it("is the same city after becoming smaller and growing back", async () => {
     await openApp("/scenarios/s1");
-    await press("Less: Places across");
-    await press("Less: Places across");
-    await press("More: Places across");
-    await press("More: Places across");
+    await press("Less: Width (places)");
+    await press("Less: Width (places)");
+    await press("More: Width (places)");
+    await press("More: Width (places)");
     await press("Save");
     expect(saved().User).toEqual(city().User);
     expect(saved().EdgeServer).toEqual(city().EdgeServer);
@@ -289,7 +289,7 @@ describe("changing a scenario", () => {
       user.coordinates.join(", ")
     );
     await choose("Starts at", "Place 0, 0");
-    await press("Stays there");
+    await press("Stationary");
     await press("Save changes");
     await press("Save");
     const [changed] = saved().User;
@@ -305,7 +305,7 @@ describe("changing a scenario", () => {
     await choose("Type", /^Servers/);
     await press(/^Servers 1id 1/);
     await type("CPU", "x");
-    expect(page()).toContain("Write a number");
+    expect(page()).toContain("Enter a number");
     await type("CPU", "99");
     await press("Connections");
     await choose("Base station", "BaseStation 3");
@@ -328,10 +328,10 @@ describe("changing a scenario", () => {
     const text = field("Item as JSON").value;
     await type("Item as JSON", "{");
     await press("Save changes");
-    expect(page()).toContain("This is not valid JSON.");
+    expect(page()).toContain("Invalid JSON.");
     await type("Item as JSON", text.replace('"id": 1,', '"id": 5,'));
     await press("Form");
-    expect(page()).toContain("Keep the id 1");
+    expect(page()).toContain("The id 1 cannot be changed");
     await type(
       "Item as JSON",
       text.replace(/"coordinates": \[[^\]]*\]/, '"coordinates": 3')
@@ -355,7 +355,7 @@ describe("changing a scenario", () => {
     ).toBe(1);
     await press(/^Users 20/);
     await press("Remove");
-    expect(page()).toContain("Nothing matches.");
+    expect(page()).toContain("No results found.");
     await press("Save");
     expect(saved().User).toHaveLength(19);
   });
@@ -364,7 +364,7 @@ describe("changing a scenario", () => {
     await openApp("/scenarios/s1");
     await press("Random");
     await setNumber("Users", "60");
-    await press("Draw a new city like this");
+    await press("Generate a new city");
     await press("Map");
     await press("All");
     const shown = () =>
@@ -382,14 +382,16 @@ describe("changing a scenario", () => {
     };
     file(FILE, JSON.stringify(broken));
     await openApp("/scenarios/s1");
-    expect(page()).toContain("under Issues to save it.");
+    expect(page()).toContain("listed under Issues to save.");
     expect(isDisabled("Save")).toBe(true);
     await press(/^Issues \d/);
-    expect(page()).toContain("mentions BaseStation 999, which doesn't exist.");
+    expect(page()).toContain(
+      "refers to BaseStation 999, which does not exist."
+    );
     await press("Open EdgeServer 1");
     await press("Connections");
     expect(find(/^Base station: /).ariaLabel).toContain(
-      "BaseStation 999, which doesn't exist"
+      "BaseStation 999 (does not exist)"
     );
     await choose("Base station", "BaseStation 1");
     await press("Save changes");
@@ -398,17 +400,17 @@ describe("changing a scenario", () => {
 
   it("opens a file in its place, or a link", async () => {
     await openApp("/scenarios/s1");
-    await press("Open a file");
+    await press("Open file");
     pick("bad.json", "[");
-    await press("Choose a file");
+    await press("Select file");
     expect(page()).toContain("This file is not valid JSON.");
     const other = buildScenario({ ...DEFAULT_SETTINGS, users: 3 });
     pick("Other.json", JSON.stringify(other));
-    await press("Choose a file");
+    await press("Select file");
     expect(field("Name").value).toBe("Lab");
-    await press("Open a file");
+    await press("Open file");
     expect(isDisabled("Open link")).toBe(true);
-    await type("Or its link", "https://files.test/none.json");
+    await type("Or enter its link", "https://files.test/none.json");
     await press("Open link");
     expect(page()).toContain("The file could not be downloaded.");
     await press("Close");
@@ -436,20 +438,20 @@ describe("changing a scenario", () => {
   it("opens a place over the map on a phone", async () => {
     await openApp("/scenarios/s1", phone);
     await openPlace(0);
-    expect(page()).toContain("Add here");
+    expect(page()).toContain("Add to this place");
     await press("Add user");
     await press("Close");
-    expect(page()).not.toContain("Add here");
-    await press("Closer");
-    await press("See all of it");
-    expect(names("[role=button]")).not.toContain("See all of it");
-    expect(isDisabled("Farther")).toBe(true);
+    expect(page()).not.toContain("Add to this place");
+    await press("Zoom in");
+    await press("Fit to screen");
+    expect(names("[role=button]")).not.toContain("Fit to screen");
+    expect(isDisabled("Zoom out")).toBe(true);
   });
 
   it("says when it isn't there any more", async () => {
     answer({ scenario: refusal("NOT_FOUND") });
     await openApp("/scenarios/s1");
-    expect(page()).toContain("You can't open this");
+    expect(page()).toContain("Content unavailable");
     file(FILE, undefined);
     answer({ scenario: link });
     await openApp("/scenarios/s1");
@@ -469,10 +471,12 @@ describe("a new scenario", () => {
 
   it("is drawn at random, again with each answer, and saved", async () => {
     await openApp("/scenarios/new");
-    expect(page()).toContain("The city is drawn again as you change these.");
+    expect(page()).toContain(
+      "The city is regenerated as you change these settings."
+    );
     await press("Less: Servers");
     await setNumber("Users", "30");
-    await press("Has a cloud");
+    await press("Include a cloud");
     await press("None");
     await press("Light");
     await press("High");
@@ -481,8 +485,8 @@ describe("a new scenario", () => {
     expect(isDisabled("Undo")).toBe(true);
     // What was undone is not lost by an answer, only by asking for it
     await setNumber("Users", "30");
-    expect(page()).toContain("Choosing here doesn't change your city yet.");
-    await press("Draw a new city like this");
+    expect(page()).toContain("These settings do not affect the current city.");
+    await press("Generate a new city");
     await setNumber("Servers", "4");
     await press("Save");
     expect(asked("createScenario")[0].input).toEqual({
@@ -496,8 +500,8 @@ describe("a new scenario", () => {
 
   it("draws only a part again", async () => {
     await openApp("/scenarios/new");
-    await press("Where users are");
-    expect(page()).toContain("This makes a whole new city");
+    await press("User positions");
+    expect(page()).toContain("A new city will replace the current one");
     await setNumber("Users", "9");
     await press("Save");
     const { User, EdgeServer } = saved();
@@ -508,7 +512,7 @@ describe("a new scenario", () => {
 
   it("draws everything again", async () => {
     await openApp("/scenarios/new");
-    await press("Draw everything again");
+    await press("Regenerate entire city");
     await press("Save");
     expect(saved().EdgeServer).not.toEqual(city().EdgeServer);
   });
@@ -516,15 +520,15 @@ describe("a new scenario", () => {
   it("takes the name of the file that is opened", async () => {
     await openApp("/scenarios/new");
     pick("Porto.json", JSON.stringify(city()));
-    await press("Open a file");
-    await press("Choose a file");
+    await press("Open file");
+    await press("Select file");
     expect(field("Name").value).toBe("Porto");
-    expect(page()).toContain("Places across");
+    expect(page()).toContain("Width (places)");
     jest
       .spyOn(DocumentPicker, "getDocumentAsync")
       .mockResolvedValue({ canceled: true, assets: null });
-    await press("Open a file");
-    await press("Choose a file");
-    expect(page()).toContain("If you already use EdgeSimPy");
+    await press("Open file");
+    await press("Select file");
+    expect(page()).toContain("Import an EdgeSimPy dataset");
   });
 });

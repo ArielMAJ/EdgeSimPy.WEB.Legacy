@@ -32,12 +32,12 @@ it("says when a file can't be read or saved", async () => {
       "The file could not be downloaded."
     );
     await expect(uploadText(link, text)).rejects.toThrow(
-      "The file could not be saved. Try again."
+      "The file could not be saved. Please try again."
     );
   }
   answer(bytes, 413);
   await expect(uploadText(link, text)).rejects.toThrow(
-    "This scenario is too large."
+    "This scenario exceeds the maximum size."
   );
   answer(bytes);
   await expect(uploadText(link, text)).resolves.toBeUndefined();

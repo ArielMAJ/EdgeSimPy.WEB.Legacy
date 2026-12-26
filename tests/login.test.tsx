@@ -68,21 +68,21 @@ describe("logging in", () => {
       throw new TypeError("Failed to fetch");
     };
     await logIn();
-    expect(page()).toContain("The server can't be reached.");
+    expect(page()).toContain("Unable to reach the server.");
   });
 
   it("shows what is typed only when asked", async () => {
     await openApp("/login", outside);
     expect(field("Password").type).toBe("password");
-    await press("Show what I typed");
+    await press("Show password");
     expect(field("Password").type).toBe("text");
-    await press("Hide what I typed");
+    await press("Hide password");
     expect(field("Password").type).toBe("password");
   });
 
   it("tells about the app, also on a phone", async () => {
     await openApp("/login", { account: null, width: WIDTHS.phone });
-    await press("About this app");
+    await press("About");
     expect(page()).toContain("About EdgeSimPy.Web");
     expect(page()).toContain("Tauane Sales");
     await press("Close");
@@ -94,8 +94,8 @@ describe("when the login ends", () => {
   useApp();
 
   it.each([
-    ["REPLACED", "You logged in somewhere else"],
-    [undefined, "Your session expired. Log in again."],
+    ["REPLACED", "Your session ended because"],
+    [undefined, "Your session expired. Please log in again."],
   ])("says why (%s)", async (reason, text) => {
     await openApp("/guide");
     answer({ scenarios: refusal("UNAUTHENTICATED", "x", reason) });
@@ -137,7 +137,7 @@ describe("creating an account", () => {
     await settle();
   };
   const fill = async () => {
-    await type("Name and surname", " Bia Lima ");
+    await type("Full name", " Bia Lima ");
     await type("Email", "bia@example.com");
     await type("Password", "Right-pass1");
   };
@@ -167,8 +167,8 @@ describe("creating an account", () => {
     await open();
     await fill();
     expect(isDisabled("Create account")).toBe(false);
-    await type("Name and surname", "Bia");
-    expect(page()).toContain("Add your surname too");
+    await type("Full name", "Bia");
+    expect(page()).toContain("Enter your last name");
     expect(isDisabled("Create account")).toBe(true);
     await fill();
     const done = () =>
@@ -177,7 +177,7 @@ describe("creating an account", () => {
         .map(({ ariaLabel }) => ariaLabel);
     expect(done()).toHaveLength(4);
     await type("Password", "short1");
-    expect(done()).toEqual(["A letter", "A number"]);
+    expect(done()).toEqual(["One letter", "One number"]);
     expect(isDisabled("Create account")).toBe(true);
   });
 
@@ -190,7 +190,7 @@ describe("creating an account", () => {
     await fill();
     await press("Create account");
     // Creating it again would only say that there is one with this email
-    expect(page()).toContain("Welcome back");
+    expect(page()).toContain("Welcome");
     expect(page()).toContain("Your account was created");
     answer({ login: { accessToken: tokenOf(8) } });
     await press("Log in");
@@ -201,8 +201,8 @@ describe("creating an account", () => {
   it("says when there is no room, and who to ask", async () => {
     answer({ acceptsAccounts: false });
     await open();
-    expect(page()).toContain("All the accounts are taken.");
-    expect(page()).toContain("Get an account");
+    expect(page()).toContain("the account limit has been reached");
+    expect(page()).toContain("Request an account");
     expect(page()).toContain("Ada");
   });
 
@@ -210,15 +210,15 @@ describe("creating an account", () => {
     answer({ loginOptions: { password: true, registration: "nobody" } });
     await openApp("/login", outside);
     expect(page()).not.toContain("Create account");
-    expect(page()).toContain("isn't taking new accounts now");
+    expect(page()).toContain("New registrations are currently unavailable");
     answer({ login: { accessToken: tokenOf(7) } });
     await logIn();
     expect(address()).toBe("/");
   });
 
   it.each([
-    ["list", "New accounts are only for invited emails."],
-    ["full", "All the accounts are taken."],
+    ["list", "restricted to authorized email addresses"],
+    ["full", "the account limit has been reached"],
   ])("says before who can (%s)", async (registration, text) => {
     answer({ loginOptions: { password: true, registration } });
     await openApp("/login", outside);
@@ -238,8 +238,8 @@ describe("creating an account", () => {
     await open();
     await fill();
     await press("Create account");
-    expect(page()).toContain("New accounts are only for invited emails.");
-    expect(page()).toContain("Get an account");
+    expect(page()).toContain("This email is not authorized to register.");
+    expect(page()).toContain("Request an account");
   });
 });
 
@@ -256,8 +256,8 @@ describe("the links that come by email", () => {
     expect(asked("requestPasswordReset")).toEqual([
       { email: "ana@example.com" },
     ]);
-    expect(page()).toContain("If ana@example.com has an account");
-    await press("Back to log in");
+    expect(page()).toContain("If ana@example.com is registered");
+    await press("Back to login");
     expect(address()).toBe("/login");
   });
 
@@ -294,7 +294,7 @@ describe("the links that come by email", () => {
     await type("New password", "Right-pass1");
     await press("Change password");
     expect(page()).toContain("Too old.");
-    await press("Ask for another link");
+    await press("Request a new link");
     expect(address()).toBe("/forgot-password");
   });
 
@@ -311,7 +311,7 @@ describe("the links that come by email", () => {
     answer({ confirmEmail: refusal("INVALID_LINK", "Too old.") });
     await openApp("/confirm-email#token=older");
     expect(page()).toContain("Too old.");
-    await press("Open the app");
+    await press("Continue");
     expect(address()).toBe("/");
   });
 
@@ -322,8 +322,8 @@ describe("the links that come by email", () => {
     });
     await openApp("/guide");
     expect(page()).toContain("Confirm your email to run simulations.");
-    await press("Send again");
-    expect(page()).toContain("Sent. Look for it in ana@example.com");
-    expect(names("[role=button]")).not.toContain("Send again");
+    await press("Resend");
+    expect(page()).toContain("Email sent to ana@example.com");
+    expect(names("[role=button]")).not.toContain("Resend");
   });
 });

@@ -55,9 +55,9 @@ describe("the list of simulations", () => {
       scenario: link("new.json"),
     });
     await openApp();
-    expect(page()).toContain("Start here");
+    expect(page()).toContain("Getting started");
     answer({ scenarios: [scenario({ id: "s9", name: "Example city" })] });
-    await press("Try the example city");
+    await press("Use the example city");
     expect(asked("createScenario")[0].input.name).toBe("Example city");
     expect(JSON.parse(storedFile("new.json")!).User.length).toBeGreaterThan(0);
     const [done] = asked("completeScenario");
@@ -75,10 +75,10 @@ describe("the list of simulations", () => {
       deleteScenario: true,
     });
     await openApp();
-    await press("Try the example city");
-    expect(page()).toContain("The file could not be saved. Try again.");
+    await press("Use the example city");
+    expect(page()).toContain("The file could not be saved. Please try again.");
     expect(asked("deleteScenario")).toEqual([{ id: "s9" }]);
-    await press("Create my own");
+    await press("Create a scenario");
     expect(address()).toBe("/scenarios/new");
   });
 
@@ -96,12 +96,12 @@ describe("the list of simulations", () => {
     });
     const opened = jest.spyOn(window, "open").mockReturnValue(null);
     await openApp();
-    await press("Try the example city");
+    await press("Use the example city");
     expect(page()).toContain("You can save up to 1 scenario.");
-    expect(page()).toContain("Get more credits");
-    await press("Donate on GitHub");
+    expect(page()).toContain("Request credits");
+    await press("Support on GitHub");
     expect(opened.mock.calls[0][0]).toBe("https://give.test/");
-    await press("Read the guide");
+    await press("View the guide");
     expect(address()).toBe("/guide");
   });
 
@@ -148,11 +148,11 @@ describe("the list of simulations", () => {
             },
     });
     await openApp();
-    await press("Compare Ignis v1 on Lab");
-    expect(page()).toContain("Mark one more to compare.");
+    await press("Select Ignis v1 on Lab to compare");
+    expect(page()).toContain("Select one more to compare.");
     expect(isDisabled("Compare 1")).toBe(true);
-    await press("Compare Thea v1 on Lab");
-    expect(page()).toContain("2 simulations marked.");
+    await press("Select Thea v1 on Lab to compare");
+    expect(page()).toContain("2 simulations selected.");
     await press("Compare 2");
     expect(decodeURIComponent(address())).toBe("/compare?ids=r1,r2");
     expect(page()).toContain("85% (best)");
@@ -167,12 +167,12 @@ describe("the list of simulations", () => {
   it("clears the marks", async () => {
     answer({ runs: [run(), thea] });
     await openApp();
-    await press("Compare Ignis v1 on Lab");
-    await press("Compare Ignis v1 on Lab");
-    expect(page()).not.toContain("Mark one more");
-    await press("Compare Ignis v1 on Lab");
+    await press("Select Ignis v1 on Lab to compare");
+    await press("Select Ignis v1 on Lab to compare");
+    expect(page()).not.toContain("Select one more");
+    await press("Select Ignis v1 on Lab to compare");
     await press("Clear");
-    expect(page()).not.toContain("Mark one more");
+    expect(page()).not.toContain("Select one more");
   });
 
   it("warns when what is compared was not the same", async () => {
@@ -181,7 +181,7 @@ describe("the list of simulations", () => {
         run({ id, scenarioId: id, summary: { ...summary, moves: id.length } }),
     });
     await openApp("/compare?ids=r1,r22", phone);
-    expect(page()).toContain("can't be compared directly");
+    expect(page()).toContain("are not directly comparable");
     expect(page()).not.toContain("(best)");
   });
 
@@ -191,9 +191,9 @@ describe("the list of simulations", () => {
         id === "r1" ? run() : refusal("NOT_FOUND"),
     });
     await openApp("/compare?ids=r1,gone");
-    expect(page()).toContain("Choose at least two simulations");
+    expect(page()).toContain("Select at least two simulations");
     await openApp("/compare");
-    expect(page()).toContain("Choose at least two simulations");
+    expect(page()).toContain("Select at least two simulations");
   });
 
   it("suggests what to do next", async () => {
@@ -206,8 +206,8 @@ describe("the list of simulations", () => {
       run: ({ id }: { id: string }) => run({ id }),
     });
     await openApp();
-    expect(page()).toContain("See which one did better");
-    await press("Compare the results");
+    expect(page()).toContain("Compare the algorithms");
+    await press("Compare results");
     expect(address()).toContain("/compare?ids=");
   });
 
@@ -220,25 +220,25 @@ describe("the list of simulations", () => {
     });
     await openApp();
     await press("Shared with me");
-    expect(page()).toContain("What people share with your email appears here.");
+    expect(page()).toContain("Items shared with your email appear here.");
     await press("Public");
     expect(page()).toContain("by Bia");
-    await type("Search by name or person", " lab ");
+    await type("Search by name or owner", " lab ");
     expect(asked("runs").at(-1)).toMatchObject({
       scope: "public",
       search: "lab",
     });
-    expect(page()).toContain("Nothing was found with “lab”.");
-    expect(names("[role=radio]")).not.toContain("Everyone's");
+    expect(page()).toContain("No results for “lab”.");
+    expect(names("[role=radio]")).not.toContain("All");
   });
 
   it("says when the list couldn't be read, and tries again", async () => {
     answer({ runs: refusal("NOT_FOUND") });
     await openApp();
-    expect(page()).toContain("You can't open this");
+    expect(page()).toContain("Content unavailable");
     answer({ currentUser: { ...ana, isEmailConfirmed: false } });
     await openApp();
-    expect(page()).toContain("confirm your email first");
+    expect(page()).toContain("confirm your email using the link");
   });
 });
 
@@ -279,7 +279,7 @@ describe("a new simulation", () => {
     created();
     await openApp("/runs/new?scenarioId=s2", { width });
     expect(find("Scenario")).toContain("Plaza, by Bia");
-    expect(page()).toContain("Uses 1 of your 5 credits.");
+    expect(page()).toContain("Cost: 1. Balance: 5 credits.");
     await press("More: Steps");
     await press("Start simulation");
     expect(asked("createRun")).toEqual([
@@ -305,8 +305,8 @@ describe("a new simulation", () => {
     await press("Ignis");
     expect(isDisabled("Start simulation")).toBe(true);
     await press("Thea");
-    await choose("Add another algorithm or version", "Closest");
-    await choose("Add another algorithm or version", "Closest");
+    await choose("Add algorithm or version", "Closest");
+    await choose("Add algorithm or version", "Closest");
     expect(
       names("[role=button]").filter((name) => name.startsWith("Version of"))
     ).toEqual([
@@ -314,14 +314,14 @@ describe("a new simulation", () => {
       "Version of Closest: Version 2 Faster",
     ]);
     await choose("Version of Closest", "Version 1");
-    await choose("Add another algorithm or version", "Far, by Bia");
+    await choose("Add algorithm or version", "Far, by Bia");
     await press("Remove Far");
     await choose("Scenario", "Lab");
     await press("More options");
     await type("Seed", "7");
     field("Seed").dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     await settle();
-    await press("Stop when every service has a server");
+    await press("Stop when all services are placed");
     await press("Start 3 simulations");
     expect(
       asked("createRun").map(({ input }) => [
@@ -359,21 +359,25 @@ describe("a new simulation", () => {
       createRun: { id: "n1" },
       startRun: refusal(
         "NO_CREDITS",
-        "You have no credits left. Each simulation uses one."
+        "You have no credits available. Each simulation uses one credit."
       ),
     });
     await openApp("/runs/new");
     await press("Start simulation");
-    expect(page()).toContain("You have no credits left.");
-    expect(page()).toContain("Talk to Ada.");
+    expect(page()).toContain("You have no credits available.");
+    expect(page()).toContain("Contact: Ada.");
   });
 
   it.each([
-    ["credits", { usage: { credits: 0 } }, "You need 1 credit and have 0."],
+    [
+      "credits",
+      { usage: { credits: 0 } },
+      "Insufficient balance: 1 credit required, 0 available.",
+    ],
     [
       "room at the same time",
       { usage: { credits: 9, runsAtOnce: { used: 0, limit: 0 } } },
-      "You can run up to 0 at the same time.",
+      "Up to 0 simulations can run at the same time.",
     ],
     [
       "a confirmed email",
@@ -405,24 +409,24 @@ describe("a new simulation", () => {
     await press("Thea");
     window.dispatchEvent(new Event("pagehide"));
     await openApp("/runs/new");
-    expect(page()).toContain("These are your changes from before");
+    expect(page()).toContain("Your unsaved changes were restored");
     expect(names("[role=checkbox][aria-checked=true]")).toEqual([
       "Ignis",
       "Thea",
     ]);
-    await press("Discard them");
+    await press("Discard changes");
     expect(names("[role=checkbox][aria-checked=true]")).toEqual(["Ignis"]);
     await openApp("/runs/new");
-    expect(page()).not.toContain("These are your changes");
+    expect(page()).not.toContain("Your unsaved changes were restored");
     // Not for who comes to simulate something else
     await openApp("/runs/new", { account: 8 });
-    expect(page()).not.toContain("These are your changes");
+    expect(page()).not.toContain("Your unsaved changes were restored");
   });
 
   it("starts from the first steps without any city", async () => {
     answer({ scenarios: [] });
     await openApp("/runs/new", phone);
-    expect(page()).toContain("Start here");
+    expect(page()).toContain("Getting started");
   });
 });
 
@@ -450,17 +454,17 @@ describe("a simulation", () => {
     expect(isDisabled("Previous step")).toBe(true);
     await press("Next step");
     expect(stepNow()).toBe("2");
-    expect(page()).toContain("Service 2 is moving from server 1 to 2");
+    expect(page()).toContain("Service 2 is migrating from server 1 to 2");
     expect(page()).toContain("1 on time, 1 late, 0 waiting");
     expect(page()).toContain("22.5 ms");
     await press("Next step");
-    expect(page()).toContain("No service was placed or moved.");
+    expect(page()).toContain("No services were placed or migrated.");
     expect(isDisabled("Next step")).toBe(true);
-    await press("Previous change");
+    await press("Previous event");
     expect(stepNow()).toBe("2");
-    await press("Next change");
+    await press("Next event");
     expect(stepNow()).toBe("3");
-    expect(isDisabled("Next change")).toBe(true);
+    expect(isDisabled("Next event")).toBe(true);
   });
 
   it("goes with the keys, but not while someone writes", async () => {
@@ -491,40 +495,42 @@ describe("a simulation", () => {
   it("follows a user, a service and a server", async () => {
     await openApp("/runs/r1");
     await press("Next step");
-    await press("Service 2 is moving from server 1 to 2");
-    expect(page()).toContain("It runs on server 1 while server 2 prepares it.");
-    expect(page()).toContain("video, needs 9 CPU and 512 MB");
-    expect(page()).toContain("Step 2: Service 2 is moving from server 1 to 2");
+    await press("Service 2 is migrating from server 1 to 2");
+    expect(page()).toContain("Running on server 1, migrating to server 2.");
+    expect(page()).toContain("video, requires 9 CPU and 512 MB");
+    expect(page()).toContain(
+      "Step 2: Service 2 is migrating from server 1 to 2"
+    );
     await press("Follow 2");
     expect(page()).toContain("User 2");
     expect(page()).toContain("At place 2, 0");
     expect(page()).toContain("40 of 30, over the limit");
     expect(page()).toContain("The request crosses 1 network link.");
     await press("Previous step");
-    expect(page()).toContain("Not using any application now.");
+    expect(page()).toContain("No application in use.");
     await press("Follow 2");
-    expect(page()).toContain("It has no server.");
+    expect(page()).toContain("Not assigned to a server.");
     await press("Next step");
     await press("Next step");
-    expect(page()).toContain("It runs on server 2.");
-    await press("Step 2: Service 2 is moving from server 1 to 2");
+    expect(page()).toContain("Running on server 2.");
+    await press("Step 2: Service 2 is migrating from server 1 to 2");
     expect(stepNow()).toBe("2");
     await press("Follow 1");
     expect(page()).toContain("Server 1");
-    expect(page()).toContain("E5430, using 150 W");
+    expect(page()).toContain("E5430, 150 W");
     expect(page()).toContain("11 of 8, over the limit");
     expect(page()).toContain("Running 2 services");
     await press("Previous step");
     expect(page()).toContain("Running 0 services");
-    expect(page()).toContain("Being prepared here");
+    expect(page()).toContain("In preparation");
     await press("Follow 1");
-    expect(page()).toContain("Server 1 is preparing it.");
+    expect(page()).toContain("In preparation on server 1.");
     await press("Follow 1");
-    expect(page()).toContain("Its services are not ready yet.");
+    expect(page()).toContain("Its services are not yet available.");
     await press("Next step");
     expect(page()).toContain("Served from the same place.");
     await press("Stop following");
-    expect(page()).toContain("What happened in step 2");
+    expect(page()).toContain("Events in step 2");
   });
 
   it("follows what is pressed on the map", async () => {
@@ -536,12 +542,12 @@ describe("a simulation", () => {
     };
     const map = all("svg[aria-label^='Map with']")[0];
     await click(map.querySelector("[aria-label^='Server 1']")!);
-    expect(page()).toContain("E5430, using 150 W");
+    expect(page()).toContain("E5430, 150 W");
     // The users are the last ones drawn
     await click([...map.querySelectorAll("circle")].at(-1)!);
     expect(page()).toMatch(/At place \d, 0/);
     await click(map.querySelector("rect")!);
-    expect(page()).toContain("What happened in step 2");
+    expect(page()).toContain("Events in step 2");
   });
 
   it("goes to where the lines and the charts are pressed", async () => {
@@ -573,22 +579,22 @@ describe("a simulation", () => {
     await press("Algorithm's notes");
     expect(page()).toContain("[Agent 1] Chose server 1");
     expect(page()).not.toContain("[STEP 1]");
-    expect(page()).toContain("1 agent did nothing in this step.");
+    expect(page()).toContain("1 agent took no action in this step.");
     await type("Find in this step", "agent 9");
-    expect(page()).toContain("Nothing matches.");
+    expect(page()).toContain("No results found.");
     await press("Next step");
-    expect(page()).toContain("Nothing in this step.");
-    expect(page()).toContain("4 more lines were not kept.");
+    expect(page()).toContain("No records in this step.");
+    expect(page()).toContain("4 additional lines were not stored.");
   });
 
   it("shows one thing at a time on a phone", async () => {
     await openApp("/runs/r1", phone);
-    expect(page()).toContain("What happened in step 1");
+    expect(page()).toContain("Events in step 1");
     await press("Services");
-    expect(page()).toContain("Where each service ran");
+    expect(page()).toContain("Service placement over time");
     await press("Charts");
-    expect(page()).toContain("CPU in use at the edge");
-    expect(page()).not.toContain("What happened");
+    expect(page()).toContain("Edge CPU usage");
+    expect(page()).not.toContain("Events in step");
     await press("Notes");
     expect(page()).toContain("Find in this step");
   });
@@ -637,7 +643,7 @@ describe("a simulation", () => {
     await openApp("/runs/r1");
     await press("Delete simulation");
     expect(page()).toContain("Delete this simulation?");
-    await press("Keep it");
+    await press("Cancel");
     expect(asked("deleteRun")).toEqual([]);
     await press("Delete simulation");
     await press("Delete simulation");
@@ -658,13 +664,13 @@ describe("a simulation", () => {
   it("can be started by hand, and shows up when it ends", async () => {
     answer({ run: waiting(), startRun: true });
     await openApp("/runs/r1", phone);
-    expect(page()).toContain("If it doesn't start by itself");
+    expect(page()).toContain("If the simulation does not start automatically");
     answer({ run: run({ status: "running", summary: null }) });
     await press("Start simulation");
     expect(asked("startRun")).toEqual([{ id: "r1" }]);
-    expect(page()).toContain("You can leave this page.");
+    expect(page()).toContain("You may leave this page.");
     answer({ run: run() });
-    await until(() => expect(page()).toContain("What happened in step 1"));
+    await until(() => expect(page()).toContain("Events in step 1"));
   });
 
   it("says why it couldn't start", async () => {
@@ -672,13 +678,13 @@ describe("a simulation", () => {
       run: waiting(),
       startRun: refusal(
         "NO_CREDITS",
-        "You have no credits left. Each simulation uses one."
+        "You have no credits available. Each simulation uses one credit."
       ),
     });
     await openApp("/runs/r1");
     await press("Start simulation");
-    expect(page()).toContain("You have no credits left.");
-    expect(page()).toContain("Get more credits");
+    expect(page()).toContain("You have no credits available.");
+    expect(page()).toContain("Request credits");
   });
 
   it("says why it failed, and opens the line of the code", async () => {
@@ -697,6 +703,8 @@ describe("a simulation", () => {
     expect(address()).toBe("/algorithms/ignis?version=1&line=4");
     answer({ run: run({ status: "failed", summary: null }) });
     await openApp("/runs/r1");
-    expect(page()).toContain("The simulation failed without saying why.");
+    expect(page()).toContain(
+      "The simulation failed. No details are available."
+    );
   });
 });

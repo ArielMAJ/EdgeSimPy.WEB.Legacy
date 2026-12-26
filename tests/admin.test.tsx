@@ -107,7 +107,7 @@ beforeEach(() =>
 it("is only for admins", async () => {
   answer({ currentUser: ana });
   await openApp("/admin");
-  expect(page()).toContain("Only admins can see this page.");
+  expect(page()).toContain("Access restricted to administrators.");
   expect(names("[role=tab]")).not.toContain("Admin");
   expect(asked("admin")).toEqual([]);
 });
@@ -125,21 +125,17 @@ describe("people", () => {
     await openApp("/admin");
     await press("Show more");
     expect(asked("people").at(-1)).toEqual({ search: "", offset: 50 });
-    expect(page()).toContain("No name yet");
-    expect(page()).toContain("Didn't log in recently");
-    await press("Open No name yet");
-    expect(page()).toContain(
-      "You can change them after this person logs in again."
-    );
+    expect(page()).toContain("Name unavailable");
+    expect(page()).toContain("No recent login");
+    await press("Open Name unavailable");
+    expect(page()).toContain("Available after this user's next login.");
     await press("Close");
     await type("Search", " zé ");
     await until(() =>
       expect(asked("people").at(-1)).toEqual({ search: "zé", offset: 0 })
     );
     await settle();
-    expect(page()).toContain(
-      "Nobody with this name or email has an account here."
-    );
+    expect(page()).toContain("No account found with this name or email.");
   });
 
   it("get credits, and give them back", async () => {
@@ -147,17 +143,17 @@ describe("people", () => {
     await openApp("/admin");
     await press("Open Bia Lima");
     expect(page()).toContain("3 simulations started, 2 saved, 1 scenario.");
-    expect(page()).toContain("Taken back by an admin");
-    expect(isDisabled("Take 10 back")).toBe(true);
-    await press("Give 10 credits");
+    expect(page()).toContain("Removed by an administrator");
+    expect(isDisabled("Remove 10")).toBe(true);
+    await press("Grant 10 credits");
     await setNumber("Amount", "3");
-    await press("Take 3 back");
+    await press("Remove 3");
     expect(asked("giveCredits")).toEqual([
       { personId: "7", amount: 10 },
       { personId: "7", amount: -3 },
     ]);
     answer({ giveCredits: refusal("INTERNAL", "Not now.") });
-    await press("Give 3 credits");
+    await press("Grant 3 credits");
     expect(page()).toContain("Not now.");
   });
 
@@ -166,7 +162,7 @@ describe("people", () => {
     await openApp("/admin");
     await press("Open Bia Lima");
     expect(field("Saved scenarios").value).toBe("99");
-    expect(page()).toContain("Own limit. The default is 30");
+    expect(page()).toContain("Individual limit. Default: 30");
     expect(isDisabled("Restore the default of saved simulations")).toBe(true);
     await setNumber("Saved simulations", "70");
     await press("Restore the default of saved scenarios");
@@ -174,7 +170,7 @@ describe("people", () => {
     expect(asked("saveGrant")).toEqual([
       { grant: { email: "bia@example.com", ...own, maxSavedRuns: 70 } },
     ]);
-    await press("Restore the defaults");
+    await press("Restore defaults");
     await press("Save limits");
     expect(asked("deleteGrant")).toEqual([{ id: "g1" }]);
   });
@@ -185,15 +181,15 @@ describe("guaranteed accounts", () => {
     answer({ saveGrant: { id: "g2" } });
     await openApp("/admin");
     expect(page()).toContain("saved scenarios 99");
-    await type("Email to invite", "Bia@example.com");
-    expect(page()).toContain("This person already has one.");
+    await type("Email address", "Bia@example.com");
+    expect(page()).toContain("This email already has a reserved account.");
     expect(isDisabled("Invite")).toBe(true);
-    await type("Email to invite", " Caio@Example.com ");
+    await type("Email address", " Caio@Example.com ");
     await press("Invite");
     expect(asked("saveGrant")).toEqual([
       { grant: { email: "caio@example.com", ...own } },
     ]);
-    expect(field("Email to invite").value).toBe("");
+    expect(field("Email address").value).toBe("");
   });
 
   it("are taken only after asking", async () => {
@@ -203,19 +199,19 @@ describe("guaranteed accounts", () => {
     await openApp("/admin");
     await press("Remove bia@example.com");
     expect(page()).toContain("Remove bia@example.com?");
-    await press("Keep it");
+    await press("Cancel");
     expect(asked("deleteGrant")).toEqual([]);
     await press("Remove bia@example.com");
     await press("Remove");
     expect(asked("deleteGrant")).toEqual([{ id: "g1" }]);
-    expect(page()).toContain("It was not found, or was deleted.");
+    expect(page()).toContain("This item was not found or has been deleted.");
   });
 });
 
 it("changes the limits of the system", async () => {
   answer({ changeLimits: true });
   await openApp("/admin");
-  expect(page()).toContain("8 now");
+  expect(page()).toContain("Current: 8");
   expect(page()).toContain("12 started");
   expect(isDisabled("Save limits")).toBe(true);
   await setNumber("Accounts", "120");
@@ -223,7 +219,7 @@ it("changes the limits of the system", async () => {
   expect(asked("changeLimits")).toEqual([
     { limits: { ...inUse.limits, maxAccounts: 120 } },
   ]);
-  await press("Use the original ones");
+  await press("Restore original values");
   await press("Save limits");
   expect(asked("changeLimits").at(-1)).toEqual({ limits: defaults });
 });
@@ -231,21 +227,21 @@ it("changes the limits of the system", async () => {
 describe("features", () => {
   const open = async () => {
     await openApp("/admin");
-    await press("Change Emails");
+    await press("Edit Emails");
   };
 
   it("go to a part of the people, with some always in or out", async () => {
     answer({ changeFeature: true });
     await open();
-    expect(page()).toContain("On for everyone, by Ada on");
+    expect(page()).toContain("Enabled for everyone, by Ada on");
     expect(isDisabled("Save")).toBe(true);
-    await press("A percentage");
-    await setNumber("Percentage of the people", "27");
-    await type("Always have it", "bi");
+    await press("Percentage");
+    await setNumber("Percentage of users", "27");
+    await type("Always enabled for", "bi");
     await press("Add bia@example.com");
-    await type("Never have it", "bia@example.com");
-    expect(page()).toContain("This person is in the other list.");
-    await type("Never have it", "Caio@example.com");
+    await type("Never enabled for", "bia@example.com");
+    expect(page()).toContain("This user is on the other list.");
+    await type("Never enabled for", "Caio@example.com");
     await press("Add");
     await press("Save");
     expect(asked("changeFeature")).toEqual([
@@ -260,7 +256,7 @@ describe("features", () => {
         },
       },
     ]);
-    expect(page()).not.toContain("Who has it");
+    expect(page()).not.toContain("Availability");
   });
 
   it("are turned off for everyone, without losing who had them", async () => {
@@ -275,11 +271,11 @@ describe("features", () => {
       changeFeature: refusal("FLAGS_UNAVAILABLE", "Not now."),
     });
     await open();
-    expect(page()).toContain("On for 2 chosen people");
-    expect(page()).toContain("It was never turned on.");
+    expect(page()).toContain("Enabled for 2 selected users");
+    expect(page()).toContain("No changes recorded.");
     await press("Remove caio@example.com");
-    await press("Turned on");
-    expect(page()).toContain("Off for everyone");
+    await press("Enabled");
+    expect(page()).toContain("Disabled for everyone");
     await press("Save");
     expect(asked("changeFeature")[0].rules).toMatchObject({
       isOn: false,
@@ -296,10 +292,8 @@ describe("what waits for an answer", () => {
 
   it("is approved", async () => {
     await openApp("/admin");
-    expect(page()).toContain(
-      "People want to show these algorithms to everyone."
-    );
-    expect(page()).toContain("It has no paper.");
+    expect(page()).toContain("Algorithms submitted for publication.");
+    expect(page()).toContain("No related paper.");
     answer({ publicationRequests: [] });
     await press("Approve");
     expect(asked("decidePublication")).toEqual([
@@ -310,14 +304,14 @@ describe("what waits for an answer", () => {
 
   it("is refused, saying why", async () => {
     await openApp("/admin");
-    await press("Refuse");
-    expect(page()).toContain("Refuse Closest?");
-    await type("Why", "It never ends");
-    await press("Refuse");
+    await press("Reject");
+    expect(page()).toContain("Reject Closest?");
+    await type("Reason", "It never ends");
+    await press("Reject");
     expect(asked("decidePublication")).toEqual([
       { requestId: "q1", approved: false, reason: "It never ends" },
     ]);
-    expect(page()).not.toContain("Refuse Closest?");
+    expect(page()).not.toContain("Reject Closest?");
   });
 
   it("says when another admin already answered", async () => {
@@ -334,16 +328,16 @@ describe("what waits for an answer", () => {
 it("shows one part at a time on a phone, first what waits", async () => {
   answer({ publicationRequests: [request] });
   await openApp("/admin", { width: WIDTHS.phone });
-  expect(page()).toContain("Waiting for your answer");
-  await press("People");
-  expect(page()).toContain("Guaranteed accounts");
-  expect(page()).not.toContain("Waiting for your answer");
+  expect(page()).toContain("Pending requests");
+  await press("Users");
+  expect(page()).toContain("Reserved accounts");
+  expect(page()).not.toContain("Pending requests");
   await press("Limits");
-  expect(page()).toContain("Limits of the system");
+  expect(page()).toContain("System limits");
   await press("Features");
-  expect(page()).toContain("On for everyone");
+  expect(page()).toContain("Enabled for everyone");
   answer({ algorithm: refusal("NOT_FOUND") });
   await press("Requests");
-  await press("Read the code");
+  await press("View code");
   expect(address()).toBe("/algorithms/a1");
 });

@@ -64,10 +64,10 @@ describe("messages that go away by themselves", () => {
     await openApp("/guide");
     answer({ scenarios: refusal("UNAUTHENTICATED") });
     await press("Scenarios");
-    expect(shown()).toEqual(["Your session expired. Log in again."]);
+    expect(shown()).toEqual(["Your session expired. Please log in again."]);
     await press("Dismiss");
     await press("Forgot your password?");
-    await press("Back to log in");
+    await press("Back to login");
     expect(page()).not.toContain("expired");
   });
 });

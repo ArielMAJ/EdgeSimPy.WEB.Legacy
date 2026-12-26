@@ -10,13 +10,13 @@ const RULES: FeatureRules = {
 };
 
 test.each<[Partial<FeatureRules>, string]>([
-  [{ isOn: false }, "Off for everyone"],
-  [{}, "On for everyone"],
-  [{ excludedPeople: ["c@b.co"] }, "On for everyone, except 1 person"],
-  [{ rollout: "percentage" }, "On for 20% of the people and 2 chosen people"],
-  [{ rollout: "percentage", people: [] }, "On for 20% of the people"],
-  [{ rollout: "users", people: ["a@b.co"] }, "On for 1 chosen person"],
-  [{ rollout: "users", people: [] }, "On, but nobody was chosen yet"],
+  [{ isOn: false }, "Disabled for everyone"],
+  [{}, "Enabled for everyone"],
+  [{ excludedPeople: ["c@b.co"] }, "Enabled for everyone, except 1 user"],
+  [{ rollout: "percentage" }, "Enabled for 20% of users and 2 selected users"],
+  [{ rollout: "percentage", people: [] }, "Enabled for 20% of users"],
+  [{ rollout: "users", people: ["a@b.co"] }, "Enabled for 1 selected user"],
+  [{ rollout: "users", people: [] }, "Enabled, no users selected"],
 ])("says who has a feature with %j", (rules, text) => {
   expect(whoHas({ ...RULES, ...rules })).toBe(text);
 });
